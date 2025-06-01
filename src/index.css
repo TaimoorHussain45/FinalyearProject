@@ -1,0 +1,4 @@
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=integral-cf@700&display=swap");
+.email::placeholder {
+  margin-left: 20px;
+}

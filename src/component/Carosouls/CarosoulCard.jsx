@@ -1,0 +1,32 @@
+import React from "react";
+import StarRatings from "react-star-ratings";
+
+const CarouselCard = ({ data }) => {
+  return (
+    <div className="w-[380px] flex-shrink-0 m-3  border border-[#0000001A] py-7 px-8 rounded-[20px] bg-white">
+      <div className="m-3">
+        <div className="">
+          <StarRatings
+            rating={5}
+            starRatedColor="#FFC633"
+            // changeRating={this.changeRating}
+            numberOfStars={5}
+            starDimension="22.49px"
+            name="rating"
+          />
+        </div>
+        <div className="flex gap-3 mt-3 items-center">
+          <h1 className="font-bold text-xl leading-5">{data.title}</h1>
+          <img src="/Images/Check.png" alt="verified" className="h-5 w-5" />
+        </div>
+        <div className="mt-4">
+          <p className="text-left text-gray-600 text-sm leading-6">
+            "{data.text}"
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CarouselCard;
