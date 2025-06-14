@@ -43,7 +43,6 @@ function App() {
           setAllProducts={setAllProducts}
           originalProducts={originalProducts}
         />
-        <SideBar />
         <Routes>
           <Route path="/" element={<Shop allProducts={allProducts} />} />
           <Route path="/cart" element={<Cart />} />
