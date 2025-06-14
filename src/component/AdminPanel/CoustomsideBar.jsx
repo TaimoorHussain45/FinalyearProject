@@ -5,7 +5,7 @@ const CoustomSideBar = ({ Data }) => {
   return (
     <>
       <div className="flex justify-items-start">
-        <div className="flex justify-evenly gap-15">
+        <div className="flex justify-evenly gap-15 ">
           <div className="">
             <label htmlFor="" className="flex gap-3 ms-3">
               <span className="text-xl">{Data.icons}</span>
