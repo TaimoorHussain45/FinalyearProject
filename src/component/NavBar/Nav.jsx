@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Dialog, DialogPanel } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -7,6 +7,7 @@ import { IoSearch } from "react-icons/io5";
 import { LuShoppingCart } from "react-icons/lu";
 import { useCart } from "../../Context/CartContext";
 import CoustomCard from "../Card/CoustomCard";
+import AboutUser from "../UserProfile/AboutUser";
 
 const Nav = ({
   setText,
@@ -15,20 +16,19 @@ const Nav = ({
   setAllProducts,
   input,
   setinput,
-  originalProducts, // make sure to pass this prop from parent
+  originalProducts,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bool, setbool] = useState(false);
+  const dropdownRef = useRef(null);
   const { cartItems } = useCart();
+
   const navigation = [
     { name: "Shop", href: "/Shop" },
     { name: "Men", href: "/Men" },
     { name: "Women", href: "/Women" },
     { name: "Child", href: "/Child" },
   ];
-
-  const filteredProducts = allProducts.filter((element) =>
-    element.title.toLowerCase().includes((text || "").toLowerCase())
-  );
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -44,6 +44,17 @@ const Nav = ({
       setAllProducts(filtered);
     }
   };
+
+  // ✅ Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setbool(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <header>
@@ -110,33 +121,24 @@ const Nav = ({
                 {cartItems.length}
               </div>
             </div>
-            <div>
-              <CgProfile className="text-xl" />
+
+            {/* ✅ Profile Dropdown with fade animation and click outside close */}
+            <div className="relative" ref={dropdownRef}>
+              <CgProfile
+                className="text-xl cursor-pointer"
+                onClick={() => setbool(!bool)}
+              />
+              {bool && (
+                <div className="absolute right-0 mt-2 z-50 w-64 bg-white border border-gray-200 rounded-lg shadow-lg animate-fade-in">
+                  <AboutUser />
+                </div>
+              )}
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Optional live filtered results */}
-      {/* {text && (
-        <div className="flex justify-evenly flex-wrap">
-          {filteredProducts.length > 0 ? (
-            filteredProducts.map((element) => (
-              <Link
-                to={`/productDetails/${element.id}`}
-                key={element.id}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <CoustomCard ImageData={element} />
-              </Link>
-            ))
-          ) : (
-            <div className="p-4 text-gray-500">No products found.</div>
-          )}
-        </div>
-      )} */}
-
+      {/* Mobile Menu */}
       <Dialog
         open={mobileMenuOpen}
         onClose={setMobileMenuOpen}
@@ -181,7 +183,7 @@ const Nav = ({
                   </div>
                 </div>
 
-                <div className="flex justify-center md:gap-4 sm:gap-28 pt-4">
+                <div className="flex justify-center gap-8 pt-4">
                   <div className="relative">
                     <Link to="/cart">
                       <LuShoppingCart />
@@ -191,9 +193,17 @@ const Nav = ({
                     </div>
                   </div>
 
-                  <button>
-                    <CgProfile className="text-xl" />
-                  </button>
+                  <div className="relative" ref={dropdownRef}>
+                    <CgProfile
+                      className="text-xl cursor-pointer"
+                      onClick={() => setbool(!bool)}
+                    />
+                    {bool && (
+                      <div className="absolute right-0 mt-2 z-50 w-64 bg-white border border-gray-200 rounded-lg shadow-lg animate-fade-in">
+                        <AboutUser />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

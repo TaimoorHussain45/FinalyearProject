@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL, Routes } from "../../constant/api";
 
 const SignUp = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [text, setText] = useState({ Name: "", Email: "", Password: "" });
   const [formError, setFormError] = useState({});
+  const [response, setResponse] = useState(null);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const handleChange = (e) => {
@@ -16,7 +18,7 @@ const SignUp = () => {
 
   const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
 
-  const onSignup = (e) => {
+  const onSignup = async (e) => {
     e.preventDefault();
     const newErrors = {};
 
@@ -26,6 +28,7 @@ const SignUp = () => {
     } else if (!emailRegex.test(text.Email)) {
       newErrors.Email = "Please enter a valid email address.";
     }
+
     if (!text.Password) {
       newErrors.Password = "Password is required";
     } else if (text.Password.length < 8) {
@@ -34,9 +37,50 @@ const SignUp = () => {
 
     setFormError(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
-      alert("Account Created Successfully!");
-      setText({ Name: "", Email: "", Password: "" });
+    // Only proceed if no validation errors
+    if (Object.keys(newErrors).length > 0) return;
+
+    const payload = {
+      username: text.Name,
+      email: text.Email,
+      password: text.Password,
+    };
+
+    try {
+      const res = await fetch(BASE_URL + Routes.REGISTER, {
+        headers: {
+          "Content-Type": "application/json", // Tells backend to expect JSON
+        },
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      console.log(BASE_URL, Routes.REGISTER);
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFormError({ general: data.message || "Sign up failed" });
+      } else {
+        alert("Account Created Successfully!");
+        setResponse(data);
+        setText({ Name: "", Email: "", Password: "" });
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            name: text.Name,
+            email: text.Email,
+            token: data.token,
+          })
+        );
+        navigate("/SignIn"); // redirect if needed
+        console.log(
+          "Stored user data:",
+          JSON.parse(localStorage.getItem("user"))
+        );
+      }
+    } catch (err) {
+      console.log("error", err);
+      setFormError({ general: "Something went wrong. Please try again." });
     }
   };
 

@@ -2,71 +2,104 @@ import React, { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineFacebook } from "react-icons/md";
+import { BASE_URL, Routes } from "../../constant/api";
 
 const SignIn = () => {
-  const [text, setText] = useState({ Email: "", Password: "" });
+  const [text, setText] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState({});
-  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+  const [response, setResponse] = useState(null);
 
+  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setText((prev) => ({ ...prev, [name]: value }));
   };
-  const onSignIn = (e) => {
+
+  const onSignIn = async (e) => {
     e.preventDefault();
     const newErrors = {};
 
-    if (!text.Name) newErrors.Name = "User name is required";
-    if (!text.Email) {
-      newErrors.Email = "Email is required";
-    } else if (!emailRegex.test(text.Email)) {
-      newErrors.Email = "Please enter a valid email address.";
+    if (!text.email) {
+      newErrors.email = "Email is required";
+    } else if (!emailRegex.test(text.email)) {
+      newErrors.email = "Please enter a valid email address.";
     }
-    if (!text.Password) {
-      newErrors.Password = "Password is required";
-    } else if (text.Password.length < 8) {
-      newErrors.Password = "Password must be at least 8 characters.";
+
+    if (!text.password) {
+      newErrors.password = "Password is required";
+    } else if (text.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters.";
     }
 
     setFormError(newErrors);
+    // const formData = new FormData();
+    // formData.append("email", text.email);
+    // formData.append("password", text.password);
+    const payload = {
+      email: text.email,
+      password: text.password,
+    };
 
-    if (Object.keys(newErrors).length === 0) {
-      alert("Account Created Successfully!");
-      setText({ Name: "", Email: "", Password: "" });
+    try {
+      const res = await fetch(BASE_URL + Routes.LOGIN, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json", // Tells backend to expect JSON
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFormError({ general: data.message || "Login failed" });
+      } else {
+        setResponse(data);
+        alert("Logged in successfully!");
+        setText({ email: "", password: "" });
+        navigate("/Shop");
+      }
+    } catch (err) {
+      console.log("error", err);
     }
+    console.log(text);
   };
+
+  localStorage.setItem("user", JSON.stringify(text));
 
   return (
     <div className="grid place-content-center">
       <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 m-5 w-80 shadow">
         <h1 className="font-bold text-2xl">Sign in</h1>
         <form onSubmit={onSignIn}>
+          {/* Email Field */}
           <div className="mt-5">
             <label htmlFor="email">Email address</label>
             <input
               id="email"
               type="email"
-              name="Email"
-              value={text.Email}
+              name="email"
+              value={text.email}
               onChange={handleChange}
               className="border border-[#0000001A] w-[90%] py-1 rounded-sm mt-1"
             />
-            {formError.Email && (
-              <p className="text-red-600 text-sm mt-1">{formError.Email}</p>
+            {formError.email && (
+              <p className="text-red-600 text-sm mt-1">{formError.email}</p>
             )}
           </div>
 
+          {/* Password Field */}
           <div className="mt-5">
             <label htmlFor="password">Password</label>
             <div className="relative w-[90%] mt-1">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                name="Password"
-                value={text.Password}
+                name="password"
+                value={text.password}
                 onChange={handleChange}
                 className="border border-[#0000001A] w-full py-1 rounded-sm pr-8"
               />
@@ -78,11 +111,17 @@ const SignIn = () => {
                 {showPassword ? <FaEye /> : <FaEyeSlash />}
               </button>
             </div>
-            {formError.Password && (
-              <p className="text-red-600 text-sm mt-1">{formError.Password}</p>
+            {formError.password && (
+              <p className="text-red-600 text-sm mt-1">{formError.password}</p>
             )}
           </div>
 
+          {/* General Error */}
+          {formError.general && (
+            <p className="text-red-600 text-sm mt-4">{formError.general}</p>
+          )}
+
+          {/* Submit Button */}
           <div className="mt-8">
             <button
               type="submit"
@@ -92,12 +131,14 @@ const SignIn = () => {
             </button>
           </div>
 
+          {/* OR Divider */}
           <div className="flex mt-5 items-center">
             <hr className="border border-[#0000001A] w-[40%]" />
             <p className="mx-1">or</p>
             <hr className="border border-[#0000001A] w-[40%]" />
           </div>
 
+          {/* Google Sign In */}
           <div className="border border-[#0000001A] mt-5 w-[90%] py-1 rounded-sm">
             <button type="button" className="flex justify-evenly px-2 gap-3">
               <FcGoogle className="mt-1" />
@@ -105,6 +146,7 @@ const SignIn = () => {
             </button>
           </div>
 
+          {/* Facebook Sign In */}
           <div className="border border-[#0000001A] mt-5 w-[90%] py-1 rounded-sm">
             <button type="button" className="flex justify-evenly px-2 gap-4">
               <MdOutlineFacebook className="mt-1" />

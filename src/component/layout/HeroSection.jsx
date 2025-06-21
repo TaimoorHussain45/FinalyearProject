@@ -13,6 +13,7 @@ const HeroSection = ({ allProducts }) => {
     <>
       <div className="hero-section-container top-0">
         {/* Added a descriptive class name */}
+
         <Layout />
         <Logos />
         <OurProducts allProducts={allProducts} />
