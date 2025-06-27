@@ -1,16 +1,19 @@
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
-export default function(req, res, next) {
+export default function (req, res, next) {
   // Get token from header
 
-  console.log(req)
+  console.log(req);
 
-  const token = req.header('x-auth-token');
+  const authHeader = req.header("Authorization");
+
+  console.log({ authHeader });
 
   // Check if no token
-  if (!token) {
-    return res.status(401).json({ message: 'No token, authorization denied' });
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "No token, authorization denied" });
   }
+  const token = authHeader.split(" ")[1];
 
   // Verify token
   try {
@@ -18,6 +21,6 @@ export default function(req, res, next) {
     req.user = { id: decoded.id }; // Fix here - use decoded.id
     next();
   } catch (err) {
-    res.status(401).json({ message: 'Token is not valid' });
+    res.status(401).json({ message: "Token is not valid" });
   }
-};
+}

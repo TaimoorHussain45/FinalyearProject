@@ -29,7 +29,8 @@ import Wishlist from "./component/UserProfile/Wishlist";
 function App() {
   const [allProducts, setAllProducts] = useState(AllProducts);
   const [originalProducts, setOriginalProducts] = useState(AllProducts);
-
+  const [text, setText] = useState("");
+  const [input, setinput] = useState("");
   return (
     <Router>
       <HeaderBanner />

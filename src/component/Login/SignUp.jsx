@@ -50,6 +50,7 @@ const SignUp = () => {
       const res = await fetch(BASE_URL + Routes.REGISTER, {
         headers: {
           "Content-Type": "application/json", // Tells backend to expect JSON
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         method: "POST",
         body: JSON.stringify(payload),
@@ -72,6 +73,7 @@ const SignUp = () => {
             token: data.token,
           })
         );
+
         navigate("/SignIn"); // redirect if needed
         console.log(
           "Stored user data:",

@@ -1,15 +1,17 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineFacebook } from "react-icons/md";
 import { BASE_URL, Routes } from "../../constant/api";
+import { lime } from "@mui/material/colors";
+import { redirect, useNavigate } from "react-router-dom";
 
 const SignIn = () => {
   const [text, setText] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState({});
   const [response, setResponse] = useState(null);
-
+  const navigate = useNavigate();
   const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,6 +19,22 @@ const SignIn = () => {
     const { name, value } = e.target;
     setText((prev) => ({ ...prev, [name]: value }));
   };
+
+  const getToken = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      console.log("loginToken", token);
+      // if (token) {
+      navigate("/Shop");
+      // }
+    } catch (error) {
+      console.log("errorerrorerrorerror", error);
+    }
+  };
+
+  useEffect(() => {
+    getToken();
+  }, []);
 
   const onSignIn = async (e) => {
     e.preventDefault();
@@ -54,21 +72,24 @@ const SignIn = () => {
 
       const data = await res.json();
 
+      console.log("Login Data", data);
+
       if (!res.ok) {
         setFormError({ general: data.message || "Login failed" });
       } else {
         setResponse(data);
         alert("Logged in successfully!");
         setText({ email: "", password: "" });
+        localStorage.setItem("token", data.token);
         navigate("/Shop");
       }
     } catch (err) {
       console.log("error", err);
     }
     console.log(text);
+    const token = localStorage.getItem("token");
+    console.log("Token from localStorage:", token);
   };
-
-  localStorage.setItem("user", JSON.stringify(text));
 
   return (
     <div className="grid place-content-center">

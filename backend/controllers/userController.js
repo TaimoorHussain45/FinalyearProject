@@ -44,13 +44,12 @@ export const register = async (req, res) => {
 
     // Create verification token
     const verificationToken = crypto.randomBytes(20).toString("hex");
-    const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create new user
     user = new User({
       username,
       email,
-      password: hashedPassword,
+      password,
       verificationToken,
       isVerified: false,
     });
@@ -140,15 +139,22 @@ export const login = async (req, res) => {
     }
 
     // Check if email is verified
-    if (!user.isVerified) {
-      return res.status(403).json({
-        success: false,
-        message: "Please verify your email address before logging in",
-      });
-    }
+    // if (!user.isVerified) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: "Please verify your email address before logging in",
+    //   });
+    // }
 
     // Check password
-    const isMatch = await bcrypt.compare(password, user.password);
+    console.log("user", user);
+    console.log("password", password);
+
+    const isMatch = await bcrypt.compare(
+      String(password?.trim()),
+      String(user.password)
+    );
+    console.log({ isMatch });
     if (!isMatch) {
       return res.status(400).json({
         success: false,

@@ -4,17 +4,21 @@ import { FaLocationDot } from "react-icons/fa6";
 import { CiLogin } from "react-icons/ci";
 import { RiUserSettingsFill } from "react-icons/ri";
 import { MdOutlinePayment } from "react-icons/md";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useCart } from "../../Context/CartContext";
+import defaultAvatar from "/Images/profilePicture.jpeg"; // Import default avatar
 
 const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { userProfile, clearCart } = useCart();
 
   const navItems = [
     {
-      id: "DashboardSection",
+      id: "dashboard",
       icon: <FaDashcube className="text-lg" />,
-      label: "DashboardSection",
-      path: "/DashboardSection",
+      label: "Dashboard",
+      path: "/dashboard",
     },
     {
       id: "orders",
@@ -49,25 +53,36 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
   ];
 
   const handleLogout = () => {
-    console.log("Logout logic here...");
-    // Add your logout logic
+    // Clear user session
+    localStorage.removeItem("token");
+    // Clear cart
+    clearCart();
+    // Redirect to login
+    navigate("/login");
+    // Close sidebar if open
+    setSidebarOpen(false);
   };
 
   return (
-    <div className="p-4 h-full flex flex-col">
+    <div className="p-4 h-full flex flex-col bg-white border-r border-gray-200">
       {/* Profile Info */}
       <div className="flex flex-col items-center text-center py-4 mb-4">
         <div className="relative mb-4">
           <img
-            src="/Images/profilePicture.jpeg"
+            src={userProfile?.avatar || defaultAvatar}
             alt="User Avatar"
             className="w-16 h-16 rounded-full border-2 border-blue-500 object-cover"
+            onError={(e) => {
+              e.target.src = defaultAvatar;
+            }}
           />
         </div>
 
-        <h2 className="text-lg font-semibold text-gray-800">Taimoor Hussain</h2>
+        <h2 className="text-lg font-semibold text-gray-800">
+          {userProfile?.name || "Guest User"}
+        </h2>
         <p className="text-gray-500 text-xs mt-1">
-          taimoorhussain173@gmail.com
+          {userProfile?.email || "guest@example.com"}
         </p>
       </div>
 
@@ -80,7 +95,7 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 to={item.path}
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                  location.pathname === item.path
+                  location.pathname.startsWith(item.path)
                     ? "bg-blue-50 text-blue-600 font-medium"
                     : "text-gray-700 hover:bg-gray-100"
                 }`}
@@ -94,13 +109,15 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
       </nav>
 
       {/* Logout Button */}
-      <button
-        onClick={handleLogout}
-        className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg mt-auto mb-4"
-      >
-        <CiLogin className="text-lg" />
-        <span>Log out</span>
-      </button>
+      {userProfile && (
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg mt-auto mb-4 w-full"
+        >
+          <CiLogin className="text-lg" />
+          <span>Log out</span>
+        </button>
+      )}
     </div>
   );
 };

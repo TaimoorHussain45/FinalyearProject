@@ -10,7 +10,7 @@ const OurProducts = ({ allProducts }) => {
         <div className=" m-8">
           <FirstCard allProducts={allProducts} />
         </div>
-        <div className="mt-15">
+        <div className="m-8">
           <SecondCrad allProducts={allProducts} />
         </div>
       </div>
