@@ -3,6 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import authRoutes from './routes/userRoutes.js';
+import productRoutes from "./routes/productRoutes.js";
 
 dotenv.config();
 
@@ -20,7 +21,7 @@ mongoose.connect(process.env.MONGODB_URI)
 
 // Routes
 app.use('/api/auth', authRoutes);
-
+app.use('/api/products', productRoutes);
 // Test route
 app.get('/api/test', (req, res) => {
   res.json({ message: 'Server is working!' });

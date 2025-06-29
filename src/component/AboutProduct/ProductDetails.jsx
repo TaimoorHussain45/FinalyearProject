@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import Products from "./ProductS";
+import Products from "./Products";
 import CoustomCart from "../AddToCart/CoustomCart";
 import { AllProducts } from "../../constant/data";
 
