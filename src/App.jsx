@@ -20,11 +20,11 @@ import SignIn from "./component/Login/SignIn";
 import SignUp from "./component/Login/SignUp";
 import HeaderBanner from "./component/Login/HeaderBanner";
 import { AllProducts } from "./constant/data";
-import SideBar from "./component/AdminPanel/SideBar";
 import DashboardSection from "./component/UserProfile/DashboardSection";
 import Orders from "./component/UserProfile/Orders";
 import Reviews from "./component/UserProfile/Reviews";
 import Wishlist from "./component/UserProfile/Wishlist";
+import { AdminPanel } from "./component/AdminPanel/AdminPanel";
 
 function App() {
   const [allProducts, setAllProducts] = useState(AllProducts);
@@ -47,6 +47,7 @@ function App() {
         />
         <Routes>
           <Route path="/" element={<Shop allProducts={allProducts} />} />
+          <Route path="/AdminPanel" element={<AdminPanel />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/Shop" element={<Shop allProducts={allProducts} />} />
           <Route path="/Men" element={<Men allProducts={allProducts} />} />
@@ -62,7 +63,6 @@ function App() {
             path="/productDetails/:productId"
             element={<ProductDetails />}
           />
-          <Route path="/SideBar" element={<SideBar />} />
           <Route path="/SignIn" element={<SignIn />} />
           <Route path="/SignUp" element={<SignUp />} />
         </Routes>
