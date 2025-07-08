@@ -125,9 +125,8 @@ export const verifyEmail = async (req, res) => {
 // Login user (updated to check verification status)
 export const login = async (req, res) => {
   try {
+    console.log(req.body);
     const { email, password } = req.body;
-
-    console.log({ email, password });
 
     // Find user
     const user = await User.findOne({ email });

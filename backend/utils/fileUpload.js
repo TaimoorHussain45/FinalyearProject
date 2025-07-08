@@ -1,40 +1,32 @@
-import multer from 'multer';
-import cloudinary from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
-import dotenv from 'dotenv';
+import multer from "multer";
+import path from "path";
+import { fileURLToPath } from "url";
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary.v2,
-  params: async (req, file) => {
-    return {
-      folder: 'ecommerce-products',
-      allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-      transformation: [
-        { width: 800, height: 800, crop: 'limit' },
-        { quality: 'auto' }
-      ],
-      public_id: `${Date.now()}-${Math.round(Math.random() * 1e9)}`
-    };
-  }
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, "../public/uploads"));
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, `${uniqueSuffix}-${file.originalname}`);
+  },
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image')) {
+  if (file.mimetype.startsWith("image")) {
     cb(null, true);
   } else {
-    cb(new Error('Only image files are allowed!'), false);
+    cb(new Error("Only images are allowed!"), false);
   }
 };
 
 const upload = multer({
   storage,
   fileFilter,
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB
-  }
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-export const uploadSingleImage = (fieldName) => upload.single(fieldName);
-export const uploadMultipleImages = (fieldName, maxCount) => upload.array(fieldName, maxCount);
+export const uploadImage = upload.single("image");

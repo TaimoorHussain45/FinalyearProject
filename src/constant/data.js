@@ -238,7 +238,8 @@ export const AllProducts = [
     ],
     Features: [
       {
-        Feature1: "✔ Suitable for various occasions: work, casual, yoga, club ",
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
       },
       { Feature2: "✔ Diverse styles available" },
       {
@@ -303,7 +304,8 @@ export const AllProducts = [
     ],
     Features: [
       {
-        Feature1: "✔ Suitable for various occasions: work, casual, yoga, club ",
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
       },
       { Feature2: "✔ Diverse styles available" },
       {
@@ -336,7 +338,8 @@ export const AllProducts = [
     ],
     Features: [
       {
-        Feature1: "✔ Suitable for various occasions: work, casual, yoga, club ",
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
       },
       { Feature2: "✔ Diverse styles available" },
       {

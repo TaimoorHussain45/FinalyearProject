@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
 import CoustomCard from "../component/Card/CoustomCard";
+import { AllProducts } from "../constant/data";
 
-const Men = ({ allProducts }) => {
+const Men = () => {
   return (
     <div className="flex justify-evenly flex-wrap">
-      {allProducts.map((element) => (
+      {AllProducts.map((element) => (
         <div key={element.id} className="cursor-pointer">
           <a
             href={`/productDetails/${element.id}`}

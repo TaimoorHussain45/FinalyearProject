@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Settings, Store, Shield, Database, Mail, Globe } from "react-feather";
+import {
+  Settings,
+  ShoppingBag,
+  Shield,
+  Database,
+  Mail,
+  Globe,
+} from "react-feather";
 
-export const SystemSettings = () => {
+const SystemSettings = () => {
   const [toasts, setToasts] = useState([]);
   const [settings, setSettings] = useState({
     storeName: "TechStore",
@@ -18,7 +25,6 @@ export const SystemSettings = () => {
   const showToast = (title, description) => {
     const id = Date.now();
     const newToast = { id, title, description };
-
     setToasts((prev) => [...prev, newToast]);
 
     setTimeout(() => {
@@ -66,7 +72,7 @@ export const SystemSettings = () => {
       <div className="bg-white rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Store className="h-5 w-5" />
+            <ShoppingBag className="h-5 w-5" />
             Store Configuration
           </h3>
         </div>
@@ -322,3 +328,5 @@ export const SystemSettings = () => {
     </div>
   );
 };
+
+export default SystemSettings;

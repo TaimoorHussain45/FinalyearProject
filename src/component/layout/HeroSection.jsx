@@ -8,7 +8,8 @@ import Footer from "../Footer/Footer";
 import CoustomCarousel from "../Carosouls/CoustomCarousel";
 import SubscribeUs from "../Subscribe Page/SubscribeUs";
 import OurProducts from "../Card/OurProducts";
-const HeroSection = ({ allProducts }) => {
+import HeaderBanner from "../Login/HeaderBanner";
+const HeroSection = () => {
   return (
     <>
       <div className="hero-section-container top-0">
@@ -16,7 +17,7 @@ const HeroSection = ({ allProducts }) => {
 
         <Layout />
         <Logos />
-        <OurProducts allProducts={allProducts} />
+        <OurProducts />
         <Models />
         <div className="my-20">
           <CoustomCarousel />

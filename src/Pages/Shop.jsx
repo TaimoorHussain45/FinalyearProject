@@ -1,10 +1,10 @@
 import React from "react";
 import HeroSection from "../component/layout/HeroSection";
 
-const Shop = ({ allProducts }) => {
+const Shop = () => {
   return (
     <div>
-      <HeroSection allProducts={allProducts} />
+      <HeroSection />
     </div>
   );
 };

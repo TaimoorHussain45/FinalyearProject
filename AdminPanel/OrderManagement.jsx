@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Search, Eye } from "lucide-react";
 
-export const OrderManagement = () => {
+const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [orders, setOrders] = useState([
@@ -160,3 +160,4 @@ export const OrderManagement = () => {
     </div>
   );
 };
+export default OrderManagement;

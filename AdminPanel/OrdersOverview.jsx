@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Search, Filter, Eye } from "lucide-react";
 
-export const OrdersOverview = () => {
+const OrdersOverview = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -248,3 +248,4 @@ export const OrdersOverview = () => {
     </div>
   );
 };
+export default OrdersOverview;

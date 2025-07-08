@@ -1,5 +1,7 @@
 // Context/CartContext.js
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { BASE_URL } from "../constant/api";
+import { Routes } from "../constant/api";
 
 const CartContext = createContext();
 
@@ -13,6 +15,8 @@ export const CartProvider = ({ children }) => {
 
   const userProfile = async () => {
     try {
+      const token = localStorage.getItem("token"); // Get token from localStorage
+      if (!token) return;
       const response = await fetch(BASE_URL + Routes.LOGIN, {
         method: "GET",
         headers: {
@@ -27,12 +31,6 @@ export const CartProvider = ({ children }) => {
       console.error("Error fetching user profile:", error.message);
     }
   };
-  useEffect(() => {
-    // Only fetch if there's a token (user is logged in)
-    if (localStorage.getItem("token")) {
-      userProfile();
-    }
-  }, []);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 

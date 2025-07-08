@@ -1,23 +1,26 @@
-import express from 'express';
+import express from "express";
 import {
   addProduct,
   getAllProducts,
   getProductById,
   deleteProduct,
-  updateProduct
-} from '../controllers/productController.js';
-import authMiddleware from '../middlewares/auth.js';
-import { uploadSingleImage } from '../utils/fileUpload.js';
+  updateProduct,
+} from "../controllers/productController.js";
+import authMiddleware from "../middlewares/auth.js";
+import { uploadImage } from "../utils/fileUpload.js";
+import { uploadProductImage } from "../controllers/imageController.js";
 
 const router = express.Router();
 
 // Admin routes
-router.post('/', authMiddleware, addProduct);
-router.delete('/:id', authMiddleware, deleteProduct);
-router.put('/:id', authMiddleware, uploadSingleImage('image'), updateProduct);
+router.post("/upload-image", uploadImage, uploadProductImage);
+
+router.post("/", authMiddleware, addProduct);
+router.delete("/:id", authMiddleware, deleteProduct);
+router.put("/:id", authMiddleware, updateProduct);
 
 // Public routes
-router.get('/', getAllProducts);
-router.get('/:id', getProductById);
+router.get("/", getAllProducts);
+router.get("/:id", getProductById);
 
 export default router;

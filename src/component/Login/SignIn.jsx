@@ -3,175 +3,213 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineFacebook } from "react-icons/md";
 import { BASE_URL, Routes } from "../../constant/api";
-import { lime } from "@mui/material/colors";
-import { redirect, useNavigate } from "react-router-dom";
+import { Form, useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const SignIn = () => {
-  const [text, setText] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
-  const [formError, setFormError] = useState({});
-  const [response, setResponse] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // Check for existing token on component mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (token) {
+          navigate("/Shop");
+        }
+      } catch (error) {
+        console.error("Authentication check error:", error);
+        toast.error("An error occurred while checking authentication status");
+      }
+    };
+
+    checkAuth();
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setText((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const getToken = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      console.log("loginToken", token);
-      // if (token) {
-      navigate("/Shop");
-      // }
-    } catch (error) {
-      console.log("errorerrorerrorerror", error);
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    // Clear error when user starts typing
+    if (formErrors[name]) {
+      setFormErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
-  useEffect(() => {
-    getToken();
-  }, []);
+  const validateForm = () => {
+    const errors = {};
 
-  const onSignIn = async (e) => {
+    if (!formData.email) {
+      errors.email = "Email is required";
+    } else if (!emailRegex.test(formData.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.password) {
+      errors.password = "Password is required";
+    } else if (formData.password.length < 8) {
+      errors.password = "Password must be at least 8 characters";
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newErrors = {};
 
-    if (!text.email) {
-      newErrors.email = "Email is required";
-    } else if (!emailRegex.test(text.email)) {
-      newErrors.email = "Please enter a valid email address.";
-    }
+    if (!validateForm()) return;
 
-    if (!text.password) {
-      newErrors.password = "Password is required";
-    } else if (text.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters.";
-    }
+    setIsSubmitting(true);
 
-    setFormError(newErrors);
     // const formData = new FormData();
-    // formData.append("email", text.email);
-    // formData.append("password", text.password);
+    // formData.append("email", formData.email);
+    // formData.append("password", formData.password);
     const payload = {
-      email: text.email,
-      password: text.password,
+      email: formData.email,
+      password: formData.password,
     };
 
     try {
-      const res = await fetch(BASE_URL + Routes.LOGIN, {
+      const response = await fetch(BASE_URL + Routes.LOGIN, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json", // Tells backend to expect JSON
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = await response.json();
 
-      console.log("Login Data", data);
-
-      if (!res.ok) {
-        setFormError({ general: data.message || "Login failed" });
-      } else {
-        setResponse(data);
-        alert("Logged in successfully!");
-        setText({ email: "", password: "" });
-        localStorage.setItem("token", data.token);
-        navigate("/Shop");
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
       }
-    } catch (err) {
-      console.log("error", err);
+
+      // Successful login
+      localStorage.setItem("token", data.token);
+      toast.success("Logged in successfully!");
+      navigate("/Shop");
+    } catch (error) {
+      console.error("Login error:", error);
+      toast.error(error.message || "An error occurred during login");
+    } finally {
+      setIsSubmitting(false);
     }
-    console.log(text);
-    const token = localStorage.getItem("token");
-    console.log("Token from localStorage:", token);
   };
 
   return (
-    <div className="grid place-content-center">
-      <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 m-5 w-80 shadow">
-        <h1 className="font-bold text-2xl">Sign in</h1>
-        <form onSubmit={onSignIn}>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
+
+      <div className="bg-white border border-gray-200 rounded-xl p-6 w-full max-w-md shadow-sm">
+        <h1 className="font-bold text-2xl mb-6">Sign in</h1>
+
+        <form onSubmit={handleSubmit} noValidate>
           {/* Email Field */}
-          <div className="mt-5">
-            <label htmlFor="email">Email address</label>
+          <div className="mb-4">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Email address
+            </label>
             <input
               id="email"
               type="email"
               name="email"
-              value={text.email}
+              value={formData.email}
               onChange={handleChange}
-              className="border border-[#0000001A] w-[90%] py-1 rounded-sm mt-1"
+              className={`w-full px-3 py-2 border rounded-md ${formErrors.email ? "border-red-500" : "border-gray-300"}`}
+              disabled={isSubmitting}
             />
-            {formError.email && (
-              <p className="text-red-600 text-sm mt-1">{formError.email}</p>
+            {formErrors.email && (
+              <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>
             )}
           </div>
 
           {/* Password Field */}
-          <div className="mt-5">
-            <label htmlFor="password">Password</label>
-            <div className="relative w-[90%] mt-1">
+          <div className="mb-6">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Password
+            </label>
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
-                value={text.password}
+                value={formData.password}
                 onChange={handleChange}
-                className="border border-[#0000001A] w-full py-1 rounded-sm pr-8"
+                className={`w-full px-3 py-2 border rounded-md ${formErrors.password ? "border-red-500" : "border-gray-300"}`}
+                disabled={isSubmitting}
               />
               <button
                 type="button"
-                onClick={togglePasswordVisibility}
-                className="absolute top-1/2 right-2 transform -translate-y-1/2"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+                disabled={isSubmitting}
               >
-                {showPassword ? <FaEye /> : <FaEyeSlash />}
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
-            {formError.password && (
-              <p className="text-red-600 text-sm mt-1">{formError.password}</p>
+            {formErrors.password && (
+              <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>
             )}
           </div>
 
-          {/* General Error */}
-          {formError.general && (
-            <p className="text-red-600 text-sm mt-4">{formError.general}</p>
-          )}
-
           {/* Submit Button */}
-          <div className="mt-8">
-            <button
-              type="submit"
-              className="bg-black text-white w-[90%] py-1 rounded-sm"
-            >
-              Sign In
-            </button>
-          </div>
+          <button
+            type="submit"
+            className="w-full bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition-colors disabled:opacity-50"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Signing in..." : "Sign In"}
+          </button>
 
           {/* OR Divider */}
-          <div className="flex mt-5 items-center">
-            <hr className="border border-[#0000001A] w-[40%]" />
-            <p className="mx-1">or</p>
-            <hr className="border border-[#0000001A] w-[40%]" />
+          <div className="flex items-center my-6">
+            <hr className="flex-grow border-t border-gray-300" />
+            <span className="mx-4 text-sm text-gray-500">or</span>
+            <hr className="flex-grow border-t border-gray-300" />
           </div>
 
-          {/* Google Sign In */}
-          <div className="border border-[#0000001A] mt-5 w-[90%] py-1 rounded-sm">
-            <button type="button" className="flex justify-evenly px-2 gap-3">
-              <FcGoogle className="mt-1" />
-              Sign in with Google
+          {/* Social Sign In Buttons */}
+          <div className="space-y-3">
+            <button
+              type="button"
+              className="w-full flex items-center justify-center gap-2 border border-gray-300 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
+              disabled={isSubmitting}
+            >
+              <FcGoogle className="text-lg" />
+              <span>Sign in with Google</span>
             </button>
-          </div>
 
-          {/* Facebook Sign In */}
-          <div className="border border-[#0000001A] mt-5 w-[90%] py-1 rounded-sm">
-            <button type="button" className="flex justify-evenly px-2 gap-4">
-              <MdOutlineFacebook className="mt-1" />
-              Sign in with Facebook
+            <button
+              type="button"
+              className="w-full flex items-center justify-center gap-2 border border-gray-300 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
+              disabled={isSubmitting}
+            >
+              <MdOutlineFacebook className="text-lg text-blue-600" />
+              <span>Sign in with Facebook</span>
             </button>
           </div>
         </form>

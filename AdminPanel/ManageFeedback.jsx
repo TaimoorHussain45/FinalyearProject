@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Search, Star, Trash2 } from "lucide-react";
 
-export const manageFeedback = () => {
+const ManageFeedback = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [feedbacks, setFeedbacks] = useState([
@@ -147,3 +147,4 @@ export const manageFeedback = () => {
     </div>
   );
 };
+export default ManageFeedback;

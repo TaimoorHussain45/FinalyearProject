@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { BASE_URL, Routes } from "../../constant/api";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -49,20 +51,21 @@ const SignUp = () => {
     try {
       const res = await fetch(BASE_URL + Routes.REGISTER, {
         headers: {
-          "Content-Type": "application/json", // Tells backend to expect JSON
+          "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         method: "POST",
         body: JSON.stringify(payload),
       });
-      console.log(BASE_URL, Routes.REGISTER);
 
       const data = await res.json();
 
       if (!res.ok) {
-        setFormError({ general: data.message || "Sign up failed" });
+        const errorMessage = data.message || "Sign up failed";
+        setFormError({ general: errorMessage });
+        toast.error(errorMessage);
       } else {
-        alert("Account Created Successfully!");
+        toast.success("Account Created Successfully!");
         setResponse(data);
         setText({ Name: "", Email: "", Password: "" });
         localStorage.setItem(
@@ -74,7 +77,7 @@ const SignUp = () => {
           })
         );
 
-        navigate("/SignIn"); // redirect if needed
+        navigate("/SignIn");
         console.log(
           "Stored user data:",
           JSON.parse(localStorage.getItem("user"))
@@ -82,13 +85,28 @@ const SignUp = () => {
       }
     } catch (err) {
       console.log("error", err);
+      toast.error("Something went wrong. Please try again.");
       setFormError({ general: "Something went wrong. Please try again." });
     }
   };
 
   return (
     <div className="grid place-content-center">
-      <div className="border border-[#0000001A] rounded-[20px] py-5  px-6 w-80 shadow">
+      {/* Toast Container */}
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
+
+      <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 w-80 shadow">
         <h1 className="font-bold text-2xl">Sign Up</h1>
         <form onSubmit={onSignup}>
           <div className="mt-5">

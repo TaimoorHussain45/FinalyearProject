@@ -9,15 +9,7 @@ import { useCart } from "../../Context/CartContext";
 import CoustomCard from "../Card/CoustomCard";
 import AboutUser from "../UserProfile/AboutUser";
 
-const Nav = ({
-  setText,
-  text,
-  allProducts,
-  setAllProducts,
-  input,
-  setinput,
-  originalProducts,
-}) => {
+const Nav = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bool, setbool] = useState(false);
   const dropdownRef = useRef(null);
@@ -29,21 +21,6 @@ const Nav = ({
     { name: "Women", href: "/Women" },
     { name: "Child", href: "/Child" },
   ];
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setinput(value);
-    setText(value);
-
-    if (value === "") {
-      setAllProducts(originalProducts);
-    } else {
-      const filtered = originalProducts.filter((element) =>
-        element.title.toLowerCase().includes(value.toLowerCase())
-      );
-      setAllProducts(filtered);
-    }
-  };
 
   // ✅ Close dropdown on click outside
   useEffect(() => {
@@ -104,8 +81,6 @@ const Nav = ({
               type="text"
               placeholder="Search for products..."
               className="w-[520px] bg-[#F0F0F0] px-10 py-3 rounded-full"
-              value={input}
-              onChange={handleSearchChange}
             />
             <div className="absolute inset-y-0 pl-3 flex items-center pointer-events-none">
               <IoSearch className="h-5 w-5 text-gray-400" />

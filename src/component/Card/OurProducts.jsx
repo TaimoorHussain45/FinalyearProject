@@ -3,15 +3,15 @@ import React from "react";
 import FirstCard from "./FirstCard";
 import SecondCrad from "./SecondCrad";
 
-const OurProducts = ({ allProducts }) => {
+const OurProducts = () => {
   return (
     <>
       <div className="mt-10">
         <div className=" m-8">
-          <FirstCard allProducts={allProducts} />
+          <FirstCard />
         </div>
         <div className="m-8">
-          <SecondCrad allProducts={allProducts} />
+          <SecondCrad />
         </div>
       </div>
     </>
