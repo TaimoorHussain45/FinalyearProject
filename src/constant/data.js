@@ -361,4 +361,140 @@ export const AllProducts = [
     reviewCount: 86,
     sku: "SFJ-2023",
   },
+  {
+    id: 12,
+    Category: "Men",
+    images: [
+      { id: "img1", path: "/Images/HighQuality.jpeg" },
+      { id: "img2", path: "/Images/HighQuality2.jpg" },
+      { id: "img3", path: "/Images/HighQuality3.jpg" },
+      { id: "img4", path: "/Images/HighQuality4.jpg" },
+    ],
+    Features: [
+      {
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
+      },
+      { Feature2: "✔ Diverse styles available" },
+      {
+        Feature3:
+          "✔ Floral options for yoga bras (implying matching sets or coordination)",
+      },
+      { Feature4: "✔ Focusing on Quality & Design" },
+      { Feature5: "✔ Visually interesting patchwork designs" },
+    ],
+    title: "Russoo - Summer-ready Mens Casual",
+    price: 260,
+    discountPrice: 240.0,
+    description:
+      "Mens Black Oversized Virtues Graphic T-shirt - - Oversized fit for a relaxed, street-style look - Eye-catching floral graphic on the back - Crew neckline for a classic touch - Short sleeves for warm-weather comfort - Versatile design suitable for various casual occasions Make a bold statement with this oversized t-shirt from boohooMAN.",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: ["White", "Black", "Navy"],
+    stock: 25,
+    Rating: 5,
+    reviewCount: 86,
+    sku: "SFJ-2023",
+  },
+  {
+    id: 13,
+    Category: "Women",
+    images: [
+      { id: "img1", path: "/Images/Belle Dress.png" },
+      { id: "img2", path: "/Images/Belle Dress2.png" },
+      { id: "img3", path: "/Images/Belle Dress3.png" },
+      { id: "img4", path: "/Images/Belle Dress4.png" },
+    ],
+    Features: [
+      {
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
+      },
+      { Feature2: "✔ Diverse styles available" },
+      {
+        Feature3:
+          "✔ Floral options for yoga bras (implying matching sets or coordination)",
+      },
+      { Feature4: "✔ Focusing on Quality & Design" },
+      { Feature5: "✔ Visually interesting patchwork designs" },
+    ],
+    title: "Russoo - Summer-ready Mens Casual",
+    price: 260,
+    discountPrice: 240.0,
+    description:
+      "Mens Black Oversized Virtues Graphic T-shirt - - Oversized fit for a relaxed, street-style look - Eye-catching floral graphic on the back - Crew neckline for a classic touch - Short sleeves for warm-weather comfort - Versatile design suitable for various casual occasions Make a bold statement with this oversized t-shirt from boohooMAN.",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: ["White", "Black", "Navy"],
+    stock: 25,
+    Rating: 5,
+    reviewCount: 86,
+    sku: "SFJ-2023",
+  },
+  {
+    id: 14,
+    Category: "Women",
+    images: [
+      { id: "img1", path: "/Images/Brunello.png" },
+      { id: "img2", path: "/Images/Brunello2.png" },
+      { id: "img3", path: "/Images/Brunello3.png" },
+      { id: "img4", path: "/Images/Brunello.png" },
+    ],
+    Features: [
+      {
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
+      },
+      { Feature2: "✔ Diverse styles available" },
+      {
+        Feature3:
+          "✔ Floral options for yoga bras (implying matching sets or coordination)",
+      },
+      { Feature4: "✔ Focusing on Quality & Design" },
+      { Feature5: "✔ Visually interesting patchwork designs" },
+    ],
+    title: "Russoo - Summer-ready Mens Casual",
+    price: 260,
+    discountPrice: 240.0,
+    description:
+      "Mens Black Oversized Virtues Graphic T-shirt - - Oversized fit for a relaxed, street-style look - Eye-catching floral graphic on the back - Crew neckline for a classic touch - Short sleeves for warm-weather comfort - Versatile design suitable for various casual occasions Make a bold statement with this oversized t-shirt from boohooMAN.",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: ["White", "Black", "Navy"],
+    stock: 25,
+    Rating: 5,
+    reviewCount: 86,
+    sku: "SFJ-2023",
+  },
+  {
+    id: 12,
+    Category: "Men",
+    images: [
+      { id: "img1", path: "/Images/HighQuality.jpeg" },
+      { id: "img2", path: "/Images/HighQuality2.jpg" },
+      { id: "img3", path: "/Images/HighQuality3.jpg" },
+      { id: "img4", path: "/Images/HighQuality4.jpg" },
+    ],
+    Features: [
+      {
+        Feature1:
+          "✔ Suitable for various occasions: work, casual, yoga, club ",
+      },
+      { Feature2: "✔ Diverse styles available" },
+      {
+        Feature3:
+          "✔ Floral options for yoga bras (implying matching sets or coordination)",
+      },
+      { Feature4: "✔ Focusing on Quality & Design" },
+      { Feature5: "✔ Visually interesting patchwork designs" },
+    ],
+    title: "Russoo - Summer-ready Mens Casual",
+    price: 260,
+    discountPrice: 240.0,
+    description:
+      "Mens Black Oversized Virtues Graphic T-shirt - - Oversized fit for a relaxed, street-style look - Eye-catching floral graphic on the back - Crew neckline for a classic touch - Short sleeves for warm-weather comfort - Versatile design suitable for various casual occasions Make a bold statement with this oversized t-shirt from boohooMAN.",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: ["White", "Black", "Navy"],
+    stock: 25,
+    Rating: 5,
+    reviewCount: 86,
+    sku: "SFJ-2023",
+  },
 ];

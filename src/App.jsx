@@ -13,6 +13,7 @@ import "./App.css";
 import Nav from "./component/NavBar/Nav";
 import Women from "./Pages/Women";
 import Child from "./Pages/Child";
+import OurProducts from "./Pages/OurProducts"; // ✅ Import the component
 import ProductDetails from "./component/AboutProduct/ProductDetails";
 import FirstCard from "./component/Card/FirstCard";
 import Men from "./Pages/Men";
@@ -34,6 +35,7 @@ import OrderManagement from "../AdminPanel/OrderManagement";
 import OrdersOverview from "../AdminPanel/OrdersOverview";
 import SystemSettings from "../AdminPanel/SystemSettings";
 import ManageFeedback from "../AdminPanel/ManageFeedback";
+import { AllProducts } from "./constant/data";
 
 const AppContent = () => {
   const location = useLocation();
@@ -48,18 +50,19 @@ const AppContent = () => {
     "/ManageFeedback",
   ];
 
-  const isAdminRoute = location.pathname.startsWith(adminRoutes);
+  const isAdminRoute = adminRoutes.includes(location.pathname);
+  const token = localStorage.getItem("token");
 
   return (
     <>
-      {!isAdminRoute && <HeaderBanner />}
+      {/* Show HeaderBanner only when not on admin routes AND user is NOT logged in */}
+      {!isAdminRoute && !token && <HeaderBanner />}
 
       <div className="bg-white dark:bg-gray-900 min-h-screen">
         {!isAdminRoute && <Nav />}
 
         <Routes>
           {/* Admin Panel Routes */}
-
           <Route
             path="/AdminPanel"
             element={<Navigate to="/DashboardOverview" replace />}
@@ -116,6 +119,8 @@ const AppContent = () => {
           {/* User Routes */}
           <Route path="/" element={<Shop />} />
           <Route path="/Shop" element={<Shop />} />
+          <Route path="/OurProducts" element={<OurProducts />} />
+
           <Route path="/Men" element={<Men />} />
           <Route path="/Women" element={<Women />} />
           <Route path="/Child" element={<Child />} />
@@ -138,7 +143,6 @@ const AppContent = () => {
     </>
   );
 };
-
 function App() {
   return (
     <Router>

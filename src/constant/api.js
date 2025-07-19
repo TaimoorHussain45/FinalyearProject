@@ -1,4 +1,5 @@
 export const BASE_URL = "http://localhost:4000/api/";
+export const IMAGE_BASE_URL = "http://localhost:4000/";
 
 export const Routes = {
   LOGIN: "auth/login",
@@ -6,5 +7,8 @@ export const Routes = {
   USERPROFILE: "user/profile",
   ADDPRODUCT: "products/",
   DELETEPRODUCT: "products/",
-  UPDATEPRODUCT: "updateProduct/",
+  UPDATEPRODUCT: "products/",
+  GETALLPROUCTS: "products/",
+  GETPRODUCTBYID: "products/:id",
+  GETPROUCTDATAByID: "products/",
 };
