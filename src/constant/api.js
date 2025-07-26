@@ -9,6 +9,6 @@ export const Routes = {
   DELETEPRODUCT: "products/",
   UPDATEPRODUCT: "products/",
   GETALLPROUCTS: "products/",
-  GETPRODUCTBYID: "products/:id",
+  GETPRODUCTBYID: "products/",
   GETPROUCTDATAByID: "products/",
 };

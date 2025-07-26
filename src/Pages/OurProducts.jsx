@@ -26,10 +26,10 @@ const OurProducts = () => {
 
     setLoading(true);
     try {
-      const response = await axios.get(BASE_URL + Routes.ADDPRODUCT, {
-        // headers: {
-        //   Authorization: `Bearer ${token}`,
-        // },
+      const response = await axios.get(BASE_URL + Routes.GETALLPROUCTS, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
       setProducts(response.data.data);
     } catch (error) {

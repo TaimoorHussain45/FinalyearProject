@@ -17,6 +17,14 @@ const productSchema = new mongoose.Schema(
       required: [true, "Product price is required"],
       min: [0, "Price must be at least 0"],
     },
+    imagePath: {
+      type: String,
+      required: [true, "Image path is required"],
+    },
+    imagePublicId: {
+      type: String,
+      required: [true, "Image public ID is required"],
+    },
     discountPrice: {
       type: Number,
       validate: {
@@ -91,7 +99,17 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, "Category is required"],
       enum: {
-        values: ["clothing", "beauty", "Men", "Child", "Women", "other"],
+        values: [
+          "clothing",
+          "beauty",
+          "Men",
+          "Child",
+          "Women",
+          "other",
+          "men",
+          "women",
+          "child",
+        ],
         message: "Invalid category",
       },
     },

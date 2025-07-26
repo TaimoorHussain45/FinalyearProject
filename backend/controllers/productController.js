@@ -15,7 +15,8 @@ export const addProduct = async (req, res) => {
       category,
       tags,
       isFeatured,
-      images,
+      imagePath,
+      imagePublicId,
     } = req.body;
 
     // Basic validation
@@ -24,8 +25,8 @@ export const addProduct = async (req, res) => {
       !description ||
       !price ||
       !category ||
-      !images ||
-      !images.length
+      !imagePublicId ||
+      !imagePath
     ) {
       return res.status(400).json({
         success: false,
@@ -82,10 +83,10 @@ export const addProduct = async (req, res) => {
     }
 
     // Ensure at least one primary image
-    const hasPrimaryImage = images.some((img) => img.isPrimary);
-    if (!hasPrimaryImage) {
-      images[0].isPrimary = true;
-    }
+    // const hasPrimaryImage = images.some((img) => img.isPrimary);
+    // if (!hasPrimaryImage) {
+    //   images[0].isPrimary = true;
+    // }
 
     const product = new Product({
       title,
@@ -94,10 +95,11 @@ export const addProduct = async (req, res) => {
       discountPrice: discountPrice ? Number(discountPrice) : undefined,
       colors: colors || [],
       sizes: sizes || [],
-      images,
       category,
       tags: tags || [],
       isFeatured: isFeatured || false,
+      imagePath,
+      imagePublicId,
       createdBy: req.user.id,
     });
 
@@ -188,11 +190,10 @@ export const getProductById = async (req, res) => {
       });
     }
 
-    console.log("getProductById", req.params);
-
-    const product = await Product.findById(req.params.id)
-      .populate("createdBy", "username email")
-      .populate("reviews.user", "username avatar");
+    const product = await Product.findById(req.params.id).populate(
+      "createdBy",
+      "username email"
+    );
 
     if (!product) {
       return res.status(404).json({
@@ -293,18 +294,18 @@ export const updateProduct = async (req, res) => {
     }
 
     // Handle image updates if new images are provided
-    if (req.body.images && req.body.images.length) {
-      // Delete old images from Cloudinary
-      // await Promise.all(product.images.map(img => deleteFromCloudinary(img.publicId)));
+    // if (req.body.images && req.body.images.length) {
+    //   // Delete old images from Cloudinary
+    //   // await Promise.all(product.images.map(img => deleteFromCloudinary(img.publicId)));
 
-      // Validate at least one primary image
-      const hasPrimaryImage = req.body.images.some((img) => img.isPrimary);
-      if (!hasPrimaryImage) {
-        req.body.images[0].isPrimary = true;
-      }
+    //   // Validate at least one primary image
+    //   const hasPrimaryImage = req.body.images.some((img) => img.isPrimary);
+    //   if (!hasPrimaryImage) {
+    //     req.body.images[0].isPrimary = true;
+    //   }
 
-      product.images = req.body.images;
-    }
+    //   product.images = req.body.images;
+    // }
 
     // Update basic fields
     product.title = req.body.title || product.title;

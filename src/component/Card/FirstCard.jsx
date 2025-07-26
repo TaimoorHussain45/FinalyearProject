@@ -1,10 +1,48 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import CustomCard from "./CoustomCard";
-import { AllProducts } from "../../constant/data";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { BASE_URL, IMAGE_BASE_URL, Routes } from "../../constant/api";
 
 const FirstCard = () => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const showToast = (title, message, type) => {
+    if (type === "success") toast.success(`${title}: ${message}`);
+    else if (type === "error") toast.error(`${title}: ${message}`);
+    else toast(`${title}: ${message}`);
+  };
   const navigate = useNavigate();
+  const fetchProducts = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      showToast("Unauthorized", "No token found", "error");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await axios.get(BASE_URL + Routes.GETALLPROUCTS, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setProducts(response.data.data);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      showToast("Error", "Failed to fetch products", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -13,7 +51,7 @@ const FirstCard = () => {
       </h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {AllProducts.slice(0, 4).map((element) => (
+        {products.map((element) => (
           <div
             key={element.id}
             className="cursor-pointer transition-transform hover:scale-[1.02] duration-300"

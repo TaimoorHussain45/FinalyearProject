@@ -10,6 +10,8 @@ const ProductManagement = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(false);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [hex, setHex] = useState("");
+  const [colorName, setColorName] = useState("");
 
   const categories = ["Men", "Women", "Child"];
 
@@ -35,7 +37,7 @@ const ProductManagement = () => {
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 3000);
+    }, 5000);
   };
 
   const resetForm = () => {
@@ -50,15 +52,29 @@ const ProductManagement = () => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem("token");
+      if (!token) {
+        throw new Error("Authentication token not found");
+      }
+
       const response = await axios.get(BASE_URL + Routes.ADDPRODUCT, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        timeout: 10000, // 10 seconds timeout
       });
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Failed to fetch products");
+      }
+
       setProducts(response.data.data || []);
     } catch (error) {
       console.error("Error fetching products:", error);
-      showToast("Error", "Failed to fetch products", "error");
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to fetch products. Please try again later.";
+      showToast("Error", errorMessage, "error");
     } finally {
       setIsLoading(false);
     }
@@ -70,6 +86,18 @@ const ProductManagement = () => {
 
   const handleImageUpload = async (file) => {
     if (!file) return null;
+
+    // Validate image file
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024; // 5MB
+
+    if (!validTypes.includes(file.type)) {
+      throw new Error("Only JPG, PNG, and WebP images are allowed");
+    }
+
+    if (file.size > maxSize) {
+      throw new Error("Image size must be less than 5MB");
+    }
 
     setIsLoading(true);
     try {
@@ -83,35 +111,66 @@ const ProductManagement = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          timeout: 30000, // 30 seconds timeout for upload
         }
       );
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Image upload failed");
+      }
+
       return response.data;
     } catch (error) {
       console.error("Image upload error:", error);
-      showToast(
-        "Error",
-        error.response?.data?.message || "Image upload failed",
-        "error"
-      );
-      return null;
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to upload image. Please try again.";
+      showToast("Error", errorMessage, "error");
+      throw error; // Re-throw to be caught by the calling function
     } finally {
       setIsLoading(false);
     }
   };
 
   const validateProduct = () => {
-    if (!newProduct.title || !newProduct.price || !newProduct.category) {
-      showToast("Error", "Please fill in all required fields", "error");
+    const errors = [];
+
+    if (!newProduct.title?.trim()) {
+      errors.push("Product title is required");
+    }
+
+    if (!newProduct.price) {
+      errors.push("Price is required");
+    } else if (isNaN(newProduct.price)) {
+      errors.push("Price must be a valid number");
+    } else if (parseFloat(newProduct.price) <= 0) {
+      errors.push("Price must be greater than 0");
+    }
+
+    if (newProduct.discountPrice) {
+      if (isNaN(newProduct.discountPrice)) {
+        errors.push("Discount price must be a valid number");
+      } else if (
+        parseFloat(newProduct.discountPrice) >= parseFloat(newProduct.price)
+      ) {
+        errors.push("Discount price must be less than regular price");
+      }
+    }
+
+    if (!newProduct.category) {
+      errors.push("Category is required");
+    }
+
+    if (!newProduct.image && !newProduct._id) {
+      errors.push("Product image is required");
+    }
+
+    if (errors.length > 0) {
+      showToast("Validation Error", errors.join(". "), "error");
       return false;
     }
-    if (isNaN(newProduct.price)) {
-      showToast("Error", "Price must be a number", "error");
-      return false;
-    }
-    if (newProduct.discountPrice && isNaN(newProduct.discountPrice)) {
-      showToast("Error", "Discount price must be a number", "error");
-      return false;
-    }
+
     return true;
   };
 
@@ -120,7 +179,11 @@ const ProductManagement = () => {
 
     const token = localStorage.getItem("token");
     if (!token) {
-      showToast("Error", "Authentication token not found", "error");
+      showToast(
+        "Error",
+        "Authentication token not found. Please login again.",
+        "error"
+      );
       return;
     }
 
@@ -129,57 +192,75 @@ const ProductManagement = () => {
     try {
       let imageData = null;
       if (newProduct.image?.file) {
-        imageData = await handleImageUpload(newProduct.image.file);
-        if (!imageData) return;
+        try {
+          imageData = await handleImageUpload(newProduct.image.file);
+          if (!imageData) return;
+        } catch (error) {
+          // Error already handled in handleImageUpload
+          return;
+        }
       }
-      console.log(imageData);
 
-      // Prepare colors array according to schema
-      const colorsArray = newProduct.Colors.map((color) => ({
-        name: color,
-        hexCode: "#000000", // Default hex code, you might want to make this configurable
-        available: true,
-      }));
+      // Prepare colors array with hex code validation
+      const colorsArray = newProduct.Colors.map((color) => {
+        // Simple hex code validation - you might want to enhance this
+        const hexCode =
+          color.startsWith("#") && color.length >= 4 ? color : "#000000";
+        return {
+          name: color,
+          hexCode,
+          available: true,
+        };
+        setColorName(result.html[0].name);
+      });
 
-      // Prepare sizes array according to schema
+      // Prepare sizes array
       const sizesArray = newProduct.Size.map((size) => ({
         size: size,
         available: true,
-        stock: 10, // Default stock, you might want to make this configurable
+        stock: 10, // Default stock
       }));
 
       const payload = {
-        title: newProduct.title,
+        title: newProduct.title.trim(),
         price: parseFloat(newProduct.price),
         discountPrice: newProduct.discountPrice
           ? parseFloat(newProduct.discountPrice)
           : undefined,
-        description: newProduct.description,
+        description: newProduct.description?.trim(),
         category: newProduct.category,
         colors: colorsArray,
         sizes: sizesArray,
-        tags: [], // Add tags if needed
+        tags: [],
         isFeatured: false,
-        imagePath: imageData.imagePath,
-        imagePublicId: imageData.imagePublicId,
+        ...(imageData && {
+          imagePath: imageData.imagePath,
+          imagePublicId: imageData.imagePublicId,
+        }),
       };
 
       const response = await axios.post(BASE_URL + Routes.ADDPRODUCT, payload, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        timeout: 15000, // 15 seconds timeout
       });
+      console.log(response);
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Failed to add product");
+      }
 
       showToast("Success", "Product added successfully", "success");
       resetForm();
       setRefreshTrigger((prev) => !prev);
     } catch (error) {
       console.error("Add product error:", error);
-      showToast(
-        "Error",
-        error.response?.data?.message || "Failed to add product",
-        "error"
-      );
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to add product. Please try again.";
+      showToast("Error", errorMessage, "error");
     } finally {
       setIsLoading(false);
     }
@@ -190,7 +271,11 @@ const ProductManagement = () => {
 
     const token = localStorage.getItem("token");
     if (!token) {
-      showToast("Error", "Authentication token not found", "error");
+      showToast(
+        "Error",
+        "Authentication token not found. Please login again.",
+        "error"
+      );
       return;
     }
 
@@ -198,32 +283,44 @@ const ProductManagement = () => {
     try {
       let imageData = null;
       if (newProduct.image?.file) {
-        imageData = await handleImageUpload(newProduct.image.file);
-        if (!imageData) return;
+        try {
+          imageData = await handleImageUpload(newProduct.image.file);
+          if (!imageData) return;
+        } catch (error) {
+          // Error already handled in handleImageUpload
+          return;
+        }
       }
-      const colorsArray = newProduct.Colors.map((color) => ({
-        name: color,
-        hexCode: "#000000", // Default hex code, you might want to make this configurable
-        available: true,
-      }));
 
-      // Prepare sizes array according to schema
+      // Prepare colors array with hex code validation
+      const colorsArray = newProduct.Colors.map((color) => {
+        const hexCode =
+          color.startsWith("#") && color.length >= 4 ? color : "#000000";
+        return {
+          name: color,
+          hexCode,
+          available: true,
+        };
+      });
+
+      // Prepare sizes array
       const sizesArray = newProduct.Size.map((size) => ({
         size: size,
         available: true,
-        stock: 10, // Default stock, you might want to make this configurable
+        stock: 10, // Default stock
       }));
+
       const payload = {
-        title: newProduct.title,
+        title: newProduct.title.trim(),
         price: parseFloat(newProduct.price),
         discountPrice: newProduct.discountPrice
           ? parseFloat(newProduct.discountPrice)
           : null,
-        description: newProduct.description,
+        description: newProduct.description?.trim(),
         category: newProduct.category,
         colors: colorsArray,
         sizes: sizesArray,
-        tags: [], // Add tags if needed
+        tags: [],
         ...(imageData && {
           imagePath: imageData.imagePath,
           imagePublicId: imageData.imagePublicId,
@@ -237,31 +334,45 @@ const ProductManagement = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          timeout: 15000, // 15 seconds timeout
         }
       );
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Failed to update product");
+      }
 
       showToast("Updated", "Product updated successfully", "success");
       resetForm();
       setRefreshTrigger((prev) => !prev);
     } catch (error) {
       console.error("Update product error:", error);
-      showToast(
-        "Error",
-        error.response?.data?.message || "Update failed",
-        "error"
-      );
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to update product. Please try again.";
+      showToast("Error", errorMessage, "error");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleDeleteProduct = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this product?"))
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this product? This action cannot be undone."
+      )
+    ) {
       return;
+    }
 
     const token = localStorage.getItem("token");
     if (!token) {
-      showToast("Error", "Authentication token not found", "error");
+      showToast(
+        "Error",
+        "Authentication token not found. Please login again.",
+        "error"
+      );
       return;
     }
 
@@ -271,19 +382,22 @@ const ProductManagement = () => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        timeout: 10000, // 10 seconds timeout
       });
 
-      if (response.status === 200) {
-        showToast("Deleted", "Product deleted successfully", "success");
-        setRefreshTrigger((prev) => !prev);
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Failed to delete product");
       }
+
+      showToast("Deleted", "Product deleted successfully", "success");
+      setRefreshTrigger((prev) => !prev);
     } catch (error) {
       console.error("Delete product error:", error);
-      showToast(
-        "Error",
-        error.response?.data?.message || "Delete failed",
-        "error"
-      );
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete product. Please try again.";
+      showToast("Error", errorMessage, "error");
     } finally {
       setIsLoading(false);
     }
@@ -298,13 +412,15 @@ const ProductManagement = () => {
       discountPrice: product.discountPrice || "",
       description: product.description,
       category: product.category || "",
-      Colors: product.Colors || [],
-      Size: product.Size || [],
-      image: product.image
-        ? typeof product.image === "string"
-          ? { preview: product.image }
-          : product.image
-        : null,
+      Colors: product.colors?.map((c) => c.name) || product.Colors || [],
+      Size: product.sizes?.map((s) => s.size) || product.Size || [],
+      image: product.imagePath
+        ? { preview: `${IMAGE_BASE_URL}uploads/${product.imagePath}` }
+        : product.image
+          ? typeof product.image === "string"
+            ? { preview: product.image }
+            : product.image
+          : null,
       _id: product._id,
     });
   };
@@ -312,6 +428,20 @@ const ProductManagement = () => {
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    // Validate file type immediately
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      showToast("Error", "Only JPG, PNG, and WebP images are allowed", "error");
+      return;
+    }
+
+    // Validate file size immediately
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      showToast("Error", "Image size must be less than 5MB", "error");
+      return;
+    }
 
     if (newProduct.image && typeof newProduct.image !== "string") {
       URL.revokeObjectURL(newProduct.image.preview);
@@ -329,7 +459,7 @@ const ProductManagement = () => {
   const filteredProducts = products.filter((product) => {
     const searchLower = searchTerm.toLowerCase();
     return (
-      product.title.toLowerCase().includes(searchLower) ||
+      product.title?.toLowerCase().includes(searchLower) ||
       product.description?.toLowerCase().includes(searchLower) ||
       product.category?.toLowerCase().includes(searchLower)
     );
@@ -360,11 +490,14 @@ const ProductManagement = () => {
           <h2 className="text-2xl font-bold">Product Management</h2>
           <p className="text-gray-600">
             {products.length} product{products.length !== 1 ? "s" : ""}
+            {isLoading && (
+              <span className="ml-2 text-blue-500">Loading...</span>
+            )}
           </p>
         </div>
         <button
           onClick={() => setIsAddingProduct(true)}
-          className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors"
+          className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors disabled:bg-blue-400"
           disabled={isLoading}
         >
           <Plus className="h-4 w-4 mr-2" />
@@ -382,7 +515,7 @@ const ProductManagement = () => {
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
               disabled={isLoading}
             />
           </div>
@@ -397,7 +530,7 @@ const ProductManagement = () => {
               </h3>
               <button
                 onClick={resetForm}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
                 disabled={isLoading}
               >
                 <X className="h-5 w-5" />
@@ -416,7 +549,7 @@ const ProductManagement = () => {
                   onChange={(e) =>
                     setNewProduct({ ...newProduct, title: e.target.value })
                   }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   disabled={isLoading}
                 />
               </div>
@@ -431,7 +564,7 @@ const ProductManagement = () => {
                   onChange={(e) =>
                     setNewProduct({ ...newProduct, category: e.target.value })
                   }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   disabled={isLoading}
                 >
                   <option value="">Select Category</option>
@@ -456,7 +589,7 @@ const ProductManagement = () => {
                   onChange={(e) =>
                     setNewProduct({ ...newProduct, price: e.target.value })
                   }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   disabled={isLoading}
                 />
               </div>
@@ -477,7 +610,7 @@ const ProductManagement = () => {
                       discountPrice: e.target.value,
                     })
                   }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   disabled={isLoading}
                 />
               </div>
@@ -495,7 +628,7 @@ const ProductManagement = () => {
                       description: e.target.value,
                     })
                   }
-                  className="w-full border rounded-md px-3 py-2 min-h-[100px] focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border rounded-md px-3 py-2 min-h-[100px] focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                   disabled={isLoading}
                 />
               </div>
@@ -508,12 +641,15 @@ const ProductManagement = () => {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Add color"
+                    placeholder="Add color name or hex code"
                     value={newProduct.newColor}
-                    onChange={(e) =>
-                      setNewProduct({ ...newProduct, newColor: e.target.value })
-                    }
-                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                    onChange={(e) => {
+                      setNewProduct({
+                        ...newProduct,
+                        newColor: e.target.value,
+                      });
+                    }}
+                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                     disabled={isLoading}
                   />
                   <button
@@ -530,8 +666,8 @@ const ProductManagement = () => {
                         });
                       }
                     }}
-                    className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
-                    disabled={isLoading}
+                    className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors disabled:bg-green-300"
+                    disabled={isLoading || !newProduct.newColor}
                   >
                     Add
                   </button>
@@ -552,7 +688,7 @@ const ProductManagement = () => {
                             ),
                           })
                         }
-                        className="text-gray-500 hover:text-gray-700"
+                        className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
                         disabled={isLoading}
                       >
                         <X size={12} />
@@ -575,7 +711,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, newSize: e.target.value })
                     }
-                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
                     disabled={isLoading}
                   />
                   <button
@@ -592,8 +728,8 @@ const ProductManagement = () => {
                         });
                       }
                     }}
-                    className="px-3 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-colors"
-                    disabled={isLoading}
+                    className="px-3 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-colors disabled:bg-purple-300"
+                    disabled={isLoading || !newProduct.newSize}
                   >
                     Add
                   </button>
@@ -612,7 +748,7 @@ const ProductManagement = () => {
                             Size: newProduct.Size.filter((s) => s !== size),
                           })
                         }
-                        className="text-gray-500 hover:text-gray-700"
+                        className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
                         disabled={isLoading}
                       >
                         <X size={12} />
@@ -625,21 +761,27 @@ const ProductManagement = () => {
               {/* Image Upload */}
               <div className="md:col-span-2 space-y-1">
                 <label className="block text-sm font-medium text-gray-700">
-                  Product Image
+                  Product Image *
                 </label>
                 <input
                   type="file"
                   onChange={handleImageChange}
-                  className="w-full"
-                  accept="image/*"
+                  className="w-full disabled:opacity-50"
+                  accept="image/jpeg, image/png, image/webp"
                   disabled={isLoading}
                 />
+                <p className="text-xs text-gray-500">
+                  Supported formats: JPEG, PNG, WebP. Max size: 5MB
+                </p>
                 {newProduct.image?.preview && (
                   <div className="mt-2">
                     <img
                       src={newProduct.image.preview}
                       alt="Preview"
                       className="h-32 object-contain rounded"
+                      onError={(e) => {
+                        e.target.src = "/placeholder-image.jpg";
+                      }}
                     />
                   </div>
                 )}
@@ -650,7 +792,7 @@ const ProductManagement = () => {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={resetForm}
-                className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors"
+                className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors disabled:bg-gray-100 disabled:text-gray-400"
                 disabled={isLoading}
               >
                 Cancel
@@ -727,34 +869,67 @@ const ProductManagement = () => {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1 max-w-xs">
-                        {product.Colors?.map((color, index) => (
+                        {product.colors?.map((color, index) => (
                           <span
                             key={index}
-                            className="px-2 py-1 bg-gray-100 rounded-full text-xs"
+                            className="px-2 py-1 bg-gray-100 rounded-full text-xs flex items-center gap-1"
+                            title={color.hexCode}
                           >
-                            {color}
+                            <span
+                              className="w-3 h-3 rounded-full inline-block mr-1"
+                              style={{ backgroundColor: color.hexCode }}
+                            ></span>
+                            {color.name}
                           </span>
-                        ))}
+                        )) ||
+                          product.Colors?.map((color, index) => (
+                            <span
+                              key={index}
+                              className="px-2 py-1 bg-gray-100 rounded-full text-xs"
+                            >
+                              {color}
+                            </span>
+                          ))}
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1 max-w-xs">
-                        {product.Size?.map((size, index) => (
+                        {product.sizes?.map((size, index) => (
                           <span
                             key={index}
                             className="px-2 py-1 bg-gray-100 rounded-full text-xs"
                           >
-                            {size}
+                            {size.size}
                           </span>
-                        ))}
+                        )) ||
+                          product.Size?.map((size, index) => (
+                            <span
+                              key={index}
+                              className="px-2 py-1 bg-gray-100 rounded-full text-xs"
+                            >
+                              {size}
+                            </span>
+                          ))}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      {product.imagePublicId ? (
+                      {product.imagePath ? (
+                        <img
+                          src={`${IMAGE_BASE_URL}uploads/${product.imagePath}`}
+                          className="w-12 h-12 object-cover rounded"
+                          alt={product.title}
+                          onError={(e) => {
+                            e.target.src = "/placeholder-image.jpg";
+                          }}
+                        />
+                      ) : product.imagePublicId ? (
                         <img
                           src={`${IMAGE_BASE_URL}uploads/${product.imagePublicId}`}
                           className="w-12 h-12 object-cover rounded"
                           alt={product.title}
+                          onError={(e) => {
+                            e.target.src = "/placeholder-image.jpg";
+                          }}
                         />
                       ) : (
                         <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-400">
@@ -766,14 +941,14 @@ const ProductManagement = () => {
                       <div className="flex justify-end gap-3">
                         <button
                           onClick={() => handleEditProduct(product)}
-                          className="text-blue-600 hover:text-blue-900"
+                          className="text-blue-600 hover:text-blue-900 disabled:text-blue-300"
                           disabled={isLoading}
                         >
                           <Edit size={16} />
                         </button>
                         <button
                           onClick={() => handleDeleteProduct(product._id)}
-                          className="text-red-600 hover:text-red-900"
+                          className="text-red-600 hover:text-red-900 disabled:text-red-300"
                           disabled={isLoading}
                         >
                           <Trash2 size={16} />
