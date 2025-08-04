@@ -1,34 +1,42 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { Link } from "react-router-dom";
 import CoustomCard from "../component/Card/CoustomCard";
-import { BASE_URL, IMAGE_BASE_URL, Routes } from "../constant/api";
+import ProductFilters from "../component/Filters/ProductFilters";
+import { productService } from "../services/apiService";
+import { filterProducts, sortProducts, getFilterStats } from "../utils/filterUtils";
+import { toast } from "react-toastify"; // Add toast import
+import { ToastContainer } from "react-toastify";
+import { FaFilter, FaTimes } from "react-icons/fa";
 
 const Women = () => {
-  const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    priceRange: [0, 10000],
+    sizes: [],
+    colors: [],
+    rating: 0,
+    sortBy: 'newest',
+    inStock: false
+  });
 
   const fetchProducts = async () => {
     setLoading(true);
-    setError(null);
     try {
-      const response = await axios.get(BASE_URL + Routes.ADDPRODUCT);
-      console.log("Full API response:", response); // Debug full response
+      const response = await productService.getAllProducts({ category: "Women" }); // Fetch only Women's products from API
+      const womenProducts = response.products; // Access products from response.products
 
-      // Check if response.data exists and has data array
-      if (response.data && Array.isArray(response.data.data)) {
-        const womenProducts = response.data.data.filter(
-          (product) =>
-            product.category && product.category.toLowerCase() === "women"
-        );
-        console.log("Filtered women products:", womenProducts); // Debug filtered data
-        setProducts(womenProducts);
-      } else {
-        setError("Invalid API response structure");
+      if (womenProducts.length === 0) {
+        toast.info("No women's products found."); // Use toast for consistency
       }
+      
+      setAllProducts(womenProducts);
+      setFilteredProducts(womenProducts);
     } catch (error) {
       console.error("Error fetching products:", error);
-      setError("Failed to fetch products");
+      toast.error(`Failed to load products: ${error.message}`); // Use toast for error
     } finally {
       setLoading(false);
     }
@@ -38,31 +46,121 @@ const Women = () => {
     fetchProducts();
   }, []);
 
-  if (error) {
-    return <p className="text-lg font-medium text-red-500">Error: {error}</p>;
-  }
+  // Apply filters and sorting
+  useEffect(() => {
+    let filtered = filterProducts(allProducts, filters);
+    filtered = sortProducts(filtered, filters.sortBy);
+    setFilteredProducts(filtered);
+  }, [allProducts, filters]);
 
-  if (loading) {
-    return <p className="text-lg font-medium">Loading products...</p>;
-  }
+  const handleApplyFilters = (newFilters) => {
+    setFilters(newFilters);
+  };
 
-  if (products.length === 0 && !loading) {
-    return <p className="text-lg font-medium">No women's products found.</p>;
-  }
+  const handleClearFilters = () => {
+    setFilters({
+      priceRange: [0, 10000],
+      sizes: [],
+      colors: [],
+      rating: 0,
+      sortBy: 'newest',
+      inStock: false
+    });
+  };
+
+  const filterStats = getFilterStats(allProducts, filteredProducts);
 
   return (
-    <div className="flex justify-evenly flex-wrap">
-      {products.map((element) => (
-        <div key={element._id || element.id} className="cursor-pointer">
-          <a
-            href={`/productDetails/${element._id || element.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Women's Collection</h1>
+              <p className="mt-2 text-sm text-gray-600">
+                Showing {filterStats.filtered} of {filterStats.total} products
+                {filterStats.percentage < 100 && ` (${filterStats.percentage}% of total)`}
+              </p>
+            </div>
+            
+            {/* Filter Controls */}
+            <div className="mt-4 sm:mt-0 flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-sm text-gray-500">
+                  Total Products: {allProducts.length}
+                </p>
+              </div>
+              
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors relative group"
+                title="Toggle Filters (Ctrl+F)"
+              >
+                <FaFilter className="w-4 h-4" />
+                {showFilters ? 'Hide Filters' : 'Show Filters'}
+                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                  Ctrl+F
+                </span>
+              </button>
+              
+              {(filters.sizes.length > 0 || filters.colors.length > 0 || filters.rating > 0) && (
+                <button
+                  onClick={handleClearFilters}
+                  className="flex items-center gap-2 px-3 py-2 text-red-600 border border-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                >
+                  <FaTimes className="w-4 h-4" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <ProductFilters
+        filters={filters}
+        setFilters={setFilters}
+        onApplyFilters={handleApplyFilters}
+        onClearFilters={handleClearFilters}
+        showFilters={showFilters}
+        setShowFilters={setShowFilters}
+      />
+
+      {/* Products Grid */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-lg font-medium text-gray-500">
+              {allProducts.length === 0 ? "No women's products available." : "No products match your filters."}
+            </p>
+            {allProducts.length > 0 && (
+              <button
+                onClick={handleClearFilters}
+                className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Clear All Filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredProducts.map((element) => (
+              <div key={element._id || element.id} className="cursor-pointer transition-transform hover:scale-105">
+                <Link to={`/productDetails/${element._id || element.id}`}>
             <CoustomCard ImageData={element} />
-          </a>
+                </Link>
         </div>
       ))}
+          </div>
+        )}
+      </div>
+      <ToastContainer /> {/* Add ToastContainer */}
     </div>
   );
 };

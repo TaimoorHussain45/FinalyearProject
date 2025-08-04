@@ -1,191 +1,188 @@
-import React, { useState, useEffect, useRef } from "react";
-import { NavLink, Link } from "react-router-dom";
-import { Dialog, DialogPanel } from "@headlessui/react";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { CgProfile } from "react-icons/cg";
-import { IoSearch } from "react-icons/io5";
-import { LuShoppingCart } from "react-icons/lu";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { IoSearch, IoClose, IoCartOutline, IoPersonOutline } from "react-icons/io5";
 import { useCart } from "../../Context/CartContext";
-import CoustomCard from "../Card/CoustomCard";
-import AboutUser from "../UserProfile/AboutUser";
+import { productService } from "../../services/apiService";
+import { toast } from "react-toastify";
 
 const Nav = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [bool, setbool] = useState(false);
-  const dropdownRef = useRef(null);
-  const { cartItems } = useCart();
+  const { cartItems, isAuthenticated, userProfile, logout } = useCart();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const navigate = useNavigate();
 
-  const navigation = [
-    { name: "Shop", href: "/Shop" },
-    { name: "Men", href: "/Men" },
-    { name: "Women", href: "/Women" },
-    { name: "Child", href: "/Child" },
-  ];
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
 
-  // ✅ Close dropdown on click outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setbool(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    setIsSearching(true);
+    try {
+      const response = await productService.searchProducts(searchQuery);
+      setSearchResults(response.data || []);
+      setShowSearchResults(true);
+    } catch (error) {
+      console.error("Search error:", error);
+      toast.error("Failed to search products");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    setSearchResults([]);
+    setShowSearchResults(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/shop");
+    toast.success("Logged out successfully");
+  };
 
   return (
-    <header>
-      <nav
-        aria-label="Global"
-        className="flex items-center justify-around mx-5 p-6 lg:px-8"
-      >
-        <div className="flex lg:flex-1">
-          <h1 className="font-bold text-[32px] leading-none tracking-normal">
-            SHOP.CO
-          </h1>
-        </div>
-
-        <div className="flex lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700"
-          >
-            <span className="sr-only">Open main menu</span>
-            <Bars3Icon aria-hidden="true" className="size-6" />
-          </button>
-        </div>
-
-        <div className="hidden lg:flex lg:gap-x-12 me-50">
-          <ul className="flex gap-x-5 mt-2">
-            {navigation.map((item) => (
-              <li key={item.name}>
-                <NavLink
-                  to={item.href}
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-black font-bold"
-                      : "hover:font-bold hover:underline"
-                  }
-                >
-                  {item.name}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-          <div className="relative me-2">
-            <input
-              type="text"
-              placeholder="Search for products..."
-              className="w-[520px] bg-[#F0F0F0] px-10 py-3 rounded-full"
-            />
-            <div className="absolute inset-y-0 pl-3 flex items-center pointer-events-none">
-              <IoSearch className="h-5 w-5 text-gray-400" />
-            </div>
+    <nav className="bg-white shadow-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <Link to="/shop" className="text-xl font-bold text-gray-800">
+              SHOP.CO
+            </Link>
           </div>
 
-          <div className="flex mt-5 justify-between gap-8 ms-4">
-            <div className="relative">
-              <Link to="/cart">
-                <LuShoppingCart />
-              </Link>
-              <div className="absolute -top-2 -right-5 w-[22px] h-[22px] flex justify-center items-center rounded-xl bg-red-800 text-white text-xs">
-                {cartItems.length}
+          {/* Navigation Links */}
+          <div className="hidden md:flex items-center space-x-8">
+            <Link to="/shop" className="text-gray-700 hover:text-blue-600">Home</Link>
+            <div className="relative group">
+              <button className="text-gray-700 hover:text-blue-600 focus:outline-none flex items-center">
+                Products
+                <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div className="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 invisible group-hover:visible group-focus-within:visible transition-all duration-200 z-50">
+                <Link to="/products" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 font-semibold">All Products</Link>
+                <Link to="/Men" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Men</Link>
+                <Link to="/Women" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Women</Link>
+                <Link to="/Child" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Child</Link>
               </div>
             </div>
-
-            {/* ✅ Profile Dropdown with fade animation and click outside close */}
-            <div className="relative" ref={dropdownRef}>
-              <CgProfile
-                className="text-xl cursor-pointer"
-                onClick={() => setbool(!bool)}
-              />
-              {bool && (
-                <div className="absolute right-0 mt-2 z-50 w-64 bg-white border border-gray-200 rounded-lg shadow-lg animate-fade-in">
-                  <AboutUser />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      <Dialog
-        open={mobileMenuOpen}
-        onClose={setMobileMenuOpen}
-        className="lg:hidden"
-      >
-        <div className="fixed inset-0 z-50 bg-black/25" />
-        <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="-m-2.5 rounded-md p-2.5 text-gray-700"
-            >
-              <span className="sr-only">Close menu</span>
-              <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-            </button>
+            <Link to="/contact" className="text-gray-700 hover:text-blue-600">Contact Us</Link>
+            <Link to="/about" className="text-gray-700 hover:text-blue-600">About Us</Link>
           </div>
 
-          <div className="mt-6 flow-root">
-            <div className="my-6 divide-y divide-gray-500/10">
-              <div className="space-y-2 py-6">
-                {navigation.map((item) => (
-                  <NavLink
-                    key={item.name}
-                    to={item.href}
-                    className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+          {/* Search Bar */}
+          <div className="hidden md:flex flex-1 max-w-md mx-8">
+            <form onSubmit={handleSearch} className="w-full">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search for products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {item.name}
-                  </NavLink>
+                    <IoClose size={18} />
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {/* Search Results */}
+            {showSearchResults && searchResults.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
+                {searchResults.map((product) => (
+                  <Link
+                    key={product._id}
+                    to={`/productDetails/${product._id}`}
+                    onClick={() => setShowSearchResults(false)}
+                    className="flex items-center p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0"
+                  >
+                    <img
+                      src={`${process.env.REACT_APP_API_URL || 'http://localhost:4000'}/Images/${product.images[0]}`}
+                      alt={product.title}
+                      className="w-12 h-12 object-cover rounded-md mr-3"
+                    />
+                    <div className="flex-1">
+                      <h4 className="font-medium text-gray-900">{product.title}</h4>
+                      <p className="text-sm text-gray-500">${product.price}</p>
+                    </div>
+                  </Link>
                 ))}
               </div>
+            )}
+          </div>
 
-              <div className="py-6 space-y-4">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search for products..."
-                    className="w-full bg-[#F0F0F0] px-10 py-3 rounded-full"
-                  />
-                  <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                    <IoSearch className="h-5 w-5 text-gray-400" />
-                  </div>
-                </div>
+          {/* Cart and Auth */}
+          <div className="flex items-center space-x-4">
+            {/* Cart */}
+            <Link to="/cart" className="relative p-2 text-gray-700 hover:text-blue-600">
+              <IoCartOutline size={24} />
+              {cartItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartItems.length}
+                </span>
+              )}
+            </Link>
 
-                <div className="flex justify-center gap-8 pt-4">
-                  <div className="relative">
-                    <Link to="/cart">
-                      <LuShoppingCart />
-                    </Link>
-                    <div className="absolute -top-2 -right-5 w-[22px] h-[22px] flex justify-center items-center rounded-xl bg-red-800 text-white text-xs">
-                      {cartItems.length}
-                    </div>
-                  </div>
-
-                  <div className="relative" ref={dropdownRef}>
-                    <CgProfile
-                      className="text-xl cursor-pointer"
-                      onClick={() => setbool(!bool)}
+            {/* Auth */}
+            {isAuthenticated ? (
+              <div className="relative group">
+                <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100">
+                  {userProfile?.profileImage ? (
+                    <img
+                      src={`${process.env.REACT_APP_API_URL || 'http://localhost:4000'}/Images/${userProfile.profileImage}`}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full object-cover"
                     />
-                    {bool && (
-                      <div className="absolute right-0 mt-2 z-50 w-64 bg-white border border-gray-200 rounded-lg shadow-lg animate-fade-in">
-                        <AboutUser />
-                      </div>
-                    )}
+                  ) : (
+                    <IoPersonOutline size={24} className="text-gray-700" />
+                  )}
+                </button>
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                  <div className="py-2">
+                    <Link
+                      to={userProfile?.role === 'admin' ? "/DashboardOverview" : "/userDashboard"}
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      Dashboard
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      Logout
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Link
+                  to="/SignUp"
+                  className="px-4 py-2 text-gray-700 hover:text-blue-600"
+                >
+                  Register
+                </Link>
+                <Link
+                  to="/SignIn"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  Login
+                </Link>
+              </div>
+            )}
           </div>
-        </DialogPanel>
-      </Dialog>
-    </header>
+        </div>
+      </div>
+    </nav>
   );
 };
 

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import {
   Settings,
   ShoppingBag,
@@ -6,38 +7,89 @@ import {
   Database,
   Mail,
   Globe,
+  Save,
+  RefreshCw,
+  AlertTriangle,
+  CheckCircle,
 } from "react-feather";
+import { BASE_URL } from "../src/constant/api.js";
 
 const SystemSettings = () => {
   const [toasts, setToasts] = useState([]);
-  const [settings, setSettings] = useState({
-    storeName: "TechStore",
-    contactEmail: "contact@techstore.com",
-    currency: "USD",
-    taxRate: "8.5",
-    shippingRate: "9.99",
-    requireAdminCode: true,
-    twoFactorAuth: true,
-    userSelfRegistration: false,
-    maintenanceMode: false,
-  });
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [originalSettings, setOriginalSettings] = useState(null);
 
-  const showToast = (title, description) => {
+  useEffect(() => {
+    const fetchSettings = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(`${BASE_URL}admin/settings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setSettings(res.data.settings);
+        setOriginalSettings(res.data.settings);
+      } catch (err) {
+        console.error("Error fetching settings:", err);
+        setError("Failed to fetch settings");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  const showToast = (title, description, type = "success") => {
     const id = Date.now();
-    const newToast = { id, title, description };
+    const newToast = { id, title, description, type };
     setToasts((prev) => [...prev, newToast]);
-
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 3000);
+    }, 4000);
   };
 
-  const handleSaveSettings = () => {
-    showToast(
-      "Settings Saved",
-      "System settings have been updated successfully."
-    );
+  const handleSettingChange = (key, value) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+    setHasChanges(true);
   };
+
+  const handleResetSettings = () => {
+    setSettings(originalSettings);
+    setHasChanges(false);
+    showToast("Settings Reset", "All changes have been reset to original values.", "info");
+  };
+
+  const handleSaveSettings = async () => {
+    setSaving(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.put(`${BASE_URL}admin/settings`, settings, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setSettings(res.data.settings);
+      setOriginalSettings(res.data.settings);
+      setHasChanges(false);
+      showToast("Settings Saved", "System settings have been updated successfully.", "success");
+    } catch (err) {
+      console.error("Error saving settings:", err);
+      showToast("Error", "Failed to save settings. Please try again.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="p-8 text-center">Loading settings...</div>;
+  }
+  if (error) {
+    return <div className="p-8 text-center text-red-500">{error}</div>;
+  }
+  if (!settings) return null;
 
   return (
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
@@ -46,10 +98,25 @@ const SystemSettings = () => {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="p-4 bg-green-100 text-green-800 rounded-md shadow-lg"
+            className={`p-4 rounded-md shadow-lg border-l-4 ${
+              toast.type === "success" 
+                ? "bg-green-50 text-green-800 border-green-400" 
+                : toast.type === "error"
+                ? "bg-red-50 text-red-800 border-red-400"
+                : "bg-blue-50 text-blue-800 border-blue-400"
+            }`}
           >
+            <div className="flex items-center gap-2">
+              {toast.type === "success" ? (
+                <CheckCircle className="h-5 w-5" />
+              ) : toast.type === "error" ? (
+                <AlertTriangle className="h-5 w-5" />
+              ) : (
+                <RefreshCw className="h-5 w-5" />
+              )}
             <h3 className="font-bold">{toast.title}</h3>
-            <p>{toast.description}</p>
+            </div>
+            <p className="mt-1">{toast.description}</p>
           </div>
         ))}
       </div>
@@ -58,14 +125,39 @@ const SystemSettings = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Settings className="h-6 w-6 text-gray-600" />
+          <div>
           <h2 className="text-2xl font-bold">System Settings</h2>
+            {hasChanges && (
+              <p className="text-sm text-orange-600 flex items-center gap-1 mt-1">
+                <AlertTriangle className="h-4 w-4" />
+                You have unsaved changes
+              </p>
+            )}
+          </div>
         </div>
+        <div className="flex items-center gap-3">
+          {hasChanges && (
+            <button
+              onClick={handleResetSettings}
+              className="flex items-center gap-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Reset
+            </button>
+          )}
         <button
           onClick={handleSaveSettings}
-          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors"
+            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+              hasChanges 
+                ? "bg-green-600 hover:bg-green-700 text-white" 
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            }`}
+            disabled={saving || !hasChanges}
         >
-          Save All Changes
+            <Save className="h-4 w-4" />
+            {saving ? "Saving..." : "Save Changes"}
         </button>
+        </div>
       </div>
 
       {/* Store Configuration */}
@@ -77,6 +169,9 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Configure your store's basic information and business settings.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -86,9 +181,7 @@ const SystemSettings = () => {
                 type="text"
                 className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.storeName}
-                onChange={(e) =>
-                  setSettings({ ...settings, storeName: e.target.value })
-                }
+                onChange={(e) => handleSettingChange('storeName', e.target.value)}
               />
             </div>
             <div>
@@ -99,9 +192,18 @@ const SystemSettings = () => {
                 type="email"
                 className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.contactEmail}
-                onChange={(e) =>
-                  setSettings({ ...settings, contactEmail: e.target.value })
-                }
+                onChange={(e) => handleSettingChange('contactEmail', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.phoneNumber}
+                onChange={(e) => handleSettingChange('phoneNumber', e.target.value)}
               />
             </div>
             <div>
@@ -112,9 +214,7 @@ const SystemSettings = () => {
                 type="text"
                 className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.currency}
-                onChange={(e) =>
-                  setSettings({ ...settings, currency: e.target.value })
-                }
+                onChange={(e) => handleSettingChange('currency', e.target.value)}
               />
             </div>
             <div>
@@ -126,11 +226,130 @@ const SystemSettings = () => {
                 step="0.1"
                 className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.taxRate}
-                onChange={(e) =>
-                  setSettings({ ...settings, taxRate: e.target.value })
-                }
+                onChange={(e) => handleSettingChange('taxRate', e.target.value)}
               />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Business Type
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.businessType}
+                onChange={(e) => handleSettingChange('businessType', e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Business Information */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <ShoppingBag className="h-5 w-5" />
+            Business Information
+          </h3>
+        </div>
+        <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Manage your business details and statistics.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Founded Year
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.foundedYear}
+                onChange={(e) => handleSettingChange('foundedYear', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Customer Count
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.customerCount}
+                onChange={(e) => handleSettingChange('customerCount', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Product Count
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.productCount}
+                onChange={(e) => handleSettingChange('productCount', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Support Hours
+              </label>
+              <input
+                type="text"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.supportHours}
+                onChange={(e) => handleSettingChange('supportHours', e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Store Locations */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Globe className="h-5 w-5" />
+            Store Locations
+          </h3>
+        </div>
+        <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Manage your physical store locations and addresses.
+          </p>
+          <div className="space-y-4">
+            {settings.storeLocations && settings.storeLocations.map((location, index) => (
+              <div key={index} className="flex items-center gap-3">
+                <input
+                  type="text"
+                  className="flex-1 border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={location}
+                  onChange={(e) => {
+                    const newLocations = [...settings.storeLocations];
+                    newLocations[index] = e.target.value;
+                    handleSettingChange('storeLocations', newLocations);
+                  }}
+                />
+                <button
+                  onClick={() => {
+                    const newLocations = settings.storeLocations.filter((_, i) => i !== index);
+                    handleSettingChange('storeLocations', newLocations);
+                  }}
+                  className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button
+              onClick={() => {
+                const newLocations = [...(settings.storeLocations || []), 'New Store Location'];
+                handleSettingChange('storeLocations', newLocations);
+              }}
+              className="w-full border-2 border-dashed border-gray-300 rounded-md py-3 text-gray-600 hover:border-gray-400 hover:text-gray-700 transition-colors"
+            >
+              + Add Store Location
+            </button>
           </div>
         </div>
       </div>
@@ -144,19 +363,44 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Configure e-commerce specific settings and operational preferences.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Default Shipping Rate ($)
+                Standard Shipping Rate (PKR)
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="1"
                 className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.shippingRate}
-                onChange={(e) =>
-                  setSettings({ ...settings, shippingRate: e.target.value })
-                }
+                onChange={(e) => handleSettingChange('shippingRate', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Express Shipping Rate (PKR)
+              </label>
+              <input
+                type="number"
+                step="1"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.expressShippingRate}
+                onChange={(e) => handleSettingChange('expressShippingRate', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Same Day Shipping Rate (PKR)
+              </label>
+              <input
+                type="number"
+                step="1"
+                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={settings.sameDayShippingRate}
+                onChange={(e) => handleSettingChange('sameDayShippingRate', e.target.value)}
               />
             </div>
             <div className="flex items-center gap-2 pt-6">
@@ -164,18 +408,10 @@ const SystemSettings = () => {
                 type="checkbox"
                 id="maintenanceMode"
                 checked={settings.maintenanceMode}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    maintenanceMode: e.target.checked,
-                  })
-                }
+                onChange={(e) => handleSettingChange('maintenanceMode', e.target.checked)}
                 className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
               />
-              <label
-                htmlFor="maintenanceMode"
-                className="text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="maintenanceMode" className="text-sm font-medium text-gray-700">
                 Maintenance Mode
               </label>
             </div>
@@ -199,7 +435,7 @@ const SystemSettings = () => {
                   <Shield className="h-5 w-5 text-red-600" />
                 </div>
                 <div>
-                  <span className="font-medium">admin@techstore.com</span>
+                  <span className="font-medium">{settings.contactEmail}</span>
                   <p className="text-sm text-gray-600">Primary Administrator</p>
                 </div>
               </div>
@@ -231,6 +467,9 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Configure security settings and access control for your system.
+          </p>
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
@@ -238,12 +477,7 @@ const SystemSettings = () => {
                   <input
                     type="checkbox"
                     checked={settings.requireAdminCode}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        requireAdminCode: e.target.checked,
-                      })
-                    }
+                    onChange={(e) => handleSettingChange('requireAdminCode', e.target.checked)}
                     className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <span>Require admin code for registration</span>
@@ -252,12 +486,7 @@ const SystemSettings = () => {
                   <input
                     type="checkbox"
                     checked={settings.twoFactorAuth}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        twoFactorAuth: e.target.checked,
-                      })
-                    }
+                    onChange={(e) => handleSettingChange('twoFactorAuth', e.target.checked)}
                     className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <span>Enable two-factor authentication</span>
@@ -268,12 +497,7 @@ const SystemSettings = () => {
                   <input
                     type="checkbox"
                     checked={settings.userSelfRegistration}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        userSelfRegistration: e.target.checked,
-                      })
-                    }
+                    onChange={(e) => handleSettingChange('userSelfRegistration', e.target.checked)}
                     className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <span>Allow user self-registration</span>
@@ -285,16 +509,239 @@ const SystemSettings = () => {
               <h4 className="font-medium mb-3">Current Security Codes</h4>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-sm text-gray-600 mb-2">
-                  Admin Access Code:{" "}
-                  <span className="font-mono font-semibold">ADMIN2024</span>
+                  Admin Access Code: <span className="font-mono font-semibold">SHOPCO_ADMIN_2024</span>
+                </p>
+                <p className="text-sm text-gray-600 mb-2">
+                  Super Admin Key: <span className="font-mono font-semibold">SHOPCO_SUPER_2024</span>
                 </p>
                 <p className="text-sm text-gray-600">
-                  Super Admin Key:{" "}
-                  <span className="font-mono font-semibold">
-                    SUPER_ADMIN_KEY_2024
-                  </span>
+                  Emergency Code: <span className="font-mono font-semibold">EMERGENCY_ACCESS_2024</span>
                 </p>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Notification Settings */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Mail className="h-5 w-5" />
+            Notification Settings
+          </h3>
+        </div>
+        <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Configure notification preferences for system alerts and user communications.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h4 className="font-medium text-gray-700">Email Notifications</h4>
+              <div className="space-y-3">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={settings.emailNotifications || false}
+                    onChange={(e) => handleSettingChange('emailNotifications', e.target.checked)}
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <span>Enable email notifications</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={settings.orderNotifications || false}
+                    onChange={(e) => handleSettingChange('orderNotifications', e.target.checked)}
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <span>New order notifications</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={settings.lowStockNotifications || false}
+                    onChange={(e) => handleSettingChange('lowStockNotifications', e.target.checked)}
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <span>Low stock alerts</span>
+                </label>
+              </div>
+            </div>
+            <div className="space-y-4">
+              <h4 className="font-medium text-gray-700">System Alerts</h4>
+              <div className="space-y-3">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={settings.systemAlerts || false}
+                    onChange={(e) => handleSettingChange('systemAlerts', e.target.checked)}
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <span>System maintenance alerts</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={settings.securityAlerts || false}
+                    onChange={(e) => handleSettingChange('securityAlerts', e.target.checked)}
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <span>Security alerts</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* About Us Section */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            About Us Page Content
+          </h3>
+        </div>
+        <div className="p-6">
+          <textarea
+            className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+            value={settings.aboutUsContent || ''}
+            onChange={e => handleSettingChange('aboutUsContent', e.target.value)}
+            placeholder="Enter About Us page content..."
+          />
+        </div>
+      </div>
+
+      {/* Contact Us Section */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Mail className="h-5 w-5" />
+            Contact Us Page Content
+          </h3>
+        </div>
+        <div className="p-6">
+          <textarea
+            className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+            value={settings.contactUsContent || ''}
+            onChange={e => handleSettingChange('contactUsContent', e.target.value)}
+            placeholder="Enter Contact Us page content..."
+          />
+        </div>
+      </div>
+
+      {/* Team Section */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            Team Members
+          </h3>
+        </div>
+        <div className="p-6">
+          <div className="space-y-6">
+            {(settings.team || []).map((member, idx) => (
+              <div key={idx} className="flex flex-col md:flex-row items-center gap-4 border-b pb-4 last:border-b-0">
+                <img src={member.imageUrl} alt={member.name} className="w-20 h-20 rounded-full object-cover border-2 border-blue-200" />
+                <div className="flex-1 flex flex-col md:flex-row gap-4 items-center">
+                  <input
+                    type="text"
+                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={member.name}
+                    onChange={e => {
+                      const newTeam = [...settings.team];
+                      newTeam[idx].name = e.target.value;
+                      handleSettingChange('team', newTeam);
+                    }}
+                    placeholder="Name"
+                  />
+                  <input
+                    type="text"
+                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={member.role}
+                    onChange={e => {
+                      const newTeam = [...settings.team];
+                      newTeam[idx].role = e.target.value;
+                      handleSettingChange('team', newTeam);
+                    }}
+                    placeholder="Role"
+                  />
+                  <input
+                    type="text"
+                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={member.imageUrl}
+                    onChange={e => {
+                      const newTeam = [...settings.team];
+                      newTeam[idx].imageUrl = e.target.value;
+                      handleSettingChange('team', newTeam);
+                    }}
+                    placeholder="Image URL"
+                  />
+                  <button
+                    onClick={() => {
+                      const newTeam = settings.team.filter((_, i) => i !== idx);
+                      handleSettingChange('team', newTeam);
+                    }}
+                    className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button
+              onClick={() => {
+                const newTeam = [...(settings.team || []), { name: '', role: '', imageUrl: '' }];
+                handleSettingChange('team', newTeam);
+              }}
+              className="w-full border-2 border-dashed border-gray-300 rounded-md py-3 text-gray-600 hover:border-gray-400 hover:text-gray-700 transition-colors"
+            >
+              + Add Team Member
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* System Information */}
+      <div className="bg-white rounded-lg shadow-md border">
+        <div className="p-6 border-b">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            System Information
+          </h3>
+        </div>
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-medium text-blue-800">System Version</h4>
+              <p className="text-blue-600">v1.0.0</p>
+            </div>
+            <div className="bg-green-50 p-4 rounded-lg">
+              <h4 className="font-medium text-green-800">Database Status</h4>
+              <p className="text-green-600">Connected</p>
+            </div>
+            <div className="bg-purple-50 p-4 rounded-lg">
+              <h4 className="font-medium text-purple-800">Founded Year</h4>
+              <p className="text-purple-600">{settings.foundedYear}</p>
+            </div>
+            <div className="bg-orange-50 p-4 rounded-lg">
+              <h4 className="font-medium text-orange-800">Customer Base</h4>
+              <p className="text-orange-600">{settings.customerCount}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            <div className="bg-indigo-50 p-4 rounded-lg">
+              <h4 className="font-medium text-indigo-800">Products</h4>
+              <p className="text-indigo-600">{settings.productCount}</p>
+            </div>
+            <div className="bg-teal-50 p-4 rounded-lg">
+              <h4 className="font-medium text-teal-800">Support Hours</h4>
+              <p className="text-teal-600">{settings.supportHours}</p>
+            </div>
+            <div className="bg-pink-50 p-4 rounded-lg">
+              <h4 className="font-medium text-pink-800">Emergency Support</h4>
+              <p className="text-pink-600">{settings.emergencySupport}</p>
             </div>
           </div>
         </div>
@@ -309,6 +756,9 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
+          <p className="text-sm text-gray-600 mb-4">
+            Manage database operations and system backups.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
               <Database className="h-4 w-4" />

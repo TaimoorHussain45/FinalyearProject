@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Search, X, Edit } from "react-feather";
+import { Plus, Trash2, Search, X, Edit, Star } from "react-feather";
 import { BASE_URL, IMAGE_BASE_URL, Routes } from "../src/constant/api";
 import axios from "axios";
 
@@ -25,7 +25,7 @@ const ProductManagement = () => {
     Size: [],
     newColor: "",
     newSize: "",
-    image: null,
+    images: [], // Changed from single image to array
     _id: null,
   };
 
@@ -41,9 +41,12 @@ const ProductManagement = () => {
   };
 
   const resetForm = () => {
-    if (newProduct.image && typeof newProduct.image !== "string") {
-      URL.revokeObjectURL(newProduct.image.preview);
-    }
+    // Clean up image previews
+    newProduct.images.forEach(img => {
+      if (img.preview && typeof img.preview === "string") {
+        URL.revokeObjectURL(img.preview);
+      }
+    });
     setNewProduct(initialProductState);
     setIsAddingProduct(false);
   };
@@ -99,163 +102,141 @@ const ProductManagement = () => {
       throw new Error("Image size must be less than 5MB");
     }
 
-    setIsLoading(true);
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
+    const formData = new FormData();
+    formData.append("image", file);
 
-      const response = await axios.post(
-        `${BASE_URL}products/upload-image`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          timeout: 30000, // 30 seconds timeout for upload
-        }
-      );
-
-      if (!response.data?.success) {
-        throw new Error(response.data?.message || "Image upload failed");
+    const token = localStorage.getItem("token");
+    const response = await axios.post(
+      BASE_URL + Routes.UPLOADIMAGE,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+        timeout: 30000, // 30 seconds for upload
       }
+    );
 
-      return response.data;
-    } catch (error) {
-      console.error("Image upload error:", error);
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to upload image. Please try again.";
-      showToast("Error", errorMessage, "error");
-      throw error; // Re-throw to be caught by the calling function
-    } finally {
-      setIsLoading(false);
+    if (!response.data?.success) {
+      throw new Error(response.data?.message || "Failed to upload image");
     }
+
+    console.log("Image upload response:", response.data);
+
+    // Store only the filename, not the full URL
+    const result = {
+      url: response.data.imagePublicId, // Just the filename
+      publicId: response.data.imagePublicId,
+    };
+
+    console.log("Returning image data:", result);
+    return result;
   };
 
   const validateProduct = () => {
-    const errors = [];
-
-    if (!newProduct.title?.trim()) {
-      errors.push("Product title is required");
-    }
-
-    if (!newProduct.price) {
-      errors.push("Price is required");
-    } else if (isNaN(newProduct.price)) {
-      errors.push("Price must be a valid number");
-    } else if (parseFloat(newProduct.price) <= 0) {
-      errors.push("Price must be greater than 0");
-    }
-
-    if (newProduct.discountPrice) {
-      if (isNaN(newProduct.discountPrice)) {
-        errors.push("Discount price must be a valid number");
-      } else if (
-        parseFloat(newProduct.discountPrice) >= parseFloat(newProduct.price)
-      ) {
-        errors.push("Discount price must be less than regular price");
-      }
-    }
-
-    if (!newProduct.category) {
-      errors.push("Category is required");
-    }
-
-    if (!newProduct.image && !newProduct._id) {
-      errors.push("Product image is required");
-    }
-
-    if (errors.length > 0) {
-      showToast("Validation Error", errors.join(". "), "error");
+    if (!newProduct.title.trim()) {
+      showToast("Error", "Product title is required", "error");
       return false;
     }
-
+    if (!newProduct.price || newProduct.price <= 0) {
+      showToast("Error", "Valid product price is required", "error");
+      return false;
+    }
+    if (!newProduct.description.trim()) {
+      showToast("Error", "Product description is required", "error");
+      return false;
+    }
+    if (!newProduct.category) {
+      showToast("Error", "Product category is required", "error");
+      return false;
+    }
+    if (newProduct.images.length === 0) {
+      showToast("Error", "At least one image is required", "error");
+      return false;
+    }
+    if (newProduct.images.length > 4) {
+      showToast("Error", "Maximum 4 images allowed", "error");
+      return false;
+    }
+    // Check if exactly one main image
+    const mainImages = newProduct.images.filter(img => img.isMain);
+    if (mainImages.length !== 1) {
+      showToast("Error", "Exactly one main image is required", "error");
+      return false;
+    }
     return true;
   };
 
   const handleAddProduct = async () => {
     if (!validateProduct()) return;
 
-    const token = localStorage.getItem("token");
-    if (!token) {
-      showToast(
-        "Error",
-        "Authentication token not found. Please login again.",
-        "error"
-      );
-      return;
-    }
-
-    setIsLoading(true);
-
     try {
-      let imageData = null;
-      if (newProduct.image?.file) {
-        try {
-          imageData = await handleImageUpload(newProduct.image.file);
-          if (!imageData) return;
-        } catch (error) {
-          // Error already handled in handleImageUpload
-          return;
+      setIsLoading(true);
+
+      // Upload all images first
+      const uploadedImages = [];
+      for (let i = 0; i < newProduct.images.length; i++) {
+        const img = newProduct.images[i];
+        let imageData;
+
+        if (img.file) {
+          // New image file needs to be uploaded
+          imageData = await handleImageUpload(img.file);
+        } else {
+          // Existing image (for editing)
+          imageData = {
+            url: img.url,
+            publicId: img.publicId,
+          };
         }
+
+        uploadedImages.push({
+          ...imageData,
+          isMain: img.isMain,
+          order: img.isMain ? 0 : i,
+        });
       }
 
-      // Prepare colors array with hex code validation
-      const colorsArray = newProduct.Colors.map((color) => {
-        // Simple hex code validation - you might want to enhance this
-        const hexCode =
-          color.startsWith("#") && color.length >= 4 ? color : "#000000";
-        return {
-          name: color,
-          hexCode,
-          available: true,
-        };
-        setColorName(result.html[0].name);
-      });
-
-      // Prepare sizes array
-      const sizesArray = newProduct.Size.map((size) => ({
-        size: size,
-        available: true,
-        stock: 10, // Default stock
-      }));
-
-      const payload = {
-        title: newProduct.title.trim(),
-        price: parseFloat(newProduct.price),
-        discountPrice: newProduct.discountPrice
-          ? parseFloat(newProduct.discountPrice)
-          : undefined,
-        description: newProduct.description?.trim(),
+      const productData = {
+        title: newProduct.title,
+        price: Number(newProduct.price),
+        discountPrice: newProduct.discountPrice ? Number(newProduct.discountPrice) : undefined,
+        description: newProduct.description,
         category: newProduct.category,
-        colors: colorsArray,
-        sizes: sizesArray,
+        colors: newProduct.Colors,
+        sizes: newProduct.Size,
         tags: [],
         isFeatured: false,
-        ...(imageData && {
-          imagePath: imageData.imagePath,
-          imagePublicId: imageData.imagePublicId,
-        }),
+        images: uploadedImages,
       };
 
-      const response = await axios.post(BASE_URL + Routes.ADDPRODUCT, payload, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        timeout: 15000, // 15 seconds timeout
-      });
-      console.log(response);
+      console.log("Sending product data to backend:", JSON.stringify(productData, null, 2));
 
-      if (!response.data?.success) {
+      const token = localStorage.getItem("token");
+      const response = await axios.post(
+        BASE_URL + Routes.ADDPRODUCT,
+        productData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          timeout: 30000,
+        }
+      );
+
+      console.log("Backend response:", response.data);
+
+      if (response.data?.success) {
+        showToast("Success", "Product added successfully!");
+        resetForm();
+        setRefreshTrigger((prev) => !prev);
+      } else {
         throw new Error(response.data?.message || "Failed to add product");
       }
-
-      showToast("Success", "Product added successfully", "success");
-      resetForm();
-      setRefreshTrigger((prev) => !prev);
     } catch (error) {
-      console.error("Add product error:", error);
+      console.error("Error adding product:", error);
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
@@ -267,86 +248,84 @@ const ProductManagement = () => {
   };
 
   const handleUpdateProduct = async (id) => {
-    if (!validateProduct()) return;
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      showToast(
-        "Error",
-        "Authentication token not found. Please login again.",
-        "error"
-      );
+    console.log("handleUpdateProduct called with id:", id);
+    console.log("newProduct._id:", newProduct._id);
+    
+    if (!id) {
+      console.error("No ID provided for update");
+      showToast("Error", "Product ID is missing", "error");
       return;
     }
+    
+    if (!validateProduct()) return;
 
-    setIsLoading(true);
     try {
-      let imageData = null;
-      if (newProduct.image?.file) {
-        try {
-          imageData = await handleImageUpload(newProduct.image.file);
-          if (!imageData) return;
-        } catch (error) {
-          // Error already handled in handleImageUpload
-          return;
+      setIsLoading(true);
+
+      // Upload all images first
+      const uploadedImages = [];
+      for (let i = 0; i < newProduct.images.length; i++) {
+        const img = newProduct.images[i];
+        let imageData;
+
+        if (img.file) {
+          // New image file needs to be uploaded
+          imageData = await handleImageUpload(img.file);
+        } else {
+          // Existing image (for editing)
+          imageData = {
+            url: img.url,
+            publicId: img.publicId,
+          };
         }
+
+        uploadedImages.push({
+          ...imageData,
+          isMain: img.isMain,
+          order: img.isMain ? 0 : i,
+        });
       }
 
-      // Prepare colors array with hex code validation
-      const colorsArray = newProduct.Colors.map((color) => {
-        const hexCode =
-          color.startsWith("#") && color.length >= 4 ? color : "#000000";
-        return {
-          name: color,
-          hexCode,
-          available: true,
-        };
-      });
-
-      // Prepare sizes array
-      const sizesArray = newProduct.Size.map((size) => ({
-        size: size,
-        available: true,
-        stock: 10, // Default stock
-      }));
-
-      const payload = {
-        title: newProduct.title.trim(),
-        price: parseFloat(newProduct.price),
-        discountPrice: newProduct.discountPrice
-          ? parseFloat(newProduct.discountPrice)
-          : null,
-        description: newProduct.description?.trim(),
+      const productData = {
+        title: newProduct.title,
+        price: Number(newProduct.price),
+        discountPrice: newProduct.discountPrice ? Number(newProduct.discountPrice) : undefined,
+        description: newProduct.description,
         category: newProduct.category,
-        colors: colorsArray,
-        sizes: sizesArray,
+        colors: newProduct.Colors,
+        sizes: newProduct.Size,
         tags: [],
-        ...(imageData && {
-          imagePath: imageData.imagePath,
-          imagePublicId: imageData.imagePublicId,
-        }),
+        isFeatured: false,
+        images: uploadedImages,
       };
 
+      const updateUrl = `${BASE_URL}${Routes.ADDPRODUCT}/${id}`;
+      console.log("Update URL:", updateUrl);
+
+      const token = localStorage.getItem("token");
       const response = await axios.put(
-        `${BASE_URL}${Routes.UPDATEPRODUCT}${id}`,
-        payload,
+        updateUrl,
+        productData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
           },
-          timeout: 15000, // 15 seconds timeout
+          timeout: 30000,
         }
       );
 
-      if (!response.data?.success) {
+      console.log("Backend response:", response.data);
+
+      if (response.data?.success) {
+        showToast("Success", "Product updated successfully!");
+        resetForm();
+        setRefreshTrigger((prev) => !prev);
+      } else {
         throw new Error(response.data?.message || "Failed to update product");
       }
-
-      showToast("Updated", "Product updated successfully", "success");
-      resetForm();
-      setRefreshTrigger((prev) => !prev);
     } catch (error) {
-      console.error("Update product error:", error);
+      console.error("Error updating product:", error);
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
@@ -358,41 +337,31 @@ const ProductManagement = () => {
   };
 
   const handleDeleteProduct = async (id) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this product? This action cannot be undone."
-      )
-    ) {
+    if (!window.confirm("Are you sure you want to delete this product?")) {
       return;
     }
 
-    const token = localStorage.getItem("token");
-    if (!token) {
-      showToast(
-        "Error",
-        "Authentication token not found. Please login again.",
-        "error"
-      );
-      return;
-    }
-
-    setIsLoading(true);
     try {
-      const response = await axios.delete(`${BASE_URL}products/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        timeout: 10000, // 10 seconds timeout
-      });
+      setIsLoading(true);
+      const token = localStorage.getItem("token");
+      const response = await axios.delete(
+        `${BASE_URL}${Routes.ADDPRODUCT}/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          timeout: 10000,
+        }
+      );
 
-      if (!response.data?.success) {
+      if (response.data?.success) {
+        showToast("Success", "Product deleted successfully!");
+        setRefreshTrigger((prev) => !prev);
+      } else {
         throw new Error(response.data?.message || "Failed to delete product");
       }
-
-      showToast("Deleted", "Product deleted successfully", "success");
-      setRefreshTrigger((prev) => !prev);
     } catch (error) {
-      console.error("Delete product error:", error);
+      console.error("Error deleting product:", error);
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
@@ -404,56 +373,106 @@ const ProductManagement = () => {
   };
 
   const handleEditProduct = (product) => {
-    setIsAddingProduct(true);
+    console.log("handleEditProduct called with product:", product);
+    console.log("Product ID:", product._id);
+    
+    // Clean up existing image previews
+    newProduct.images.forEach(img => {
+      if (img.preview && typeof img.preview === "string") {
+        URL.revokeObjectURL(img.preview);
+      }
+    });
+
     setNewProduct({
-      ...initialProductState,
-      title: product.title,
-      price: product.price,
+      title: product.title || "",
+      price: product.price || "",
       discountPrice: product.discountPrice || "",
-      description: product.description,
+      description: product.description || "",
       category: product.category || "",
-      Colors: product.colors?.map((c) => c.name) || product.Colors || [],
-      Size: product.sizes?.map((s) => s.size) || product.Size || [],
-      image: product.imagePath
-        ? { preview: `${IMAGE_BASE_URL}uploads/${product.imagePath}` }
-        : product.image
-          ? typeof product.image === "string"
-            ? { preview: product.image }
-            : product.image
-          : null,
+      Colors: product.colors || [],
+      Size: product.sizes || [],
+      newColor: "",
+      newSize: "",
+      images: product.images ? product.images.map(img => ({
+        url: img.url,
+        publicId: img.publicId,
+        isMain: img.isMain,
+        preview: img.url
+      })) : [],
       _id: product._id,
     });
+    setIsAddingProduct(true);
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // Validate file type immediately
-    const validTypes = ["image/jpeg", "image/png", "image/webp"];
-    if (!validTypes.includes(file.type)) {
-      showToast("Error", "Only JPG, PNG, and WebP images are allowed", "error");
+    const files = Array.from(e.target.files);
+    
+    if (files.length + newProduct.images.length > 4) {
+      showToast("Error", "Maximum 4 images allowed", "error");
       return;
     }
 
-    // Validate file size immediately
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    if (file.size > maxSize) {
-      showToast("Error", "Image size must be less than 5MB", "error");
-      return;
-    }
+    files.forEach(file => {
+      // Validate file type immediately
+      const validTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!validTypes.includes(file.type)) {
+        showToast("Error", "Only JPG, PNG, and WebP images are allowed", "error");
+        return;
+      }
 
-    if (newProduct.image && typeof newProduct.image !== "string") {
-      URL.revokeObjectURL(newProduct.image.preview);
-    }
+      // Validate file size immediately
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (file.size > maxSize) {
+        showToast("Error", "Image size must be less than 5MB", "error");
+        return;
+      }
 
-    setNewProduct({
-      ...newProduct,
-      image: {
+      const newImage = {
         file,
         preview: URL.createObjectURL(file),
-      },
+        isMain: newProduct.images.length === 0, // First image is main by default
+        url: "",
+        publicId: "",
+      };
+
+      setNewProduct(prev => ({
+        ...prev,
+        images: [...prev.images, newImage]
+      }));
     });
+  };
+
+  const handleRemoveImage = (index) => {
+    const imageToRemove = newProduct.images[index];
+    
+    // Clean up preview URL
+    if (imageToRemove.preview && typeof imageToRemove.preview === "string") {
+      URL.revokeObjectURL(imageToRemove.preview);
+    }
+
+    const updatedImages = newProduct.images.filter((_, i) => i !== index);
+    
+    // If we removed the main image and there are other images, make the first one main
+    if (imageToRemove.isMain && updatedImages.length > 0) {
+      updatedImages[0].isMain = true;
+    }
+
+    setNewProduct(prev => ({
+      ...prev,
+      images: updatedImages
+    }));
+  };
+
+  const handleSetMainImage = (index) => {
+    const updatedImages = newProduct.images.map((img, i) => ({
+      ...img,
+      isMain: i === index
+    }));
+
+    setNewProduct(prev => ({
+      ...prev,
+      images: updatedImages
+    }));
   };
 
   const filteredProducts = products.filter((product) => {
@@ -521,305 +540,344 @@ const ProductManagement = () => {
           </div>
         </div>
 
-        {/* Add/Edit Form */}
+        {/* Add/Edit Product Form */}
         {isAddingProduct && (
-          <div className="border rounded-lg p-6 mb-6 bg-gray-50">
+          <div className="mb-8 p-6 border rounded-lg bg-gray-50">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold">
                 {newProduct._id ? "Edit Product" : "Add New Product"}
               </h3>
               <button
                 onClick={resetForm}
-                className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
-                disabled={isLoading}
+                className="text-gray-500 hover:text-gray-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Title */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Product Title *
-                </label>
-                <input
-                  type="text"
-                  value={newProduct.title}
-                  onChange={(e) =>
-                    setNewProduct({ ...newProduct, title: e.target.value })
-                  }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  disabled={isLoading}
-                />
-              </div>
-
-              {/* Category */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Category *
-                </label>
-                <select
-                  value={newProduct.category}
-                  onChange={(e) =>
-                    setNewProduct({ ...newProduct, category: e.target.value })
-                  }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  disabled={isLoading}
-                >
-                  <option value="">Select Category</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category.charAt(0).toUpperCase() + category.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Price */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Price ($) *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={newProduct.price}
-                  onChange={(e) =>
-                    setNewProduct({ ...newProduct, price: e.target.value })
-                  }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  disabled={isLoading}
-                />
-              </div>
-
-              {/* Discount Price */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Discount Price ($)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={newProduct.discountPrice}
-                  onChange={(e) =>
-                    setNewProduct({
-                      ...newProduct,
-                      discountPrice: e.target.value,
-                    })
-                  }
-                  className="w-full border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  disabled={isLoading}
-                />
-              </div>
-
-              {/* Description */}
-              <div className="md:col-span-2 space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Description
-                </label>
-                <textarea
-                  value={newProduct.description}
-                  onChange={(e) =>
-                    setNewProduct({
-                      ...newProduct,
-                      description: e.target.value,
-                    })
-                  }
-                  className="w-full border rounded-md px-3 py-2 min-h-[100px] focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                  disabled={isLoading}
-                />
-              </div>
-
-              {/* Colors */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Colors
-                </label>
-                <div className="flex gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Basic Information */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Product Title *
+                  </label>
                   <input
                     type="text"
-                    placeholder="Add color name or hex code"
-                    value={newProduct.newColor}
-                    onChange={(e) => {
-                      setNewProduct({
-                        ...newProduct,
-                        newColor: e.target.value,
-                      });
-                    }}
-                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    disabled={isLoading}
+                    value={newProduct.title}
+                    onChange={(e) =>
+                      setNewProduct({ ...newProduct, title: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter product title"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        newProduct.newColor &&
-                        !newProduct.Colors.includes(newProduct.newColor)
-                      ) {
-                        setNewProduct({
-                          ...newProduct,
-                          Colors: [...newProduct.Colors, newProduct.newColor],
-                          newColor: "",
-                        });
-                      }
-                    }}
-                    className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors disabled:bg-green-300"
-                    disabled={isLoading || !newProduct.newColor}
-                  >
-                    Add
-                  </button>
                 </div>
-                <div className="flex flex-wrap gap-2 mt-2">
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Price (Rs.) *
+                  </label>
+                  <input
+                    type="number"
+                    value={newProduct.price}
+                    onChange={(e) =>
+                      setNewProduct({ ...newProduct, price: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Discount Price (Rs.)
+                  </label>
+                  <input
+                    type="number"
+                    value={newProduct.discountPrice}
+                    onChange={(e) =>
+                      setNewProduct({ ...newProduct, discountPrice: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Category *
+                  </label>
+                  <select
+                    value={newProduct.category}
+                    onChange={(e) =>
+                      setNewProduct({ ...newProduct, category: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select category</option>
+                    {categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Description and Images */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Description *
+                  </label>
+                  <textarea
+                    value={newProduct.description}
+                    onChange={(e) =>
+                      setNewProduct({ ...newProduct, description: e.target.value })
+                    }
+                    rows="4"
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter product description"
+                  />
+                </div>
+
+                {/* Image Upload */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Product Images * (Max 4: 1 main + 3 sub)
+                  </label>
+                  
+                  {/* Image Upload Input */}
+                  {newProduct.images.length < 4 && (
+                    <div className="mb-4">
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Select up to {4 - newProduct.images.length} more image(s)
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Image Preview Grid */}
+                  {newProduct.images.length > 0 && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {newProduct.images.map((image, index) => (
+                        <div key={index} className="relative group">
+                          <img
+                            src={image.preview || image.url}
+                            alt={`Product ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg border"
+                          />
+                          
+                          {/* Main Image Badge */}
+                          {image.isMain && (
+                            <div className="absolute top-2 left-2 bg-blue-500 text-white px-2 py-1 rounded-full text-xs flex items-center">
+                              <Star className="h-3 w-3 mr-1" />
+                              Main
+                            </div>
+                          )}
+                          
+                          {/* Action Buttons */}
+                          <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center space-x-2">
+                            {!image.isMain && (
+                              <button
+                                onClick={() => handleSetMainImage(index)}
+                                className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
+                                title="Set as main image"
+                              >
+                                <Star className="h-4 w-4" />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => handleRemoveImage(index)}
+                              className="bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition-colors"
+                              title="Remove image"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Colors and Sizes */}
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Colors */}
+              <div>
+                <h4 className="font-medium text-gray-700 mb-3">Colors</h4>
+                <div className="space-y-3">
                   {newProduct.Colors.map((color, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-gray-200 rounded-full text-sm flex items-center gap-1"
-                    >
-                      {color}
+                    <div key={index} className="flex items-center space-x-2">
+                      <div
+                        className="w-6 h-6 rounded-full border"
+                        style={{ backgroundColor: color.hexCode }}
+                      ></div>
+                      <span className="flex-1">{color.name}</span>
                       <button
                         onClick={() =>
                           setNewProduct({
                             ...newProduct,
-                            Colors: newProduct.Colors.filter(
-                              (c) => c !== color
-                            ),
+                            Colors: newProduct.Colors.filter((_, i) => i !== index),
                           })
                         }
-                        className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
-                        disabled={isLoading}
+                        className="text-red-500 hover:text-red-700"
                       >
-                        <X size={12} />
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                    </span>
+                    </div>
                   ))}
+                  <div className="flex space-x-2">
+                    <input
+                      type="text"
+                      value={colorName}
+                      onChange={(e) => setColorName(e.target.value)}
+                      placeholder="Color name"
+                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <input
+                      type="color"
+                      value={hex}
+                      onChange={(e) => setHex(e.target.value)}
+                      className="w-12 h-10 border rounded-md"
+                    />
+                    <button
+                      onClick={() => {
+                        if (colorName && hex) {
+                          setNewProduct({
+                            ...newProduct,
+                            Colors: [...newProduct.Colors, { name: colorName, hexCode: hex }],
+                          });
+                          setColorName("");
+                          setHex("");
+                        }
+                      }}
+                      className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                    >
+                      Add
+                    </button>
+                  </div>
                 </div>
               </div>
 
               {/* Sizes */}
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Sizes
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Add size"
-                    value={newProduct.newSize}
-                    onChange={(e) =>
-                      setNewProduct({ ...newProduct, newSize: e.target.value })
-                    }
-                    className="flex-1 border rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                    disabled={isLoading}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        newProduct.newSize &&
-                        !newProduct.Size.includes(newProduct.newSize)
-                      ) {
-                        setNewProduct({
-                          ...newProduct,
-                          Size: [...newProduct.Size, newProduct.newSize],
-                          newSize: "",
-                        });
-                      }
-                    }}
-                    className="px-3 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-colors disabled:bg-purple-300"
-                    disabled={isLoading || !newProduct.newSize}
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2 mt-2">
+              <div>
+                <h4 className="font-medium text-gray-700 mb-3">Sizes</h4>
+                <div className="space-y-3">
                   {newProduct.Size.map((size, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-gray-200 rounded-full text-sm flex items-center gap-1"
-                    >
-                      {size}
+                    <div key={index} className="flex items-center space-x-2">
+                      <span className="flex-1">{size.size} (Stock: {size.stock})</span>
                       <button
                         onClick={() =>
                           setNewProduct({
                             ...newProduct,
-                            Size: newProduct.Size.filter((s) => s !== size),
+                            Size: newProduct.Size.filter((_, i) => i !== index),
                           })
                         }
-                        className="text-gray-500 hover:text-gray-700 disabled:text-gray-300"
-                        disabled={isLoading}
+                        className="text-red-500 hover:text-red-700"
                       >
-                        <X size={12} />
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                    </span>
+                    </div>
                   ))}
-                </div>
-              </div>
-
-              {/* Image Upload */}
-              <div className="md:col-span-2 space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Product Image *
-                </label>
-                <input
-                  type="file"
-                  onChange={handleImageChange}
-                  className="w-full disabled:opacity-50"
-                  accept="image/jpeg, image/png, image/webp"
-                  disabled={isLoading}
-                />
-                <p className="text-xs text-gray-500">
-                  Supported formats: JPEG, PNG, WebP. Max size: 5MB
-                </p>
-                {newProduct.image?.preview && (
-                  <div className="mt-2">
-                    <img
-                      src={newProduct.image.preview}
-                      alt="Preview"
-                      className="h-32 object-contain rounded"
-                      onError={(e) => {
-                        e.target.src = "/placeholder-image.jpg";
-                      }}
+                  <div className="flex space-x-2">
+                    <select
+                      value={newProduct.newSize}
+                      onChange={(e) =>
+                        setNewProduct({ ...newProduct, newSize: e.target.value })
+                      }
+                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select size</option>
+                      {["XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
+                        <option key={size} value={size}>
+                          {size}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      value={newProduct.newSizeStock || ""}
+                      onChange={(e) =>
+                        setNewProduct({ ...newProduct, newSizeStock: e.target.value })
+                      }
+                      placeholder="Stock"
+                      min="0"
+                      className="w-20 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
+                    <button
+                      onClick={() => {
+                        if (newProduct.newSize && newProduct.newSizeStock) {
+                          setNewProduct({
+                            ...newProduct,
+                            Size: [
+                              ...newProduct.Size,
+                              {
+                                size: newProduct.newSize,
+                                stock: parseInt(newProduct.newSizeStock),
+                                available: true,
+                              },
+                            ],
+                            newSize: "",
+                            newSizeStock: "",
+                          });
+                        }
+                      }}
+                      className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                    >
+                      Add
+                    </button>
                   </div>
-                )}
+                </div>
               </div>
             </div>
 
-            {/* Submit Buttons */}
-            <div className="flex justify-end gap-3 mt-6">
+            {/* Action Buttons */}
+            <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={resetForm}
-                className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors disabled:bg-gray-100 disabled:text-gray-400"
-                disabled={isLoading}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={
-                  newProduct._id
-                    ? () => handleUpdateProduct(newProduct._id)
-                    : handleAddProduct
-                }
+                onClick={() => {
+  console.log("Button clicked, newProduct._id:", newProduct._id);
+  console.log("newProduct._id type:", typeof newProduct._id);
+  console.log("newProduct._id length:", newProduct._id ? newProduct._id.length : 0);
+  if (newProduct._id && newProduct._id.trim()) {
+    handleUpdateProduct(newProduct._id);
+  } else {
+    handleAddProduct();
+  }
+}}
                 disabled={isLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-400 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400"
               >
                 {isLoading
-                  ? newProduct._id
-                    ? "Updating..."
-                    : "Adding..."
+                  ? "Processing..."
                   : newProduct._id
-                    ? "Update Product"
-                    : "Add Product"}
+                  ? "Update Product"
+                  : "Add Product"}
               </button>
             </div>
           </div>
         )}
 
-        {/* Product Table */}
-        <div className="overflow-x-auto rounded-lg border">
+        {/* Products Table */}
+        <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -833,147 +891,74 @@ const ProductManagement = () => {
                   Price
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Colors
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Sizes
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Image
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {filteredProducts.length > 0 ? (
-                filteredProducts.map((product) => (
-                  <tr key={product._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-medium">{product.title}</div>
-                      <div className="text-sm text-gray-500 line-clamp-2">
-                        {product.description}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap capitalize">
-                      {product.category}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-medium">${product.price}</div>
-                      {product.discountPrice && (
-                        <div className="text-xs text-red-500 line-through">
-                          ${product.discountPrice}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-wrap gap-1 max-w-xs">
-                        {product.colors?.map((color, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-gray-100 rounded-full text-xs flex items-center gap-1"
-                            title={color.hexCode}
-                          >
-                            <span
-                              className="w-3 h-3 rounded-full inline-block mr-1"
-                              style={{ backgroundColor: color.hexCode }}
-                            ></span>
-                            {color.name}
-                          </span>
-                        )) ||
-                          product.Colors?.map((color, index) => (
-                            <span
-                              key={index}
-                              className="px-2 py-1 bg-gray-100 rounded-full text-xs"
-                            >
-                              {color}
-                            </span>
-                          ))}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-wrap gap-1 max-w-xs">
-                        {product.sizes?.map((size, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-gray-100 rounded-full text-xs"
-                          >
-                            {size.size}
-                          </span>
-                        )) ||
-                          product.Size?.map((size, index) => (
-                            <span
-                              key={index}
-                              className="px-2 py-1 bg-gray-100 rounded-full text-xs"
-                            >
-                              {size}
-                            </span>
-                          ))}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {product.imagePath ? (
+              {filteredProducts.map((product) => (
+                <tr key={product._id} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0 h-12 w-12">
                         <img
-                          src={`${IMAGE_BASE_URL}uploads/${product.imagePath}`}
-                          className="w-12 h-12 object-cover rounded"
+                          className="h-12 w-12 rounded-lg object-cover"
+                          src={
+                            product.images?.[0]?.url 
+                              ? `${IMAGE_BASE_URL}Images/${product.images[0].url}` 
+                              : "/placeholder-image.jpg"
+                          }
                           alt={product.title}
-                          onError={(e) => {
-                            e.target.src = "/placeholder-image.jpg";
-                          }}
                         />
-                      ) : product.imagePublicId ? (
-                        <img
-                          src={`${IMAGE_BASE_URL}uploads/${product.imagePublicId}`}
-                          className="w-12 h-12 object-cover rounded"
-                          alt={product.title}
-                          onError={(e) => {
-                            e.target.src = "/placeholder-image.jpg";
-                          }}
-                        />
-                      ) : (
-                        <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-400">
-                          No Image
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                      <div className="flex justify-end gap-3">
-                        <button
-                          onClick={() => handleEditProduct(product)}
-                          className="text-blue-600 hover:text-blue-900 disabled:text-blue-300"
-                          disabled={isLoading}
-                        >
-                          <Edit size={16} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteProduct(product._id)}
-                          className="text-red-600 hover:text-red-900 disabled:text-red-300"
-                          disabled={isLoading}
-                        >
-                          <Trash2 size={16} />
-                        </button>
                       </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan="7"
-                    className="px-6 py-4 text-center text-gray-500"
-                  >
-                    {isLoading
-                      ? "Loading products..."
-                      : products.length === 0
-                        ? "No products yet. Add your first product!"
-                        : "No matching products found."}
+                      <div className="ml-4">
+                        <div className="text-sm font-medium text-gray-900">
+                          {product.title}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {product.description.substring(0, 50)}...
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {product.category}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    Rs. {product.price}
+                    {product.discountPrice && (
+                      <span className="ml-2 text-green-600">
+                        (Rs. {product.discountPrice})
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleEditProduct(product)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteProduct(product._id)}
+                        className="text-red-600 hover:text-red-900"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
         </div>
+
+        {filteredProducts.length === 0 && !isLoading && (
+          <div className="text-center py-8 text-gray-500">
+            No products found.
+          </div>
+        )}
       </div>
     </div>
   );

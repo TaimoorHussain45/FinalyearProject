@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FaArrowLeftLong, FaArrowRightLong } from "react-icons/fa6";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import CarouselCard from "./CarosoulCard";
 
 const CustomCarousel = () => {
@@ -58,7 +58,7 @@ const CustomCarousel = () => {
             onClick={prevSlide}
             disabled={currentIndex === 0}
           >
-            <FaArrowLeftLong />
+            <FaChevronLeft />
           </button>
           <button
             className={`p-2 rounded-full border ${
@@ -69,7 +69,7 @@ const CustomCarousel = () => {
             onClick={nextSlide}
             disabled={currentIndex >= Data.length - 3}
           >
-            <FaArrowRightLong />
+            <FaChevronRight />
           </button>
         </div>
       </div>

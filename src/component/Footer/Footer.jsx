@@ -1,77 +1,24 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { RiTwitterFill } from "react-icons/ri";
 import { FaFacebook, FaInstagram, FaGithub } from "react-icons/fa6";
-import { Link } from "react-router-dom"; // Corrected import
 import SubscribeUs from "../Subscribe Page/SubscribeUs";
 
 const Footer = () => {
-  const footerData = [
-    {
-      sectionTitle: "COMPANY",
-      links: [
-        { label: "About Us", path: "/about" },
-        { label: "Key Features", path: "/features" },
-        { label: "Our Work", path: "/portfolio" },
-        { label: "Careers", path: "/careers" },
-      ],
-    },
-    {
-      sectionTitle: "HELP",
-      links: [
-        { label: "Customer Support", path: "/support" }, // Fixed typo "Coustomer"
-        { label: "Delivery Details", path: "/delivery" },
-        { label: "Terms & Conditions", path: "/terms" },
-        { label: "Privacy Policy", path: "/privacy" },
-      ],
-    },
-    {
-      sectionTitle: "FAQ",
-      links: [
-        { label: "Account", path: "/account" }, // Removed extra space
-        { label: "Manage Deliveries", path: "/manage-deliveries" },
-        { label: "Orders", path: "/orders" },
-        { label: "Payments", path: "/payments" },
-      ],
-    },
-    {
-      sectionTitle: "RESOURCES",
-      links: [
-        { label: "Free eBooks", path: "/ebooks" }, // Removed extra space
-        { label: "Development Tutorial", path: "/tutorials" },
-        { label: "How to - Blog", path: "/blog" },
-        { label: "Youtube Playlist", path: "/youtube" },
-      ],
-    },
-  ];
-  const socialImage = [
-    {
-      img: "./Images/VISA.png",
-    },
-    {
-      img: "./Images/MASTER.png",
-    },
-    {
-      img: "./Images/PayPal.png",
-    },
-    {
-      img: "./Images/ApplePay.png",
-    },
-    {
-      img: "./Images/G Pay.png",
-    },
+  const socialLinks = [
+    { icon: <RiTwitterFill />, bg: "bg-white" },
+    { icon: <FaFacebook className="text-white" />, bg: "bg-black" },
+    { icon: <FaInstagram />, bg: "bg-white" },
+    { icon: <FaGithub />, bg: "bg-white" },
   ];
 
   return (
-    <>
-      <div className="py-40 ">
-        <footer className="bg-[#F0F0F0] py-30 m-0 w-full absolute">
-          {" "}
+      <div className="py-40">
+      <footer className="bg-[#F0F0F0] text-gray-800 py-20 m-0 w-full absolute">
           <div className="max-w-7xl mx-auto mb-5">
-            {" "}
-            {/* Added container for better layout */}
-            <div className="flex flex-col md:flex-row md:justify-between sm:justify-around gap-8 mx-10">
+          <div className="flex flex-col md:flex-row md:justify-between sm:justify-around gap-12 mx-10">
               {/* Brand Info Section */}
-              <div className="max-w-xs ">
+              <div className="max-w-xs">
                 <h2 className="font-bold text-4xl mb-4 md:mx-1 mx-7 my-3">
                   SHOP.CO
                 </h2>
@@ -79,19 +26,11 @@ const Footer = () => {
                   We have clothes that suits your style and which you're proud
                   to wear. From women to men.
                 </p>
-                <div className="flex sm:gap-3 gap-1 ">
-                  {[
-                    { icon: <RiTwitterFill />, bg: "bg-white" },
-                    {
-                      icon: <FaFacebook className="text-white" />,
-                      bg: "bg-black",
-                    },
-                    { icon: <FaInstagram />, bg: "bg-white" },
-                    { icon: <FaGithub />, bg: "bg-white" },
-                  ].map((social, index) => (
+                <div className="flex sm:gap-3 gap-1">
+                {socialLinks.map((social, index) => (
                     <div
                       key={index}
-                      className={`border border-gray-200 mx-4 md:mx-2 rounded-full p-3 ${social.bg} hover:bg-gray-100 transition-colors`}
+                      className={`border border-gray-200 mx-4 md:mx-2 rounded-full p-3 ${social.bg} hover:bg-gray-100 transition-colors cursor-pointer`}
                     >
                       {social.icon}
                     </div>
@@ -100,31 +39,121 @@ const Footer = () => {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 mx-5 gap-8 mt-5">
-                {footerData.map((section) => (
-                  <div key={section.sectionTitle}>
-                    <h3 className="font-semibold text-lg mb-4">
-                      {section.sectionTitle}
-                    </h3>
+              {/* COMPANY */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">COMPANY</h3>
+                <ul className="space-y-2">
+                  <li>
+                    <Link to="/about" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      About
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Features" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Features
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Works" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Works
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Career" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Career
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* HELP */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">HELP</h3>
+                <ul className="space-y-2">
+                  <li>
+                    <Link to="/CustomerSupport" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Customer Support
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/DeliveryDetails" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Delivery Details
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/TermsConditions" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Terms & Conditions
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/PrivacyPolicy" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Privacy Policy
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* FAQ */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">FAQ</h3>
                     <ul className="space-y-2">
-                      {section.links.map((link) => (
-                        <li key={link.path}>
-                          <Link
-                            to={link.path}
-                            className="text-gray-600 hover:text-black transition-colors mt-2"
-                          >
-                            {link.label}
-                          </Link>
+                  <li>
+                    <Link to="/userDashboard" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Account
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/DeliveryDetails" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Manage Deliveries
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Orders" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Orders
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Payments" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Payments
+                    </Link>
                         </li>
-                      ))}
                     </ul>
                   </div>
-                ))}
+
+              {/* RESOURCES */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">RESOURCES</h3>
+                <ul className="space-y-2">
+                  <li>
+                    <Link to="/FreeEbooks" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Free eBooks
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/DevelopmentTutorial" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Development Tutorial
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/Blog" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      How to - Blog
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/youtube" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                      Youtube Playlist
+                    </Link>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
+        </div>
+        
           <div className="mt-15">
-            <hr className=" border border-[#0000001A] w-[90%] m-auto" />
+            <hr className="border border-[#0000001A] w-[90%] m-auto" />
           </div>
+        
           <div className="mt-15 flex justify-between flex-wrap mx-18">
             <div className="">
               <p className="font-normal text-[14px] leading-[100%]">
@@ -133,18 +162,21 @@ const Footer = () => {
             </div>
             <div className="">
               <div className="flex justify-around">
-                {socialImage.map((element, index) => (
-                  <img src={element.img} alt="" key={index} />
-                ))}
+              <img src="./Images/VISA.png" alt="VISA" className="h-6 w-auto" />
+              <img src="./Images/MASTER.png" alt="MASTER" className="h-6 w-auto" />
+              <img src="./Images/PayPal.png" alt="PayPal" className="h-6 w-auto" />
+              <img src="./Images/ApplePay.png" alt="ApplePay" className="h-6 w-auto" />
+              <img src="./Images/G Pay.png" alt="G Pay" className="h-6 w-auto" />
               </div>
             </div>
           </div>
         </footer>
+      
+      {/* Subscribe Section */}
         <div className="relative md:bottom-30 bottom-60">
           <SubscribeUs />
         </div>
       </div>
-    </>
   );
 };
 

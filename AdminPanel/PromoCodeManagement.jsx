@@ -1,0 +1,385 @@
+import React, { useState, useEffect } from 'react';
+import { promoCodeService } from '../src/services/apiService';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+const PromoCodeManagement = () => {
+  const [promoCodes, setPromoCodes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editingCode, setEditingCode] = useState(null);
+  const [formData, setFormData] = useState({
+    code: '',
+    description: '',
+    discountType: 'percentage',
+    discountValue: '',
+    minimumOrderAmount: '',
+    maximumDiscount: '',
+    usageLimit: '',
+    validUntil: '',
+    applicableCategories: '',
+    isActive: true
+  });
+
+  useEffect(() => {
+    fetchPromoCodes();
+  }, []);
+
+  const fetchPromoCodes = async () => {
+    setLoading(true);
+    try {
+      const response = await promoCodeService.getAllPromoCodes();
+      setPromoCodes(response.promoCodes);
+    } catch (error) {
+      // Error handled by service
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const resetForm = () => {
+    setFormData({
+      code: '',
+      description: '',
+      discountType: 'percentage',
+      discountValue: '',
+      minimumOrderAmount: '',
+      maximumDiscount: '',
+      usageLimit: '',
+      validUntil: '',
+      applicableCategories: '',
+      isActive: true
+    });
+    setEditingCode(null);
+    setShowForm(false);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    try {
+      const submitData = {
+        ...formData,
+        discountValue: parseFloat(formData.discountValue),
+        minimumOrderAmount: parseFloat(formData.minimumOrderAmount) || 0,
+        maximumDiscount: formData.maximumDiscount ? parseFloat(formData.maximumDiscount) : null,
+        usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : null,
+        applicableCategories: formData.applicableCategories ? formData.applicableCategories.split(',').map(cat => cat.trim()) : []
+      };
+
+      if (editingCode) {
+        await promoCodeService.updatePromoCode(editingCode._id, submitData);
+      } else {
+        await promoCodeService.createPromoCode(submitData);
+      }
+      
+      resetForm();
+      fetchPromoCodes();
+    } catch (error) {
+      // Error handled by service
+    }
+  };
+
+  const handleEdit = (promoCode) => {
+    setEditingCode(promoCode);
+    setFormData({
+      code: promoCode.code,
+      description: promoCode.description,
+      discountType: promoCode.discountType,
+      discountValue: promoCode.discountValue.toString(),
+      minimumOrderAmount: promoCode.minimumOrderAmount.toString(),
+      maximumDiscount: promoCode.maximumDiscount ? promoCode.maximumDiscount.toString() : '',
+      usageLimit: promoCode.usageLimit ? promoCode.usageLimit.toString() : '',
+      validUntil: new Date(promoCode.validUntil).toISOString().split('T')[0],
+      applicableCategories: promoCode.applicableCategories.join(', '),
+      isActive: promoCode.isActive
+    });
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to delete this promo code?')) {
+      try {
+        await promoCodeService.deletePromoCode(id);
+        fetchPromoCodes();
+      } catch (error) {
+        // Error handled by service
+      }
+    }
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString();
+  };
+
+  const getStatusBadge = (promoCode) => {
+    const now = new Date();
+    const validUntil = new Date(promoCode.validUntil);
+    
+    if (!promoCode.isActive) {
+      return <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Inactive</span>;
+    }
+    
+    if (now > validUntil) {
+      return <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Expired</span>;
+    }
+    
+    if (promoCode.usageLimit && promoCode.usedCount >= promoCode.usageLimit) {
+      return <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Usage Limit Reached</span>;
+    }
+    
+    return <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Active</span>;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Promo Code Management</h1>
+        <button
+          onClick={() => setShowForm(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
+          Add New Promo Code
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+          <h2 className="text-xl font-semibold mb-4">
+            {editingCode ? 'Edit Promo Code' : 'Create New Promo Code'}
+          </h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Code</label>
+                <input
+                  type="text"
+                  name="code"
+                  value={formData.code}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Description</label>
+                <input
+                  type="text"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Discount Type</label>
+                <select
+                  name="discountType"
+                  value={formData.discountType}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                >
+                  <option value="percentage">Percentage</option>
+                  <option value="fixed">Fixed Amount</option>
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Discount Value {formData.discountType === 'percentage' ? '(%)' : '($)'}
+                </label>
+                <input
+                  type="number"
+                  name="discountValue"
+                  value={formData.discountValue}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  min="0"
+                  step={formData.discountType === 'percentage' ? '0.01' : '0.01'}
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Minimum Order Amount ($)</label>
+                <input
+                  type="number"
+                  name="minimumOrderAmount"
+                  value={formData.minimumOrderAmount}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Maximum Discount ($)</label>
+                <input
+                  type="number"
+                  name="maximumDiscount"
+                  value={formData.maximumDiscount}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Usage Limit</label>
+                <input
+                  type="number"
+                  name="usageLimit"
+                  value={formData.usageLimit}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  min="1"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Valid Until</label>
+                <input
+                  type="date"
+                  name="validUntil"
+                  value={formData.validUntil}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  required
+                />
+              </div>
+              
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium mb-1">Applicable Categories (comma-separated)</label>
+                <input
+                  type="text"
+                  name="applicableCategories"
+                  value={formData.applicableCategories}
+                  onChange={handleInputChange}
+                  className="w-full border rounded-lg px-3 py-2"
+                  placeholder="e.g., Electronics, Clothing, Books"
+                />
+              </div>
+              
+              <div className="md:col-span-2">
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    name="isActive"
+                    checked={formData.isActive}
+                    onChange={handleInputChange}
+                    className="mr-2"
+                  />
+                  <span className="text-sm font-medium">Active</span>
+                </label>
+              </div>
+            </div>
+            
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+              >
+                {editingCode ? 'Update' : 'Create'}
+              </button>
+              <button
+                type="button"
+                onClick={resetForm}
+                className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valid Until</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {promoCodes.map((promoCode) => (
+                <tr key={promoCode._id}>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className="font-mono text-sm bg-gray-100 px-2 py-1 rounded">{promoCode.code}</span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="text-sm text-gray-900">{promoCode.description}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">
+                      {promoCode.discountType === 'percentage' ? `${promoCode.discountValue}%` : `$${promoCode.discountValue}`}
+                    </div>
+                    {promoCode.minimumOrderAmount > 0 && (
+                      <div className="text-xs text-gray-500">Min: ${promoCode.minimumOrderAmount}</div>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">
+                      {promoCode.usedCount}
+                      {promoCode.usageLimit && ` / ${promoCode.usageLimit}`}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {formatDate(promoCode.validUntil)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {getStatusBadge(promoCode)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button
+                      onClick={() => handleEdit(promoCode)}
+                      className="text-blue-600 hover:text-blue-900 mr-3"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(promoCode._id)}
+                      className="text-red-600 hover:text-red-900"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PromoCodeManagement; 

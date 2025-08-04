@@ -8,10 +8,14 @@ export const uploadProductImage = async (req, res) => {
       });
     }
 
+    console.log("Uploaded file:", req.file);
+    console.log("File path:", req.file.path);
+    console.log("File filename:", req.file.filename);
+
     res.status(200).json({
       success: true,
       message: "Image uploaded successfully",
-      imagePath: req.file.path,
+      imagePath: `/uploads/${req.file.filename}`, // Return full relative path
       imagePublicId: req.file.filename,
     });
   } catch (error) {

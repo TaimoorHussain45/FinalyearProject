@@ -3,7 +3,7 @@ import React from "react";
 import FirstCard from "./FirstCard";
 import SecondCrad from "./SecondCrad";
 
-const OurProducts = () => {
+const Products = () => {
   return (
     <>
       <div className="mt-10">
@@ -18,4 +18,4 @@ const OurProducts = () => {
   );
 };
 
-export default OurProducts;
+export default Products;

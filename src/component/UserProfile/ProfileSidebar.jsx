@@ -1,66 +1,73 @@
 import React from "react";
-import { FaDashcube, FaHeart, FaShoppingBag } from "react-icons/fa";
-import { FaLocationDot } from "react-icons/fa6";
+import { FaTachometerAlt, FaHeart, FaShoppingBag, FaStar } from "react-icons/fa";
 import { CiLogin } from "react-icons/ci";
-import { RiUserSettingsFill } from "react-icons/ri";
-import { MdOutlinePayment } from "react-icons/md";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../Context/CartContext";
 import defaultAvatar from "/Images/profilePicture.jpeg"; // Import default avatar
+import { useRef } from "react";
 
 const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { userProfile, clearCart } = useCart();
+  const { userProfile, clearCart, logout, userRole } = useCart();
+  const fileInputRef = useRef();
 
   const navItems = [
     {
       id: "dashboard",
-      icon: <FaDashcube className="text-lg" />,
-      label: "Dashboard",
-      path: "/dashboard",
+      icon: <FaTachometerAlt className="text-lg" />,
+      label: userRole === 'admin' ? "Admin Dashboard" : "Dashboard",
+      path: userRole === 'admin' ? "/DashboardOverview" : "/DashboardSection",
     },
     {
       id: "orders",
       icon: <FaShoppingBag className="text-lg" />,
       label: "Orders",
-      path: "/orders",
+      path: "/Orders",
     },
     {
       id: "wishlist",
       icon: <FaHeart className="text-lg" />,
       label: "Wishlist",
-      path: "/wishlist",
+      path: "/Wishlist",
     },
     {
-      id: "settings",
-      icon: <RiUserSettingsFill className="text-lg" />,
-      label: "Settings",
-      path: "/settings",
-    },
-    {
-      id: "payments",
-      icon: <MdOutlinePayment className="text-lg" />,
-      label: "Payments",
-      path: "/payments",
-    },
-    {
-      id: "address",
-      icon: <FaLocationDot className="text-lg" />,
-      label: "Addresses",
-      path: "/address",
+      id: "reviews",
+      icon: <FaStar className="text-lg" />,
+      label: "Reviews",
+      path: "/Reviews",
     },
   ];
 
   const handleLogout = () => {
-    // Clear user session
-    localStorage.removeItem("token");
-    // Clear cart
-    clearCart();
+    // Use the logout function from context
+    logout();
     // Redirect to login
-    navigate("/login");
+    navigate("/SignIn");
     // Close sidebar if open
     setSidebarOpen(false);
+  };
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    // Optionally: show a loading state here
+    const formData = new FormData();
+    formData.append("profileImage", file);
+    try {
+      const token = localStorage.getItem("token");
+      await fetch("/api/user/profile-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      // Refetch user profile after upload
+      if (typeof window !== 'undefined' && window.location) {
+        window.location.reload(); // Quick fix: reload to update avatar
+      }
+    } catch (err) {
+      alert("Failed to update profile image.");
+    }
   };
 
   return (
@@ -76,6 +83,22 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
               e.target.src = defaultAvatar;
             }}
           />
+          <button
+            className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 hover:bg-blue-700"
+            onClick={() => fileInputRef.current.click()}
+            title="Change profile picture"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6-6m2 2a2.828 2.828 0 11-4-4 2.828 2.828 0 014 4z" />
+            </svg>
+          </button>
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            style={{ display: "none" }}
+            onChange={handleImageChange}
+          />
         </div>
 
         <h2 className="text-lg font-semibold text-gray-800">
@@ -84,6 +107,15 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
         <p className="text-gray-500 text-xs mt-1">
           {userProfile?.email || "guest@example.com"}
         </p>
+        {userRole && (
+          <p className="text-xs mt-1">
+            <span className={`px-2 py-1 rounded-full text-white ${
+              userRole === 'admin' ? 'bg-red-500' : 'bg-blue-500'
+            }`}>
+              {userRole === 'admin' ? 'Administrator' : 'User'}
+            </span>
+          </p>
+        )}
       </div>
 
       {/* Navigation Links */}

@@ -5,6 +5,9 @@ import {
   getProductById,
   deleteProduct,
   updateProduct,
+  getFeaturedProducts,
+  getNewProducts,
+  getTopSellingProducts,
 } from "../controllers/productController.js";
 import authMiddleware from "../middlewares/auth.js";
 import { uploadImage } from "../utils/fileUpload.js";
@@ -21,6 +24,9 @@ router.put("/:id", authMiddleware, updateProduct);
 
 // Public routes
 router.get("/", getAllProducts);
+router.get("/new", getNewProducts);
+router.get("/top-selling", getTopSellingProducts);
+router.get("/featured", getFeaturedProducts);
 router.get("/:id", getProductById);
 
 export default router;

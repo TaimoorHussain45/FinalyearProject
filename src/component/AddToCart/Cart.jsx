@@ -4,7 +4,7 @@ import { useCart } from "../../Context/CartContext";
 import TotalBill from "./TotalBill";
 
 const Cart = () => {
-  const { cartItems } = useCart();
+  const { cartItems, loading } = useCart();
 
   return (
     <>
@@ -19,6 +19,8 @@ const Cart = () => {
           <TotalBill />
         </div>
       </div>
+      
+     
     </>
   );
 };

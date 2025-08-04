@@ -15,8 +15,7 @@ export const addProduct = async (req, res) => {
       category,
       tags,
       isFeatured,
-      imagePath,
-      imagePublicId,
+      images,
     } = req.body;
 
     // Basic validation
@@ -25,14 +24,43 @@ export const addProduct = async (req, res) => {
       !description ||
       !price ||
       !category ||
-      !imagePublicId ||
-      !imagePath
+      !images ||
+      !Array.isArray(images) ||
+      images.length === 0
     ) {
       return res.status(400).json({
         success: false,
         message:
           "Title, description, price, category, and at least one image are required",
       });
+    }
+
+    // Validate images (max 4 images, 1 main + 3 sub)
+    if (images.length > 4) {
+      return res.status(400).json({
+        success: false,
+        message: "Maximum 4 images allowed (1 main + 3 sub images)",
+      });
+    }
+
+    // Ensure exactly one main image
+    const mainImages = images.filter(img => img.isMain);
+    if (mainImages.length !== 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Exactly one main image is required",
+      });
+    }
+
+    // Validate each image
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i];
+      if (!img.url || !img.publicId) {
+        return res.status(400).json({
+          success: false,
+          message: `Image ${i + 1} must have both URL and public ID`,
+        });
+      }
     }
 
     // Validate colors if provided
@@ -82,11 +110,11 @@ export const addProduct = async (req, res) => {
       });
     }
 
-    // Ensure at least one primary image
-    // const hasPrimaryImage = images.some((img) => img.isPrimary);
-    // if (!hasPrimaryImage) {
-    //   images[0].isPrimary = true;
-    // }
+    // Set order for sub images
+    const processedImages = images.map((img, index) => ({
+      ...img,
+      order: img.isMain ? 0 : index
+    }));
 
     const product = new Product({
       title,
@@ -98,8 +126,7 @@ export const addProduct = async (req, res) => {
       category,
       tags: tags || [],
       isFeatured: isFeatured || false,
-      imagePath,
-      imagePublicId,
+      images: processedImages,
       createdBy: req.user.id,
     });
 
@@ -123,60 +150,189 @@ export const addProduct = async (req, res) => {
 // Get all products with filtering and pagination
 export const getAllProducts = async (req, res) => {
   try {
-    // Extract query parameters
     const {
+      page = 1,
+      limit = 20,
+      search,
       category,
-      color,
-      size,
       minPrice,
       maxPrice,
-      featured,
-      search,
-      page = 1,
-      limit = 10,
+      colors,
+      sizes,
+      tags,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      inStock,
+      isFeatured,
+      rating,
+      brand,
+      material,
+      discount,
+      availability
     } = req.query;
 
-    // Build query object
+    // Build query
     const query = {};
 
-    if (category) query.category = category;
-    if (color) query["colors.name"] = color;
-    if (size) query["sizes.size"] = size;
-    if (minPrice || maxPrice) {
-      query.price = {};
-      if (minPrice) query.price.$gte = Number(minPrice);
-      if (maxPrice) query.price.$lte = Number(maxPrice);
-    }
-    if (featured === "true") query.isFeatured = true;
+    // Search functionality
     if (search) {
-      query.$text = { $search: search };
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { tags: { $in: [new RegExp(search, 'i')] } },
+        { 'specifications.brand': { $regex: search, $options: 'i' } },
+        { 'specifications.material': { $regex: search, $options: 'i' } }
+      ];
     }
 
-    // Calculate pagination
-    const startIndex = (page - 1) * limit;
-    const total = await Product.countDocuments(query);
+    // Category filter
+    if (category) {
+      query.category = { $regex: category, $options: 'i' };
+    }
+
+    // Price range filter
+    if (minPrice || maxPrice) {
+      query.price = {};
+      if (minPrice) query.price.$gte = parseFloat(minPrice);
+      if (maxPrice) query.price.$lte = parseFloat(maxPrice);
+    }
+
+    // Color filter
+    if (colors) {
+      const colorArray = colors.split(',').map(c => c.trim());
+      query['colors.name'] = { $in: colorArray };
+    }
+
+    // Size filter
+    if (sizes) {
+      const sizeArray = sizes.split(',').map(s => s.trim().toUpperCase());
+      query['sizes.size'] = { $in: sizeArray };
+    }
+
+    // Tags filter
+    if (tags) {
+      const tagArray = tags.split(',').map(t => t.trim());
+      query.tags = { $in: tagArray };
+    }
+
+    // Stock filter
+    if (inStock === 'true') {
+      query['sizes.stock'] = { $gt: 0 };
+    } else if (inStock === 'false') {
+      query['sizes.stock'] = { $lte: 0 };
+    }
+
+    // Featured filter
+    if (isFeatured === 'true') {
+      query.isFeatured = true;
+    }
+
+    // Rating filter
+    if (rating) {
+      query['rating.average'] = { $gte: parseFloat(rating) };
+    }
+
+    // Brand filter
+    if (brand) {
+      query['specifications.brand'] = { $regex: brand, $options: 'i' };
+    }
+
+    // Material filter
+    if (material) {
+      query['specifications.material'] = { $regex: material, $options: 'i' };
+    }
+
+    // Discount filter
+    if (discount === 'true') {
+      query.discountPrice = { $exists: true, $ne: null };
+    }
+
+    // Availability filter
+    if (availability) {
+      switch (availability) {
+        case 'in_stock':
+          query['inventory.totalAvailable'] = { $gt: 0 };
+          break;
+        case 'low_stock':
+          query['inventory.inventoryStatus'] = 'low_stock';
+          break;
+        case 'out_of_stock':
+          query['inventory.inventoryStatus'] = 'out_of_stock';
+          break;
+        case 'overstock':
+          query['inventory.inventoryStatus'] = 'overstock';
+          break;
+      }
+    }
+
+    // Sort options
+    const sortOptions = {};
+    sortOptions[sortBy] = sortOrder === 'desc' ? -1 : 1;
+
+    // Pagination
+    const skip = (page - 1) * limit;
 
     // Execute query
     const products = await Product.find(query)
-      .populate("createdBy", "username email")
-      .sort({ createdAt: -1 })
-      .skip(startIndex)
-      .limit(limit);
+      .populate('variants')
+      .sort(sortOptions)
+      .skip(skip)
+      .limit(parseInt(limit));
 
-    res.status(200).json({
+    // Get total count for pagination
+    const total = await Product.countDocuments(query);
+
+    // Get aggregation data for filters
+    const aggregationData = await Product.aggregate([
+      { $match: query },
+      {
+        $group: {
+          _id: null,
+          minPrice: { $min: '$price' },
+          maxPrice: { $max: '$price' },
+          avgPrice: { $avg: '$price' },
+          totalProducts: { $sum: 1 },
+          categories: { $addToSet: '$category' },
+          brands: { $addToSet: '$specifications.brand' },
+          materials: { $addToSet: '$specifications.material' },
+          colors: { $addToSet: '$colors.name' },
+          sizes: { $addToSet: '$sizes.size' },
+          tags: { $addToSet: '$tags' }
+        }
+      }
+    ]);
+
+    res.json({
       success: true,
-      count: products.length,
-      total,
-      currentPage: page,
-      totalPages: Math.ceil(total / limit),
-      data: products,
+      products,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
+        totalProducts: total,
+        hasNextPage: page * limit < total,
+        hasPrevPage: page > 1
+      },
+      filters: aggregationData[0] || {},
+      appliedFilters: {
+        search,
+        category,
+        minPrice,
+        maxPrice,
+        colors,
+        sizes,
+        tags,
+        inStock,
+        isFeatured,
+        rating,
+        brand,
+        material,
+        discount,
+        availability
+      }
     });
   } catch (error) {
-    console.error("Error fetching products:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    console.error("Get all products error:", error);
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -398,6 +554,52 @@ export const getFeaturedProducts = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching featured products:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// Get new products (recently added)
+export const getNewProducts = async (req, res) => {
+  try {
+    const products = await Product.find({})
+      .limit(4)
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products,
+    });
+  } catch (error) {
+    console.error("Error fetching new products:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// Get top selling products (based on rating and review count)
+export const getTopSellingProducts = async (req, res) => {
+  try {
+    const products = await Product.find({})
+      .limit(4)
+      .sort({ 
+        "rating.average": -1, 
+        "rating.count": -1,
+        createdAt: -1 
+      });
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products,
+    });
+  } catch (error) {
+    console.error("Error fetching top selling products:", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",

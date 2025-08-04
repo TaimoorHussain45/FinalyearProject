@@ -6,6 +6,7 @@ import {
   TrendingUp,
   MessageSquare,
   Settings,
+  Tag,
 } from "lucide-react";
 
 const AdminPanel = ({ children }) => {
@@ -36,6 +37,12 @@ const AdminPanel = ({ children }) => {
       label: "Sales Analytics",
       icon: TrendingUp,
       path: "/OrdersOverview",
+    },
+    {
+      id: "promocodes",
+      label: "Promo Codes",
+      icon: Tag,
+      path: "/PromoCodeManagement",
     },
     {
       id: "feedback",

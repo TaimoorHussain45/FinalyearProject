@@ -1,0 +1,729 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '../../Context/CartContext';
+import { orderService } from '../../services/apiService';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { Elements, useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+
+const stripePromise = loadStripe('pk_test_51RpTdICVVDHDy2JYJ8mxo5w7qBpfKdnnhgwAC038CyiF7zhUf9EkiIXhr7mDamwDavTeiLBnBqGTlw41T3BsThrL00nClU6J3c'); // Replace with your publishable key
+
+const CheckoutFormContent = ({ 
+  shippingInfo, 
+  paymentInfo, 
+  billingSameAsShipping, 
+  billingInfo, 
+  cartItems, 
+  subtotal, 
+  totalDiscount, 
+  deliveryFee, 
+  promoDiscount, 
+  total, 
+  appliedPromo, 
+  handleShippingChange, 
+  handlePaymentChange, 
+  handleBillingChange, 
+  setBillingSameAsShipping, 
+  handleApplyPromoCode, 
+  handleRemovePromoCode, 
+  setIsProcessing,
+  pakistanData,
+  promoCode,
+  isValidatingPromo,
+  setPromoCode,
+  setIsValidatingPromo
+}) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  const navigate = useNavigate();
+  const { clearCart } = useCart();
+
+  const validateForm = () => {
+    const errors = [];
+
+    // Shipping validation
+    if (!shippingInfo.firstName.trim()) errors.push('First name is required');
+    if (!shippingInfo.lastName.trim()) errors.push('Last name is required');
+    if (!shippingInfo.email.trim()) errors.push('Email is required');
+    if (!shippingInfo.phone.trim()) errors.push('Phone is required');
+    if (!shippingInfo.address.trim()) errors.push('Address is required');
+    if (!shippingInfo.city.trim()) errors.push('City is required');
+    if (!shippingInfo.province.trim()) errors.push('Province is required');
+    if (!shippingInfo.postalCode.trim()) errors.push('Postal code is required');
+
+    // Billing validation if different from shipping
+    if (!billingSameAsShipping) {
+      if (!billingInfo.address.trim()) errors.push('Billing address is required');
+      if (!billingInfo.city.trim()) errors.push('Billing city is required');
+      if (!billingInfo.province.trim()) errors.push('Billing province is required');
+      if (!billingInfo.postalCode.trim()) errors.push('Billing postal code is required');
+    }
+
+    return errors;
+  };
+
+  const handleSubmitOrder = async (e) => {
+    e.preventDefault();
+
+    const errors = validateForm();
+    if (errors.length > 0) {
+      errors.forEach(error => toast.error(error));
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      toast.error('Your cart is empty');
+      return;
+    }
+
+    if (!stripe || !elements) {
+      // Stripe.js has not yet loaded. Make sure to disable form submission until Stripe.js has loaded.
+      return;
+    }
+
+    setIsProcessing(true);
+
+    try {
+      // 1. Create order with pending payment status
+      const orderData = {
+        items: cartItems.map(item => ({
+          product: item.product._id || item.product,
+          quantity: item.quantity,
+          price: item.product.price,
+          selectedColor: item.selectedColor,
+          selectedSize: item.selectedSize
+        })),
+        total: total,
+        subtotal: subtotal,
+        discount: totalDiscount + promoDiscount,
+        deliveryFee: deliveryFee,
+        promoCode: appliedPromo?.code,
+        shippingAddress: {
+          firstName: shippingInfo.firstName,
+          lastName: shippingInfo.lastName,
+          email: shippingInfo.email,
+          phone: shippingInfo.phone,
+          address: shippingInfo.address,
+          city: shippingInfo.city,
+          state: shippingInfo.province,
+          postalCode: shippingInfo.postalCode,
+          country: shippingInfo.country
+        },
+        billingAddress: billingSameAsShipping ? shippingInfo : billingInfo,
+        paymentInfo: {
+          method: 'stripe',
+          status: 'pending',
+          transactionId: '' // Will be filled after payment intent
+        }
+      };
+
+      const orderRes = await orderService.createOrder(orderData);
+      const orderId = orderRes.order._id;
+
+      // 2. Create payment intent on backend using the new orderId
+      const paymentIntentRes = await orderService.createPaymentIntent({
+        orderId: orderId,
+        amount: total, 
+        currency: 'PKR', // Assuming PKR as per backend models
+        paymentMethod: 'stripe',
+        billingAddress: billingSameAsShipping ? shippingInfo : billingInfo,
+        shippingAddress: shippingInfo,
+        items: cartItems.map(item => ({
+          product: item.product._id || item.product,
+          quantity: item.quantity,
+          price: item.product.price,
+          total: item.quantity * item.product.price
+        })),
+      });
+
+      const clientSecret = paymentIntentRes.clientSecret;
+
+      // 3. Confirm card payment
+      const paymentResult = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: elements.getElement(CardElement),
+          billing_details: {
+            name: shippingInfo.firstName + ' ' + shippingInfo.lastName,
+            email: shippingInfo.email,
+            address: {
+              line1: shippingInfo.address,
+              city: shippingInfo.city,
+              state: shippingInfo.province,
+              postal_code: shippingInfo.postalCode,
+              country: 'PK',
+            },
+          },
+        },
+      });
+
+      if (paymentResult.error) {
+        toast.error(paymentResult.error.message);
+        setIsProcessing(false);
+        return;
+      }
+
+      if (paymentResult.paymentIntent.status !== 'succeeded') {
+        toast.error('Payment not successful');
+        setIsProcessing(false);
+        return;
+      }
+      
+      // 4. Confirm payment on backend (to update status and link to order)
+      const confirmPaymentRes = await orderService.confirmPayment(paymentIntentRes.payment.id, paymentResult.paymentIntent.id, 'stripe');
+
+      toast.success('Order placed and payment successful!');
+      clearCart();
+      navigate(`/order-confirmation/${orderId}`);
+      
+    } catch (error) {
+      console.error('Order submission error:', error);
+      toast.error('Failed to place order. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  return (
+            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+              <h2 className="text-2xl font-bold mb-6">Checkout - Pakistan</h2>
+              
+              <form onSubmit={handleSubmitOrder} className="space-y-8">
+                {/* Shipping Information */}
+                <div>
+                  <h3 className="text-lg font-semibold mb-4">Shipping Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">First Name *</label>
+                      <input
+                        type="text"
+                        name="firstName"
+                        value={shippingInfo.firstName}
+                        onChange={handleShippingChange}
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Last Name *</label>
+                      <input
+                        type="text"
+                        name="lastName"
+                        value={shippingInfo.lastName}
+                        onChange={handleShippingChange}
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Email *</label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={shippingInfo.email}
+                        onChange={handleShippingChange}
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Phone *</label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={shippingInfo.phone}
+                        onChange={handleShippingChange}
+                        placeholder="+92 XXX XXXXXXX"
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-medium mb-1">Address *</label>
+                      <input
+                        type="text"
+                        name="address"
+                        value={shippingInfo.address}
+                        onChange={handleShippingChange}
+                        placeholder="House/Street Address"
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Province *</label>
+                      <select
+                        name="province"
+                        value={shippingInfo.province}
+                        onChange={handleShippingChange}
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      >
+                        <option value="">Select Province</option>
+                        {pakistanData.provinces.map(province => (
+                          <option key={province} value={province}>{province}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">City *</label>
+                      <select
+                        name="city"
+                        value={shippingInfo.city}
+                        onChange={handleShippingChange}
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                        disabled={!shippingInfo.province}
+                      >
+                        <option value="">Select City</option>
+                        {shippingInfo.province && pakistanData.cities[shippingInfo.province]?.map(city => (
+                          <option key={city} value={city}>{city}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Postal Code *</label>
+                      <input
+                        type="text"
+                        name="postalCode"
+                        value={shippingInfo.postalCode}
+                        onChange={handleShippingChange}
+                        placeholder="XXXXX"
+                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Country</label>
+                      <input
+                        type="text"
+                        name="country"
+                        value="Pakistan"
+                        disabled
+                        className="w-full border rounded-lg px-3 py-2 bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Billing Information */}
+                <div>
+                  <div className="flex items-center mb-4">
+                    <input
+                      type="checkbox"
+                      id="billingSame"
+                      checked={billingSameAsShipping}
+                      onChange={(e) => setBillingSameAsShipping(e.target.checked)}
+                      className="mr-2"
+                    />
+                    <label htmlFor="billingSame" className="text-sm font-medium">
+                      Billing address same as shipping
+                    </label>
+                  </div>
+
+                  {!billingSameAsShipping && (
+                    <div>
+                      <h3 className="text-lg font-semibold mb-4">Billing Information</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="md:col-span-2">
+                          <label className="block text-sm font-medium mb-1">Billing Address *</label>
+                          <input
+                            type="text"
+                            name="address"
+                            value={billingInfo.address}
+                            onChange={handleBillingChange}
+                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1">Province *</label>
+                          <select
+                            name="province"
+                            value={billingInfo.province}
+                            onChange={handleBillingChange}
+                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            required
+                          >
+                            <option value="">Select Province</option>
+                            {pakistanData.provinces.map(province => (
+                              <option key={province} value={province}>{province}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1">City *</label>
+                          <select
+                            name="city"
+                            value={billingInfo.city}
+                            onChange={handleBillingChange}
+                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            required
+                            disabled={!billingInfo.province}
+                          >
+                            <option value="">Select City</option>
+                            {billingInfo.province && pakistanData.cities[billingInfo.province]?.map(city => (
+                              <option key={city} value={city}>{city}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1">Postal Code *</label>
+                          <input
+                            type="text"
+                            name="postalCode"
+                            value={billingInfo.postalCode}
+                            onChange={handleBillingChange}
+                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1">Country</label>
+                          <input
+                            type="text"
+                            name="country"
+                            value="Pakistan"
+                            disabled
+                            className="w-full border rounded-lg px-3 py-2 bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Payment Information */}
+                <div>
+                  <h3 className="text-lg font-semibold mb-4">Payment Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="md:col-span-2">
+              <label className="block text-sm font-medium mb-1">Card Details *</label>
+              <CardElement className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isProcessing}
+                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 w-full disabled:opacity-50"
+                >
+                  {isProcessing ? 'Processing...' : 'Place Order'}
+                </button>
+              </form>
+            </div>
+  );
+};
+
+const Checkout = () => {
+  const navigate = useNavigate();
+  const { cartItems, loading, clearCart } = useCart();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoCode, setPromoCode] = useState('');
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+  const pakistanData = {
+    provinces: [
+      'Punjab',
+      'Sindh', 
+      'Khyber Pakhtunkhwa',
+      'Balochistan',
+      'Gilgit-Baltistan',
+      'Azad Jammu and Kashmir',
+      'Islamabad Capital Territory'
+    ],
+    cities: {
+      'Punjab': ['Lahore', 'Faisalabad', 'Rawalpindi', 'Multan', 'Gujranwala', 'Sialkot', 'Bahawalpur', 'Sargodha', 'Gujrat', 'Sheikhupura', 'Jhelum', 'Sahiwal', 'Okara', 'Mandi Bahauddin', 'Khanewal', 'Dera Ghazi Khan', 'Rahim Yar Khan', 'Pakpattan', 'Kasur', 'Vehari'],
+      'Sindh': ['Karachi', 'Hyderabad', 'Sukkur', 'Larkana', 'Nawabshah', 'Mirpur Khas', 'Jacobabad', 'Shikarpur', 'Khairpur', 'Dadu', 'Thatta', 'Badin', 'Sanghar', 'Naushahro Feroze', 'Shaheed Benazirabad', 'Tando Allahyar', 'Tando Muhammad Khan', 'Jamshoro', 'Matiari', 'Umerkot'],
+      'Khyber Pakhtunkhwa': ['Peshawar', 'Mardan', 'Mingora', 'Kohat', 'Abbottabad', 'Dera Ismail Khan', 'Mansehra', 'Swabi', 'Nowshera', 'Charsadda', 'Bannu', 'Haripur', 'Karak', 'Lakki Marwat', 'Tank', 'Battagram', 'Shangla', 'Kohistan', 'Torghar', 'Hangu'],
+      'Balochistan': ['Quetta', 'Turbat', 'Khuzdar', 'Chaman', 'Hub', 'Sibi', 'Loralai', 'Dera Bugti', 'Zhob', 'Gwadar', 'Ziarat', 'Kalat', 'Mastung', 'Killa Saifullah', 'Nushki', 'Panjgur', 'Washuk', 'Awaran', 'Kech', 'Lasbela'],
+      'Gilgit-Baltistan': ['Gilgit', 'Skardu', 'Astore', 'Diamer', 'Ghanche', 'Ghizer', 'Hunza', 'Nagar', 'Shigar'],
+      'Azad Jammu and Kashmir': ['Muzaffarabad', 'Mirpur', 'Bhimber', 'Kotli', 'Poonch', 'Bagh', 'Sudhnoti', 'Neelum', 'Hattian Bala', 'Haveli'],
+      'Islamabad Capital Territory': ['Islamabad']
+    }
+  };
+
+  // Form states
+  const [shippingInfo, setShippingInfo] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    city: '',
+    province: '',
+    postalCode: '',
+    country: 'Pakistan'
+  });
+
+  const [paymentInfo, setPaymentInfo] = useState({
+    cardNumber: '',
+    cardHolder: '',
+    expiryMonth: '',
+    expiryYear: '',
+    cvv: ''
+  });
+
+  const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
+  const [billingInfo, setBillingInfo] = useState({
+    address: '',
+    city: '',
+    province: '',
+    postalCode: '',
+    country: 'Pakistan'
+  });
+
+  // Calculate totals
+  const parsePrice = (price) => {
+    if (typeof price === "number") return price;
+    const num = parseFloat(String(price).replace(/[^0-9.-]/g, ""));
+    return isNaN(num) ? 0 : num;
+  };
+
+  const subtotal = cartItems.reduce((acc, item) => {
+    const price = parsePrice(item.product?.price || 0);
+    const quantity = item.quantity || 1;
+    return acc + price * quantity;
+  }, 0);
+
+  const totalDiscount = cartItems.reduce((acc, item) => {
+    const originalPrice = parsePrice(item.product?.price || 0);
+    const discountedPrice = parsePrice(item.product?.discountPrice || originalPrice);
+    const quantity = item.quantity || 1;
+    return acc + (originalPrice - discountedPrice) * quantity;
+  }, 0);
+
+  const deliveryFee = subtotal > 0 ? 15 : 0;
+  const promoDiscount = appliedPromo ? appliedPromo.discount : 0;
+  const total = subtotal - totalDiscount - promoDiscount + deliveryFee;
+
+  // Handle promo code application
+  const handleApplyPromoCode = async () => {
+    if (!promoCode.trim()) return;
+
+    setIsValidatingPromo(true);
+    try {
+      const response = await orderService.validatePromoCode(promoCode, subtotal);
+      setAppliedPromo(response.promoCode);
+      setPromoCode('');
+      toast.success('Promo code applied successfully!');
+    } catch (error) {
+      // Error handled by service
+    } finally {
+      setIsValidatingPromo(false);
+    }
+  };
+
+  const handleRemovePromoCode = () => {
+    setAppliedPromo(null);
+    toast.info('Promo code removed');
+  };
+
+  // Handle form changes
+  const handleShippingChange = (e) => {
+    const { name, value } = e.target;
+    setShippingInfo(prev => ({ ...prev, [name]: value }));
+    
+    // Reset city when province changes
+    if (name === 'province') {
+      setShippingInfo(prev => ({ ...prev, city: '' }));
+    }
+  };
+
+  const handlePaymentChange = (e) => {
+    const { name, value } = e.target;
+    setPaymentInfo(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleBillingChange = (e) => {
+    const { name, value } = e.target;
+    setBillingInfo(prev => ({ ...prev, [name]: value }));
+    
+    // Reset city when province changes
+    if (name === 'province') {
+      setBillingInfo(prev => ({ ...prev, city: '' }));
+    }
+  };
+
+  // Handle billing address toggle
+  useEffect(() => {
+    if (billingSameAsShipping) {
+      setBillingInfo({
+        address: shippingInfo.address,
+        city: shippingInfo.city,
+        province: shippingInfo.province,
+        postalCode: shippingInfo.postalCode,
+        country: shippingInfo.country
+      });
+    }
+  }, [billingSameAsShipping, shippingInfo]);
+
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
+          <p className="text-gray-600 mb-4">Add some items to your cart before checkout</p>
+          <button
+            onClick={() => navigate('/Shop')}
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+          >
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Elements stripe={stripePromise}>
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Checkout Form */}
+            <div className="lg:w-2/3">
+              <CheckoutFormContent 
+                shippingInfo={shippingInfo}
+                paymentInfo={paymentInfo}
+                billingSameAsShipping={billingSameAsShipping}
+                billingInfo={billingInfo}
+                cartItems={cartItems}
+                subtotal={subtotal}
+                totalDiscount={totalDiscount}
+                deliveryFee={deliveryFee}
+                promoDiscount={promoDiscount}
+                total={total}
+                appliedPromo={appliedPromo}
+                handleShippingChange={handleShippingChange}
+                handlePaymentChange={handlePaymentChange}
+                handleBillingChange={handleBillingChange}
+                setBillingSameAsShipping={setBillingSameAsShipping}
+                handleApplyPromoCode={handleApplyPromoCode}
+                handleRemovePromoCode={handleRemovePromoCode}
+                setIsProcessing={setIsProcessing}
+                pakistanData={pakistanData}
+                promoCode={promoCode}
+                isValidatingPromo={isValidatingPromo}
+                setPromoCode={setPromoCode}
+                setIsValidatingPromo={setIsValidatingPromo}
+              />
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:w-1/3">
+            <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
+              <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
+              
+              {/* Cart Items */}
+              <div className="space-y-3 mb-4">
+                {cartItems.map((item, index) => (
+                  <div key={index} className="flex justify-between items-center">
+                    <div className="flex-1">
+                      <p className="font-medium text-sm">{item.product?.title}</p>
+                      <p className="text-gray-500 text-xs">
+                        Qty: {item.quantity} | {item.selectedColor} | {item.selectedSize}
+                      </p>
+                    </div>
+                    <p className="font-medium">Rs. {(item.product?.price * item.quantity).toFixed(2)}</p>
+                  </div>
+                ))}
+              </div>
+
+              <hr className="my-4" />
+
+              {/* Totals */}
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>Rs. {subtotal.toFixed(2)}</span>
+                </div>
+                
+                {totalDiscount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Product Discount</span>
+                    <span>-Rs. {totalDiscount.toFixed(2)}</span>
+                  </div>
+                )}
+
+                {appliedPromo && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Promo Code ({appliedPromo.code})</span>
+                    <span>-Rs. {promoDiscount.toFixed(2)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between">
+                  <span>Delivery Fee</span>
+                  <span>Rs. {deliveryFee.toFixed(2)}</span>
+                </div>
+
+                <hr className="my-2" />
+
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Total</span>
+                  <span>Rs. {total.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {/* Promo Code Section */}
+              {!appliedPromo && (
+                <div className="mt-4">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Promo code"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                      disabled={isValidatingPromo}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyPromoCode}
+                      disabled={!promoCode.trim() || isValidatingPromo}
+                      className="bg-gray-600 text-white px-3 py-2 rounded-lg text-sm hover:bg-gray-700 disabled:opacity-50"
+                    >
+                      {isValidatingPromo ? '...' : 'Apply'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {appliedPromo && (
+                <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <p className="text-sm font-medium text-green-800">{appliedPromo.code}</p>
+                      <p className="text-xs text-green-600">{appliedPromo.description}</p>
+                    </div>
+                    <button
+                      onClick={handleRemovePromoCode}
+                      className="text-red-500 text-sm hover:text-red-700"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </Elements>
+  );
+};
+
+export default Checkout; 

@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+/* Hero section styles */
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 100px 0;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.hero-buttons button {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.hero-buttons button:first-child {
+  background: white;
+  color: #667eea;
+}
+
+.hero-buttons button:first-child:hover {
+  background: #f8f9fa;
+  transform: translateY(-2px);
+}
+
+.hero-buttons button:last-child {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+}
+
+.hero-buttons button:last-child:hover {
+  background: white;
+  color: #667eea;
+  transform: translateY(-2px);
+}

@@ -7,8 +7,9 @@ import Models from "../DressModels/Models";
 import Footer from "../Footer/Footer";
 import CoustomCarousel from "../Carosouls/CoustomCarousel";
 import SubscribeUs from "../Subscribe Page/SubscribeUs";
-import OurProducts from "../Card/OurProducts";
+import OurProducts from "../Card/OurProducts"; // If file is renamed
 import HeaderBanner from "../Login/HeaderBanner";
+
 const HeroSection = () => {
   return (
     <>
