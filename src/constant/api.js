@@ -46,6 +46,7 @@ export const Routes = {
   
   // Cart routes
   CART: "cart",
+  GETCART: "cart", // Added for consistency
   ADDTOCART: "cart", // Corrected to match backend POST /api/cart
   REMOVEFROMCART: "cart/item", // Corrected to match backend DELETE /api/cart/item/:itemId
   CLEARCART: "cart", // Corrected to match backend DELETE /api/cart

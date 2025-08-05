@@ -11,8 +11,7 @@ import { useCart } from "../../Context/CartContext";
 const SignIn = () => {
   const [formData, setFormData] = useState({ 
     email: "", 
-    password: "", 
-    role: "user" 
+    password: ""
   });
   const [showPassword, setShowPassword] = useState(false);
   const [formErrors, setFormErrors] = useState({});
@@ -27,15 +26,21 @@ const SignIn = () => {
     const checkAuth = () => {
       try {
         const token = localStorage.getItem("token");
-        console.log("Token"+token);
-  
-        const userData = JSON.parse(localStorage.getItem("userData"));
+        const userData = localStorage.getItem("userData");
         
         if (token && userData) {
-          if (userData.role === 'admin') {
-            navigate("/DashboardOverview");
-          } else {
-            navigate("/Shop");
+                     try {
+             const parsedUserData = JSON.parse(userData);
+             if (parsedUserData.role === 'admin') {
+               navigate("/AdminPanel");
+             } else {
+               navigate("/Shop");
+             }
+          } catch (parseError) {
+            console.error("Error parsing user data:", parseError);
+            localStorage.removeItem("userData");
+            localStorage.removeItem("token");
+            localStorage.removeItem("userRole");
           }
         }
       } catch (error) {
@@ -83,6 +88,8 @@ const SignIn = () => {
     setIsSubmitting(true);
   
     try {
+      console.log("Attempting login with:", { email: formData.email, password: formData.password });
+      
       const response = await authService.login(formData);
       
       // Debug: log full response
@@ -94,12 +101,13 @@ const SignIn = () => {
   
       // Store authentication data
       localStorage.setItem("token", response.token);
-      console.log(response);
+      console.log("Token stored:", response.token);
+      console.log("User data:", response.user);
       
       localStorage.setItem("userData", JSON.stringify(response.user));
       localStorage.setItem("userRole", response.user.role);
       
-      toast.success("Logged in successfully!");
+      toast.success(`Welcome back, ${response.user.username}!`);
       
       // Update auth context
       refreshAuth();
@@ -107,17 +115,18 @@ const SignIn = () => {
       // Dispatch auth change event
       window.dispatchEvent(new Event('authChange'));
       
-      // Verify routes match your router configuration
+      // Navigate based on user role
       const targetPath = response.user.role === 'admin' 
-        ? "/dashboard-overview" 
-        : "/shop";
+        ? "/AdminPanel" 
+        : "/Shop";
       
       console.log("Navigating to:", targetPath);
       navigate(targetPath, { replace: true });
       
     } catch (error) {
-      toast.error(error.message || "Login failed. Please try again.");
-      console.error("Login error:", error);
+      console.error("Login error details:", error);
+      console.error("Error response:", error.response);
+      toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -209,26 +218,7 @@ const SignIn = () => {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
-              Login as
-            </label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                formErrors.role ? "border-red-500" : "border-gray-300"
-              }`}
-            >
-              <option value="user">User</option>
-              <option value="admin">Admin</option>
-            </select>
-            {formErrors.role && (
-              <p className="text-red-500 text-sm mt-1">{formErrors.role}</p>
-            )}
-          </div>
+          
 
           <button
             type="submit"

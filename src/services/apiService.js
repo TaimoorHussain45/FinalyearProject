@@ -1153,7 +1153,7 @@ export const wishlistService = {
 export const cartService = {
   getCart: async () => {
     try {
-      const response = await api.get(Routes.GETCART);
+      const response = await api.get(Routes.CART);
       return response.data;
     } catch (error) {
       // Remove or comment out the toast for 'Failed to fetch cart'

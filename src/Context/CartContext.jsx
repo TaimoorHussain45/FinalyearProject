@@ -25,16 +25,22 @@ export const CartProvider = ({ children }) => {
   // Fetch cart from backend
   const fetchCart = async () => {
     const token = localStorage.getItem("token");
+    console.log("fetchCart called - token:", !!token);
+    
     if (!token) {
+      console.log("No token found, setting empty cart");
       setCartItems([]);
       return;
     }
     
     setLoading(true);
     try {
+      console.log("Making cart API request...");
       const res = await cartService.getCart();
+      console.log("Cart API response:", res);
       setCartItems(res.cart.items || []);
     } catch (err) {
+      console.error("Cart fetch error:", err);
       // Error is already handled by the service
       setCartItems([]);
     } finally {
@@ -59,7 +65,7 @@ export const CartProvider = ({ children }) => {
       setUserProfile({
         name: res.data.user.username,
         email: res.data.user.email,
-        avatar: res.data.user.profileImage,
+        profileImage: res.data.user.profileImage,
         role: res.data.user.role,
       });
       setIsAuthenticated(true);
@@ -85,6 +91,7 @@ export const CartProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
+    localStorage.removeItem("userData");
     setUserProfile(null);
     setIsAuthenticated(false);
     setUserRole(null);
@@ -95,11 +102,38 @@ export const CartProvider = ({ children }) => {
 
   // Refresh authentication state
   const refreshAuth = () => {
-    checkAuthStatus();
-    fetchUserProfile();
     const token = localStorage.getItem("token");
-    if (token) {
-      fetchCart();
+    const userData = localStorage.getItem("userData");
+    
+    console.log("refreshAuth called - token:", !!token, "userData:", !!userData);
+    
+    if (token && userData) {
+      try {
+        const parsedUserData = JSON.parse(userData);
+        console.log("Parsed user data:", parsedUserData);
+        setUserProfile({
+          name: parsedUserData.username,
+          email: parsedUserData.email,
+          profileImage: parsedUserData.profileImage,
+          role: parsedUserData.role,
+        });
+        setIsAuthenticated(true);
+        setUserRole(parsedUserData.role);
+        
+        // Add a small delay to ensure token is properly stored
+        setTimeout(() => {
+          console.log("Fetching cart after delay...");
+          fetchCart();
+        }, 100);
+      } catch (error) {
+        console.error("Error parsing user data:", error);
+        fetchUserProfile();
+      }
+    } else {
+      setIsAuthenticated(false);
+      setUserProfile(null);
+      setUserRole(null);
+      setCartItems([]);
     }
   };
 
@@ -148,15 +182,28 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = () => {
       const token = localStorage.getItem("token");
-      const role = localStorage.getItem("userRole");
+      const userData = localStorage.getItem("userData");
       
-      console.log("Initializing auth with token:", !!token, "role:", role);
+      console.log("Initializing auth with token:", !!token, "userData:", !!userData);
       
-      if (token) {
-        setIsAuthenticated(true);
-        setUserRole(role);
-        fetchUserProfile();
-        fetchCart();
+      if (token && userData) {
+        try {
+          const parsedUserData = JSON.parse(userData);
+          setUserProfile({
+            name: parsedUserData.username,
+            email: parsedUserData.email,
+            profileImage: parsedUserData.profileImage,
+            role: parsedUserData.role,
+          });
+          setIsAuthenticated(true);
+          setUserRole(parsedUserData.role);
+          fetchCart();
+        } catch (error) {
+          console.error("Error parsing user data:", error);
+          // Fallback to API call
+          fetchUserProfile();
+          fetchCart();
+        }
       } else {
         setIsAuthenticated(false);
         setUserProfile(null);
@@ -167,14 +214,31 @@ export const CartProvider = ({ children }) => {
 
     // Handle storage changes (when token is added/removed)
     const handleStorageChange = (e) => {
-      if (e.key === 'token') {
-        if (e.newValue) {
-          setIsAuthenticated(true);
-          fetchUserProfile();
-          fetchCart();
+      if (e.key === 'token' || e.key === 'userData') {
+        const token = localStorage.getItem('token');
+        const userData = localStorage.getItem('userData');
+        
+        if (token && userData) {
+          try {
+            const parsedUserData = JSON.parse(userData);
+            setUserProfile({
+              name: parsedUserData.username,
+              email: parsedUserData.email,
+              profileImage: parsedUserData.profileImage,
+              role: parsedUserData.role,
+            });
+            setIsAuthenticated(true);
+            setUserRole(parsedUserData.role);
+            fetchCart();
+          } catch (error) {
+            console.error("Error parsing user data:", error);
+            fetchUserProfile();
+            fetchCart();
+          }
         } else {
           setUserProfile(null);
           setIsAuthenticated(false);
+          setUserRole(null);
           setCartItems([]);
         }
       }
@@ -183,13 +247,29 @@ export const CartProvider = ({ children }) => {
     // Handle custom auth change events
     const handleAuthChange = () => {
       const token = localStorage.getItem('token');
-      if (token) {
-        setIsAuthenticated(true);
-        fetchUserProfile();
-        fetchCart();
+      const userData = localStorage.getItem('userData');
+      
+      if (token && userData) {
+        try {
+          const parsedUserData = JSON.parse(userData);
+          setUserProfile({
+            name: parsedUserData.username,
+            email: parsedUserData.email,
+            profileImage: parsedUserData.profileImage,
+            role: parsedUserData.role,
+          });
+          setIsAuthenticated(true);
+          setUserRole(parsedUserData.role);
+          fetchCart();
+        } catch (error) {
+          console.error("Error parsing user data:", error);
+          fetchUserProfile();
+          fetchCart();
+        }
       } else {
         setIsAuthenticated(false);
         setUserProfile(null);
+        setUserRole(null);
         setCartItems([]);
       }
     };

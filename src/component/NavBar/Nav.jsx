@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IoSearch, IoClose, IoCartOutline, IoPersonOutline } from "react-icons/io5";
 import { useCart } from "../../Context/CartContext";
@@ -10,14 +10,14 @@ const Nav = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
   const navigate = useNavigate();
+
+
 
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
 
-    setIsSearching(true);
     try {
       const response = await productService.searchProducts(searchQuery);
       setSearchResults(response.data || []);
@@ -25,8 +25,6 @@ const Nav = () => {
     } catch (error) {
       console.error("Search error:", error);
       toast.error("Failed to search products");
-    } finally {
-      setIsSearching(false);
     }
   };
 
@@ -38,7 +36,7 @@ const Nav = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/shop");
+    navigate("/Shop");
     toast.success("Logged out successfully");
   };
 
@@ -105,11 +103,11 @@ const Nav = () => {
                     onClick={() => setShowSearchResults(false)}
                     className="flex items-center p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0"
                   >
-                    <img
-                      src={`${process.env.REACT_APP_API_URL || 'http://localhost:4000'}/Images/${product.images[0]}`}
-                      alt={product.title}
-                      className="w-12 h-12 object-cover rounded-md mr-3"
-                    />
+                                         <img
+                       src={`http://localhost:5000/Images/${product.images[0]}`}
+                       alt={product.title}
+                       className="w-12 h-12 object-cover rounded-md mr-3"
+                     />
                     <div className="flex-1">
                       <h4 className="font-medium text-gray-900">{product.title}</h4>
                       <p className="text-sm text-gray-500">${product.price}</p>
@@ -136,24 +134,31 @@ const Nav = () => {
             {isAuthenticated ? (
               <div className="relative group">
                 <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100">
-                  {userProfile?.profileImage ? (
-                    <img
-                      src={`${process.env.REACT_APP_API_URL || 'http://localhost:4000'}/Images/${userProfile.profileImage}`}
-                      alt="Profile"
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
-                  ) : (
+                                     {userProfile?.profileImage ? (
+                     <img
+                       src={`http://localhost:5000/Images/${userProfile.profileImage}`}
+                       alt="Profile"
+                       className="w-8 h-8 rounded-full object-cover"
+                     />
+                   ) : (
                     <IoPersonOutline size={24} className="text-gray-700" />
                   )}
+                  <span className="text-sm font-medium text-gray-700">
+                    {userProfile?.name || 'User'}
+                  </span>
                 </button>
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                   <div className="py-2">
-                    <Link
-                      to={userProfile?.role === 'admin' ? "/DashboardOverview" : "/userDashboard"}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    >
-                      Dashboard
-                    </Link>
+                    <div className="px-4 py-2 border-b border-gray-100">
+                      <p className="text-sm font-medium text-gray-900">{userProfile?.name || 'User'}</p>
+                      <p className="text-xs text-gray-500">{userProfile?.email}</p>
+                    </div>
+                                         <Link
+                       to={userProfile?.role === 'admin' ? "/AdminPanel" : "/DashboardSection"}
+                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                     >
+                       {userProfile?.role === 'admin' ? 'Admin Panel' : 'My Account'}
+                     </Link>
                     <button
                       onClick={handleLogout}
                       className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"

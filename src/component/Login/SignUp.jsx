@@ -8,7 +8,7 @@ import { authService } from "../../services/apiService";
 const SignUp = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [text, setText] = useState({ Name: "", Email: "", Password: "", role: "user" });
+  const [text, setText] = useState({ Name: "", Email: "", Password: "" });
   const [formError, setFormError] = useState({});
   const [response, setResponse] = useState(null);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,9 +37,7 @@ const SignUp = () => {
       newErrors.Password = "Password must be at least 8 characters.";
     }
 
-    if (!text.role) {
-      newErrors.role = "Please select a role";
-    }
+
 
     setFormError(newErrors);
 
@@ -50,27 +48,18 @@ const SignUp = () => {
       username: text.Name,
       email: text.Email,
       password: text.Password,
-      role: text.role,
+      role: "user", // Default to user role
     };
 
     try {
       const data = await authService.register(userData);
-      toast.success("Account Created Successfully! Please check your email to verify your account.");
+      toast.success("Account created successfully! You can now sign in.");
       setResponse(data);
-      setText({ Name: "", Email: "", Password: "", role: "user" });
+      setText({ Name: "", Email: "", Password: "" });
       
-      // Don't store user data or navigate immediately - wait for email verification
-      // localStorage.setItem(
-      //   "user",
-      //   JSON.stringify({
-      //     name: text.Name,
-      //     email: text.Email,
-      //     token: data.token,
-      //   })
-      // );
-
+      // Navigate to sign in page
       navigate("/SignIn");
-      console.log("Registration successful, email verification required");
+      console.log("Registration successful");
     } catch (err) {
       // Error is already handled by the service
     }
@@ -95,7 +84,7 @@ const SignUp = () => {
       <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 w-80 shadow">
         <h1 className="font-bold text-2xl">Sign Up</h1>
         <p className="text-sm text-gray-600 mt-2 mb-4">
-          After registration, you'll need to verify your email address before you can sign in.
+          Create your account to start shopping with us.
         </p>
         <form onSubmit={onSignup}>
           <div className="mt-5">
@@ -152,22 +141,7 @@ const SignUp = () => {
             )}
           </div>
 
-          <div className="mt-5">
-            <label htmlFor="role">Register as</label>
-            <select
-              id="role"
-              name="role"
-              value={text.role}
-              onChange={handleChange}
-              className="border border-[#0000001A] w-[90%] py-1 rounded-sm mt-1"
-            >
-              <option value="user">User</option>
-              <option value="admin">Admin</option>
-            </select>
-            {formError.role && (
-              <p className="text-red-600 text-sm mt-1">{formError.role}</p>
-            )}
-          </div>
+
 
           {formError.general && (
             <p className="text-red-600 text-sm mt-2">{formError.general}</p>

@@ -2,12 +2,7 @@ import jwt from "jsonwebtoken";
 
 export default function (req, res, next) {
   // Get token from header
-
-  console.log(req);
-
   const authHeader = req.header("Authorization");
-
-  console.log({ authHeader });
 
   // Check if no token
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -17,8 +12,8 @@ export default function (req, res, next) {
 
   // Verify token
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = { id: decoded.id }; // Fix here - use decoded.id
+    const decoded = jwt.verify(token, 'dfa9fbf41c88db2c0ecb538dde023ac694a00d1c313291d44da32f4db280eec9');
+    req.user = { id: decoded.id, role: decoded.role };
     next();
   } catch (err) {
     res.status(401).json({ message: "Token is not valid" });

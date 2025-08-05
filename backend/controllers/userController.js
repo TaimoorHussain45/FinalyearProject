@@ -49,10 +49,24 @@ export const register = async (req, res) => {
       });
     }
     
-    // Check if user exists
+    // Check if user exists with same email
     let user = await User.findOne({ email });
     if (user) {
-      return res.status(400).json({ message: "User already exists" });
+      return res.status(400).json({ 
+        success: false,
+        message: "A user with this email already exists" 
+      });
+    }
+
+    // Check if user exists with same username (case-insensitive)
+    console.log("Checking for existing username:", username);
+    user = await User.findOne({ username: { $regex: new RegExp(`^${username}$`, 'i') } });
+    console.log("Found user with username:", user ? user.username : "none");
+    if (user) {
+      return res.status(400).json({ 
+        success: false,
+        message: "A user with this username already exists" 
+      });
     }
 
     // Removed email verification token generation and email sending
@@ -76,6 +90,17 @@ export const register = async (req, res) => {
     });
   } catch (err) {
     console.error("Registration error:", err);
+    
+    // Handle specific MongoDB duplicate key errors
+    if (err.code === 11000) {
+      const field = Object.keys(err.keyPattern)[0];
+      const value = err.keyValue[field];
+      return res.status(400).json({
+        success: false,
+        message: `A user with this ${field} (${value}) already exists`,
+      });
+    }
+    
     res.status(500).json({
       success: false,
       message: "Server error during registration",
@@ -137,6 +162,7 @@ export const login = async (req, res) => {
         username: user.username,
         email: user.email,
         role: user.role,
+        profileImage: user.profileImage,
       },
     });
   } catch (err) {
