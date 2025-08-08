@@ -112,6 +112,26 @@ export const authService = {
       throw error;
     }
   },
+
+  verifyEmail: async (token) => {
+    try {
+      const response = await api.get(`${Routes.VERIFYEMAIL}?token=${token}`);
+      return response.data;
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to verify email');
+      throw error;
+    }
+  },
+
+  resendVerification: async (email) => {
+    try {
+      const response = await api.post(Routes.RESENDVERIFICATION, { email });
+      return response.data;
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to resend verification email');
+      throw error;
+    }
+  },
 };
 
 // Product Services
@@ -847,10 +867,8 @@ export const marketingService = {
   createCampaign: async (campaignData) => {
     try {
       const response = await api.post(Routes.CREATECAMPAIGN, campaignData);
-      toast.success('Campaign created successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create campaign');
       throw error;
     }
   },
@@ -860,7 +878,6 @@ export const marketingService = {
       const response = await api.get(Routes.GETALLCAMPAIGNS, { params });
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch campaigns');
       throw error;
     }
   },
@@ -870,7 +887,6 @@ export const marketingService = {
       const response = await api.get(`${Routes.GETCAMPAIGNBYID}/${campaignId}`);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch campaign details');
       throw error;
     }
   },
@@ -878,10 +894,8 @@ export const marketingService = {
   updateCampaign: async (campaignId, campaignData) => {
     try {
       const response = await api.put(`${Routes.UPDATECAMPAIGN}/${campaignId}`, campaignData);
-      toast.success('Campaign updated successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update campaign');
       throw error;
     }
   },
@@ -889,10 +903,8 @@ export const marketingService = {
   deleteCampaign: async (campaignId) => {
     try {
       const response = await api.delete(`${Routes.DELETECAMPAIGN}/${campaignId}`);
-      toast.success('Campaign deleted successfully');
       return response.data;
     } catch (error) {
-      toast.error('Failed to delete campaign');
       throw error;
     }
   },
@@ -900,10 +912,8 @@ export const marketingService = {
   activateCampaign: async (campaignId, activateData) => {
     try {
       const response = await api.post(`${Routes.ACTIVATECAMPAIGN}/${campaignId}/activate`, activateData);
-      toast.success('Campaign activated successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to activate campaign');
       throw error;
     }
   },
@@ -913,7 +923,6 @@ export const marketingService = {
       const response = await api.get(Routes.GETCAMPAIGNSTATS);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch campaign statistics');
       throw error;
     }
   },
@@ -921,10 +930,8 @@ export const marketingService = {
   executeCampaign: async (campaignId) => {
     try {
       const response = await api.post(`${Routes.EXECUTECAMPAIGN}/${campaignId}/execute`);
-      toast.success('Campaign executed successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to execute campaign');
       throw error;
     }
   },
@@ -935,10 +942,8 @@ export const loyaltyService = {
   createLoyaltyProgram: async (userId) => {
     try {
       const response = await api.post(`${Routes.CREATELOYALTYPROGRAM}/${userId}`);
-      toast.success('Loyalty program created successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create loyalty program');
       throw error;
     }
   },
@@ -948,7 +953,6 @@ export const loyaltyService = {
       const response = await api.get(Routes.GETUSERLOYALTYPROGRAM);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch loyalty program');
       throw error;
     }
   },
@@ -956,10 +960,8 @@ export const loyaltyService = {
   addPoints: async (userId, pointsData) => {
     try {
       const response = await api.post(`${Routes.ADDPOINTS}/${userId}/points`, pointsData);
-      toast.success('Points added successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to add points');
       throw error;
     }
   },
@@ -967,10 +969,8 @@ export const loyaltyService = {
   redeemPoints: async (redeemData) => {
     try {
       const response = await api.post(Routes.REDEEMPOINTS, redeemData);
-      toast.success('Points redeemed successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to redeem points');
       throw error;
     }
   },
@@ -980,7 +980,6 @@ export const loyaltyService = {
       const response = await api.get(Routes.GETLOYALTYSTATS);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch loyalty statistics');
       throw error;
     }
   },
@@ -1023,7 +1022,6 @@ export const shoppingExperienceService = {
       const response = await api.get(Routes.GETUSERSHOPPINGEXPERIENCE);
       return response.data;
     }  catch (error) {
-      toast.error('Failed to fetch shopping experience');
       throw error;
     }
   },
@@ -1033,7 +1031,6 @@ export const shoppingExperienceService = {
       const response = await api.get(Routes.GETSHOPPINGEXPERIENCESTATS);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch shopping experience statistics');
       throw error;
     }
   },
@@ -1041,10 +1038,8 @@ export const shoppingExperienceService = {
   generateRecommendations: async () => {
     try {
       const response = await api.post(Routes.GENERATERECOMMENDATIONS);
-      toast.success('Recommendations generated successfully');
       return response.data;
     } catch (error) {
-      toast.error('Failed to generate recommendations');
       throw error;
     }
   },
@@ -1055,10 +1050,8 @@ export const reviewService = {
   addReview: async (reviewData) => {
     try {
       const response = await api.post(Routes.ADDREVIEW, reviewData);
-      toast.success('Review added successfully');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to add review');
       throw error;
     }
   },
@@ -1068,7 +1061,6 @@ export const reviewService = {
       const response = await api.get(`${Routes.GETPRODUCTREVIEWS}/${productId}`);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch product reviews');
       throw error;
     }
   },
@@ -1078,7 +1070,6 @@ export const reviewService = {
       const response = await api.get(Routes.GETMYREVIEWS);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch your reviews');
       throw error;
     }
   },
@@ -1086,10 +1077,8 @@ export const reviewService = {
   deleteReview: async (id) => {
     try {
       const response = await api.delete(`${Routes.DELETEREVIEW}/${id}`);
-      toast.success('Review deleted successfully');
       return response.data;
     } catch (error) {
-      toast.error('Failed to delete review');
       throw error;
     }
   },
@@ -1102,7 +1091,6 @@ export const wishlistService = {
       const response = await api.get(Routes.GETWISHLIST);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch wishlist');
       throw error;
     }
   },
@@ -1110,10 +1098,8 @@ export const wishlistService = {
   addToWishlist: async (productId) => {
     try {
       const response = await api.post(Routes.ADDTOWISHLIST, { productId });
-      toast.success('Added to wishlist');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to add to wishlist');
       throw error;
     }
   },
@@ -1121,10 +1107,8 @@ export const wishlistService = {
   removeFromWishlist: async (productId) => {
     try {
       const response = await api.delete(`${Routes.REMOVEFROMWISHLIST}/${productId}`);
-      toast.success('Removed from wishlist');
       return response.data;
     } catch (error) {
-      toast.error('Failed to remove from wishlist');
       throw error;
     }
   },
@@ -1355,6 +1339,28 @@ export const adminService = {
       return response.data;
     } catch (error) {
       toast.error('Failed to delete feedback');
+      throw error;
+    }
+  },
+
+  deleteUser: async (userId) => {
+    try {
+      const response = await api.delete(`${Routes.DELETEUSER}/${userId}`);
+      toast.success('User deleted successfully');
+      return response.data;
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to delete user');
+      throw error;
+    }
+  },
+
+  deleteAllCustomers: async () => {
+    try {
+      const response = await api.delete(Routes.DELETEALLCUSTOMERS);
+      toast.success('All customers deleted successfully');
+      return response.data;
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to delete customers');
       throw error;
     }
   },

@@ -26,8 +26,14 @@ export const createOrder = async (req, res) => {
     
     const user = req.user.id;
     
+    // Generate unique order number
+    const timestamp = Date.now();
+    const randomSuffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    const orderNumber = `ORD-${timestamp}-${randomSuffix}`;
+    
     // Create order with new structure
     const orderData = {
+      orderNumber,
       user,
       items,
       total,
@@ -46,26 +52,45 @@ export const createOrder = async (req, res) => {
       requiresSignature
     };
 
+    console.log('Creating order with data:', orderData);
+    console.log('OrderNumber being set:', orderNumber);
+    
     const order = new Order(orderData);
+    console.log('Order object created:', order);
+    console.log('Order orderNumber field:', order.orderNumber);
+    
     await order.save();
 
     // Increment promo code usage if applied
     if (promoCode) {
-      await incrementUsageCount(promoCode);
+      try {
+        await incrementUsageCount(promoCode);
+      } catch (promoError) {
+        console.error('Promo code increment error:', promoError);
+        // Don't fail the order creation if promo code increment fails
+      }
     }
 
     // Add initial status to history
-    order.statusHistory.push({
-      status: order.status,
-      updatedBy: user,
-      updatedByRole: 'user',
-      timestamp: new Date()
-    });
-    await order.save();
+    try {
+      order.statusHistory.push({
+        status: order.status,
+        updatedBy: user,
+        updatedByRole: 'user',
+        timestamp: new Date()
+      });
+      await order.save();
+    } catch (historyError) {
+      console.error('Status history update error:', historyError);
+      // Don't fail the order creation if status history update fails
+    }
 
     res.status(201).json({ success: true, order });
   } catch (err) {
     console.error('Order creation error:', err);
+    console.error('Error stack:', err.stack);
+    console.error('Request body:', req.body);
+    console.error('User ID:', req.user?.id);
     res.status(500).json({ success: false, message: err.message });
   }
 };

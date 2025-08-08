@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import { BASE_URL, Routes } from "../../constant/api";
 import { SalesTrendChart, LiveStatsCards } from "../../components/charts/LiveCharts";
 import { toast } from "react-toastify";
@@ -44,6 +45,13 @@ const UserDashboard = () => {
   const token = localStorage.getItem("token");
   const { userProfile } = useCart();
   const fileInputRef = useRef();
+
+  // Debug token
+  useEffect(() => {
+    console.log("UserDashboard - Token available:", !!token);
+    console.log("UserDashboard - Token value:", token ? token.substring(0, 20) + "..." : "No token");
+    console.log("UserDashboard - UserProfile from context:", userProfile);
+  }, [token, userProfile]);
 
   // Fetch all user data
   useEffect(() => {
@@ -102,8 +110,11 @@ const UserDashboard = () => {
         );
         setReviews(reviewsRes.data.reviews || []);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load dashboard data");
-        toast.error(err.response?.data?.message || "Failed to load dashboard data");
+        console.error("Dashboard data fetch error:", err);
+        console.error("Error response:", err.response);
+        const errorMessage = err.response?.data?.message || "Failed to load dashboard data";
+        setError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setLoading(false);
       }
@@ -111,6 +122,69 @@ const UserDashboard = () => {
     fetchData();
     // eslint-disable-next-line
   }, []);
+
+  // Retry function
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    // Re-fetch data
+    const fetchData = async () => {
+      try {
+        // Fetch user profile (with address)
+        const userRes = await axios.get(
+          `${BASE_URL}${Routes.USERPROFILE}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setUser(userRes.data.user);
+        setSettingsForm({
+          username: userRes.data.user.username || "",
+          email: userRes.data.user.email || "",
+          phone: userRes.data.user.phone || "",
+          password: "",
+        });
+        // Address (if present)
+        if (userRes.data.user.address) {
+          setAddress(userRes.data.user.address);
+          setAddressForm({
+            street: userRes.data.user.address.street || "",
+            city: userRes.data.user.address.city || "",
+            province: userRes.data.user.address.state || "",
+            postalCode: userRes.data.user.address.postalCode || "",
+            country: userRes.data.user.address.country || "",
+          });
+        } else {
+          setAddressForm({ street: "", city: "", province: "", postalCode: "", country: "" });
+        }
+        // Fetch orders
+        const ordersRes = await axios.get(
+          `${BASE_URL}${Routes.GETMYORDERS}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setOrders(ordersRes.data.orders || []);
+        // Fetch wishlist
+        const wishlistRes = await axios.get(
+          `${BASE_URL}${Routes.GETWISHLIST}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const wishlistData = wishlistRes.data.wishlist?.items || [];
+        setWishlist(wishlistData);
+        // Fetch reviews
+        const reviewsRes = await axios.get(
+          `${BASE_URL}${Routes.GETMYREVIEWS}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setReviews(reviewsRes.data.reviews || []);
+      } catch (err) {
+        console.error("Retry fetch error:", err);
+        const errorMessage = err.response?.data?.message || "Failed to load dashboard data";
+        setError(errorMessage);
+        toast.error(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  };
 
   // Fetch notifications
   useEffect(() => {
@@ -343,7 +417,7 @@ const UserDashboard = () => {
       <div className="text-center mt-10">
         <p className="text-red-500">{error}</p>
         <button
-          onClick={() => window.location.reload()}
+          onClick={handleRetry}
           className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
           Retry

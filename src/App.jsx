@@ -36,10 +36,13 @@ import DevelopmentTutorial from "./Pages/DevelopmentTutorial";
 import Blog from "./Pages/Blog";
 import ForgotPassword from "./Pages/ForgotPassword";
 import ResetPassword from "./Pages/ResetPassword";
+import VerifyEmail from "./Pages/VerifyEmail";
+import ResendVerification from "./Pages/ResendVerification";
 import OrderManagement from "./Pages/OrderManagement";
 import InventoryManagement from "./Pages/InventoryManagement";
 import PaymentManagement from "./Pages/PaymentManagement";
 import MarketingDashboard from "./Pages/MarketingDashboard";
+import YouTubePlaylist from "./Pages/YouTubePlaylist";
 
 // Admin panel imports
 import AdminPanel from "../AdminPanel/AdminPanel";
@@ -50,6 +53,7 @@ import OrdersOverview from "../AdminPanel/OrdersOverview";
 import SystemSettings from "../AdminPanel/SystemSettings";
 import ManageFeedback from "../AdminPanel/ManageFeedback";
 import PromoCodeManagement from "../AdminPanel/PromoCodeManagement";
+import { UsersOverview } from "../AdminPanel/UsersOverview";
 import { AllProducts } from "./constant/data";
 
 const AppContent = () => {
@@ -65,6 +69,8 @@ const AppContent = () => {
     "/SystemSettings",
     "/ManageFeedback",
     "/PromoCodeManagement",
+    "/UsersManagement",
+    "/MarketingDashboard",
   ];
 
   const isAdminRoute = adminRoutes.includes(location.pathname);
@@ -167,6 +173,30 @@ const AppContent = () => {
               )
             }
           />
+          <Route
+            path="/UsersManagement"
+            element={
+              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
+                <AdminPanel>
+                  <UsersOverview />
+                </AdminPanel>
+              ) : (
+                <Navigate to="/SignIn" replace />
+              )
+            }
+          />
+          <Route
+            path="/MarketingDashboard"
+            element={
+              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
+                <AdminPanel>
+                  <MarketingDashboard />
+                </AdminPanel>
+              ) : (
+                <Navigate to="/SignIn" replace />
+              )
+            }
+          />
 
           {/* User Routes */}
           <Route path="/" element={<Navigate to="/Shop" replace />} />
@@ -223,10 +253,13 @@ const AppContent = () => {
           {/* Authentication Routes */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/resend-verification" element={<ResendVerification />} />
           <Route path="/order-management" element={<OrderManagement />} />
           <Route path="/inventory-management" element={<InventoryManagement />} />
           <Route path="/payment-management" element={<PaymentManagement />} />
         <Route path="/marketing-dashboard" element={<MarketingDashboard />} />
+          <Route path="/YouTubePlaylist" element={<YouTubePlaylist />} />
           
           {/* Catch-all route - redirect to Shop */}
           <Route path="*" element={<Navigate to="/Shop" replace />} />

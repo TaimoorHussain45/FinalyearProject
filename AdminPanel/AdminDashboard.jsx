@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { BASE_URL, Routes } from '../src/constant/api';
 import { 
@@ -11,6 +11,8 @@ import {
 } from '../src/components/charts/LiveCharts';
 import { Link } from 'react-router-dom';
 import { FaWarehouse, FaBox, FaChartLine, FaUsers, FaCog, FaCreditCard, FaBullhorn } from 'react-icons/fa';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -23,9 +25,15 @@ const AdminDashboard = () => {
   const [recentActivity, setRecentActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState('7d');
+  const [adminProfile, setAdminProfile] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef();
+
+  const IMAGE_BASE_URL = BASE_URL.replace('/api/', '/');
 
   useEffect(() => {
     fetchDashboardData();
+    fetchAdminProfile();
     const interval = setInterval(fetchDashboardData, 30000); // Refresh every 30 seconds
     return () => clearInterval(interval);
   }, []);
@@ -55,6 +63,64 @@ const AdminDashboard = () => {
     }
   };
 
+  const fetchAdminProfile = async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}${Routes.USERPROFILE}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      setAdminProfile(response.data.user);
+    } catch (error) {
+      console.error('Error fetching admin profile:', error);
+    }
+  };
+
+  const handleProfileImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image size should be less than 5MB');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    setUploadingImage(true);
+    try {
+      const response = await axios.post(
+        `${BASE_URL}${Routes.UPLOADPROFILEIMAGE}`,
+        formData,
+        {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        }
+      );
+
+      if (response.data.success) {
+        setAdminProfile(prev => ({
+          ...prev,
+          profileImage: response.data.profileImage
+        }));
+        toast.success('Profile picture updated successfully!');
+      }
+    } catch (error) {
+      console.error('Error uploading profile image:', error);
+      toast.error(error.response?.data?.message || 'Failed to upload profile image');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -70,6 +136,90 @@ const AdminDashboard = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
           <p className="text-gray-600 mt-2">Real-time analytics and insights</p>
+          
+          {/* Admin Profile Section */}
+          <div className="mt-6 bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center space-x-6">
+              {/* Profile Picture */}
+              <div className="relative">
+                <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-2xl font-bold text-blue-600 overflow-hidden">
+                  {adminProfile?.profileImage ? (
+                    <img
+                      src={IMAGE_BASE_URL + adminProfile.profileImage.replace(/^\//, '')}
+                      alt="Admin Profile"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        console.error("Profile image failed to load:", e.target.src);
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                      onLoad={() => {
+                        console.log("Profile image loaded successfully:", adminProfile.profileImage);
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-full h-full flex items-center justify-center text-2xl font-bold text-blue-600 ${adminProfile?.profileImage ? 'hidden' : ''}`}>
+                    {adminProfile?.username?.charAt(0).toUpperCase() || "A"}
+                  </div>
+                </div>
+                <button
+                  className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 hover:bg-blue-700 transition-colors"
+                  onClick={() => fileInputRef.current.click()}
+                  title="Change profile picture"
+                  disabled={uploadingImage}
+                >
+                  {uploadingImage ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6-6m2 2a2.828 2.828 0 11-4-4 2.828 2.828 0 014 4z" />
+                    </svg>
+                  )}
+                </button>
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  style={{ display: "none" }}
+                  onChange={handleProfileImageChange}
+                />
+              </div>
+              
+              {/* Admin Info */}
+              <div className="flex-1">
+                <h2 className="text-xl font-semibold text-gray-800">
+                  {adminProfile?.username || "Admin User"}
+                </h2>
+                <p className="text-gray-600">
+                  {adminProfile?.email || "admin@example.com"}
+                </p>
+                <div className="flex items-center mt-2">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    Administrator
+                  </span>
+                </div>
+              </div>
+              
+              {/* Quick Stats */}
+              <div className="hidden md:flex space-x-6">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">{stats.totalUsers || 0}</div>
+                  <div className="text-sm text-gray-600">Total Users</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-600">{stats.totalOrders || 0}</div>
+                  <div className="text-sm text-gray-600">Total Orders</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-purple-600">${stats.totalRevenue?.toLocaleString() || 0}</div>
+                  <div className="text-sm text-gray-600">Revenue</div>
+                </div>
+              </div>
+            </div>
+          </div>
           
           {/* Quick Navigation */}
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -102,14 +252,14 @@ const AdminDashboard = () => {
               <span className="text-sm font-medium">Payments</span>
             </Link>
             <Link
-              to="/DashboardOverview"
+              to="/OrdersOverview"
               className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaChartLine className="text-purple-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Analytics</span>
             </Link>
             <Link
-              to="/UsersOverview"
+              to="/UsersManagement"
               className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaUsers className="text-orange-600 text-2xl mb-2" />
@@ -214,6 +364,7 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };

@@ -98,7 +98,7 @@ const Footer = () => {
                 <h3 className="font-semibold text-lg mb-4">FAQ</h3>
                     <ul className="space-y-2">
                   <li>
-                    <Link to="/userDashboard" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                    <Link to="/Account" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
                       Account
                     </Link>
                   </li>
@@ -140,7 +140,7 @@ const Footer = () => {
                     </Link>
                   </li>
                   <li>
-                    <Link to="/youtube" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
+                    <Link to="/YouTubePlaylist" className="text-gray-600 hover:text-black transition-colors mt-2 text-left w-full">
                       Youtube Playlist
                     </Link>
                   </li>

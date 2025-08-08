@@ -59,7 +59,12 @@ export const createPaymentIntent = async (req, res) => {
     }
 
     // Create payment record
+    const timestamp = Date.now();
+    const randomSuffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    const paymentNumber = `PAY-${timestamp}-${randomSuffix}`;
+    
     const payment = new Payment({
+      paymentNumber,
       order: orderId,
       user: userId,
       amount,
@@ -78,7 +83,17 @@ export const createPaymentIntent = async (req, res) => {
       status: "pending",
     });
 
-    await payment.save();
+    try {
+      await payment.save();
+    } catch (saveError) {
+      console.error('Payment save error:', saveError);
+      console.error('Payment data:', payment);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to create payment record',
+        error: saveError.message
+      });
+    }
 
     let paymentIntent = null;
 
@@ -118,11 +133,8 @@ export const createPaymentIntent = async (req, res) => {
       case "cash_on_delivery":
         payment.status = "pending";
         await payment.save();
-        return res.json({
-          success: true,
-          payment: payment,
-          message: "Payment will be collected on delivery",
-        });
+        // Don't return here, let it continue to add transaction
+        break;
 
       default:
         return res.status(400).json({
@@ -132,23 +144,36 @@ export const createPaymentIntent = async (req, res) => {
         });
     }
 
-    // Add transaction record
-    await payment.addTransaction({
-      transactionId: paymentIntent.id,
-      externalTransactionId: paymentIntent.id,
-      amount,
-      currency,
-      status: "pending",
-      paymentMethod,
-      gateway: payment.gateway,
-      gatewayResponse: paymentIntent,
-    });
+    // Add transaction record only if paymentIntent exists
+    if (paymentIntent) {
+      await payment.addTransaction({
+        transactionId: paymentIntent.id,
+        externalTransactionId: paymentIntent.id,
+        amount,
+        currency,
+        status: "pending",
+        paymentMethod,
+        gateway: payment.gateway,
+        gatewayResponse: paymentIntent,
+      });
+    } else {
+      // For cash on delivery, add a transaction without external transaction ID
+      await payment.addTransaction({
+        amount,
+        currency,
+        status: "pending",
+        paymentMethod,
+        gateway: payment.gateway,
+        gatewayResponse: { method: "cash_on_delivery" },
+      });
+    }
 
     res.json({
       success: true,
       payment: payment,
-      clientSecret: paymentIntent.client_secret,
-      paymentIntentId: paymentIntent.id,
+      clientSecret: paymentIntent?.client_secret,
+      paymentIntentId: paymentIntent?.id,
+      message: paymentMethod === "cash_on_delivery" ? "Payment will be collected on delivery" : "Payment intent created successfully",
     });
   } catch (error) {
     console.error("Create payment intent error:", error);

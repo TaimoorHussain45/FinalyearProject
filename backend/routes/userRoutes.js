@@ -10,7 +10,9 @@ import {
   upload,
   uploadProfileImage,
   getNotifications,
-  markNotificationsRead
+  markNotificationsRead,
+  verifyEmail,
+  resendVerification
 } from "../controllers/userController.js";
 import authMiddleware from "../middlewares/auth.js";
 
@@ -19,10 +21,10 @@ const router = express.Router();
 // Public routes
 router.post("/register", register);
 router.post("/login", login);
-// router.get("/verify-email", verifyEmail); // Removed email verification route
+router.get("/verify-email", verifyEmail);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
-// router.post("/resend-verification", resendVerification); // Removed resend verification route
+router.post("/resend-verification", resendVerification);
 
 // Protected routes
 router.get("/profile", authMiddleware, getProfile);

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 import { marketingService } from '../services/apiService'; // Import marketingService
-import { ToastContainer } from 'react-toastify'; // Import ToastContainer
 import { 
   FaChartLine, 
   FaBullhorn, 
@@ -35,6 +34,7 @@ import {
 } from 'react-icons/fa';
 
 const MarketingDashboard = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [campaigns, setCampaigns] = useState([]);
   const [campaignStats, setCampaignStats] = useState({});
@@ -46,8 +46,18 @@ const MarketingDashboard = () => {
   const [showCampaignDetails, setShowCampaignDetails] = useState(false);
 
   useEffect(() => {
+    // Check authentication
+    const token = localStorage.getItem('token');
+    const userRole = localStorage.getItem('userRole');
+    
+    if (!token || userRole !== 'admin') {
+      console.log('Not authenticated or not admin, redirecting to login');
+      navigate('/SignIn');
+      return;
+    }
+    
     fetchDashboardData();
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     if (activeTab === 'campaigns') {
@@ -64,12 +74,16 @@ const MarketingDashboard = () => {
         marketingService.getShoppingExperienceStats() // Use marketingService
       ]);
 
-      setCampaignStats(campaignStatsRes.stats);
-      setLoyaltyStats(loyaltyStatsRes.stats);
-      setShoppingStats(shoppingStatsRes.stats);
+      setCampaignStats(campaignStatsRes.stats || {});
+      setLoyaltyStats(loyaltyStatsRes.stats || {});
+      setShoppingStats(shoppingStatsRes.stats || {});
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
-      toast.error('Failed to fetch dashboard data');
+      // If it's an authentication error, redirect to login
+      if (error.response?.status === 401) {
+        console.log('Authentication error, redirecting to login');
+        navigate('/SignIn');
+      }
     } finally {
       setLoading(false);
     }
@@ -81,7 +95,11 @@ const MarketingDashboard = () => {
       setCampaigns(response.campaigns || []);
     } catch (error) {
       console.error('Error fetching campaigns:', error);
-      toast.error('Failed to fetch campaigns');
+      // If it's an authentication error, redirect to login
+      if (error.response?.status === 401) {
+        console.log('Authentication error, redirecting to login');
+        navigate('/SignIn');
+      }
     }
   };
 
@@ -105,10 +123,8 @@ const MarketingDashboard = () => {
           break;
       }
       fetchCampaigns();
-      toast.success(`Campaign ${action}d successfully`); // Add toast success message
     } catch (error) {
       console.error('Error performing campaign action:', error);
-      toast.error(`Failed to ${action} campaign: ${error.message}`); // Add toast error message
     }
   };
 
@@ -159,7 +175,6 @@ const MarketingDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
-      <ToastContainer /> {/* Add ToastContainer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">

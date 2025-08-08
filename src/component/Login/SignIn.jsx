@@ -133,7 +133,13 @@ const SignIn = () => {
     } catch (error) {
       console.error("Login error details:", error);
       console.error("Error response:", error.response);
-      toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
+      
+      // Handle verification error specifically
+      if (error.response?.data?.requiresVerification) {
+        toast.error(error.response?.data?.message || "Please verify your email before logging in.");
+      } else {
+        toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -215,7 +221,13 @@ const SignIn = () => {
             {formErrors.password && (
               <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>
             )}
-            <div className="flex justify-end mt-1">
+            <div className="flex justify-between mt-1">
+              <Link
+                to="/resend-verification"
+                className="text-sm text-blue-600 hover:text-blue-500"
+              >
+                Resend verification email
+              </Link>
               <Link
                 to="/forgot-password"
                 className="text-sm text-blue-600 hover:text-blue-500"

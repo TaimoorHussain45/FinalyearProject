@@ -19,9 +19,12 @@ const OrderConfirmation = () => {
 
   const fetchOrderDetails = async () => {
     try {
+      console.log('Fetching order details for:', orderId);
       const response = await orderService.getOrderById(orderId);
+      console.log('Order details response:', response);
       setOrder(response.order);
     } catch (error) {
+      console.error('Error fetching order details:', error);
       toast.error('Failed to fetch order details');
       navigate('/DashboardSection');
     } finally {

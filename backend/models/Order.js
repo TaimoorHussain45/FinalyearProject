@@ -66,7 +66,7 @@ const orderSchema = new mongoose.Schema({
   orderNumber: {
     type: String,
     unique: true,
-    required: true
+    required: false
   },
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   items: [orderItemSchema],
@@ -203,36 +203,34 @@ orderSchema.virtual('isModifiable').get(function() {
 });
 
 // Pre-save middleware to generate order number
-orderSchema.pre('save', async function(next) {
-  if (this.isNew) {
-    const date = new Date();
-    const year = date.getFullYear().toString().slice(-2);
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const day = date.getDate().toString().padStart(2, '0');
-    
-    // Get count of orders for today
-    const todayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const todayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-    
-    const todayOrders = await this.constructor.countDocuments({
-      createdAt: { $gte: todayStart, $lt: todayEnd }
-    });
-    
-    const orderNumber = `ORD${year}${month}${day}${(todayOrders + 1).toString().padStart(4, '0')}`;
-    this.orderNumber = orderNumber;
+// orderSchema.pre('save', async function(next) {
+//   if (this.isNew && !this.orderNumber) {
+//     const timestamp = Date.now();
+//     const randomSuffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+//     this.orderNumber = `ORD-${timestamp}-${randomSuffix}`;
+//   }
+//   
+//   // Update status history when status changes
+//   if (this.isModified('status')) {
+//     this.statusHistory.push({
+//       status: this.status,
+//       updatedBy: this.user,
+//       updatedByRole: 'user',
+//       timestamp: new Date()
+//     });
+//   }
+//   
+//   next();
+// });
+
+// Post-save middleware to ensure orderNumber is set
+orderSchema.post('save', async function(doc) {
+  if (!doc.orderNumber) {
+    const timestamp = Date.now();
+    const randomSuffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    doc.orderNumber = `ORD-${timestamp}-${randomSuffix}`;
+    await doc.save();
   }
-  
-  // Update status history when status changes
-  if (this.isModified('status')) {
-    this.statusHistory.push({
-      status: this.status,
-      updatedBy: this.user, // This will be updated in controller
-      updatedByRole: 'user', // This will be updated in controller
-      timestamp: new Date()
-    });
-  }
-  
-  next();
 });
 
 // Indexes for better performance

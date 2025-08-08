@@ -21,7 +21,7 @@ async function createTestAccount() {
     console.log(`EMAIL_PASS=${testAccount.pass}`);
     
     // Test the connection
-    const transporter = nodemailer.createTransporter({
+    const transporter = nodemailer.createTransport({
       host: testAccount.smtp.host,
       port: testAccount.smtp.port,
       secure: false,

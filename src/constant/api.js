@@ -8,7 +8,8 @@ export const Routes = {
   USERPROFILE: "auth/profile",
   FORGOTPASSWORD: "auth/forgot-password",
   RESETPASSWORD: "auth/reset-password",
-  // RESENDVERIFICATION: "auth/resend-verification", // Removed email verification route
+  VERIFYEMAIL: "auth/verify-email",
+  RESENDVERIFICATION: "auth/resend-verification",
   UPDATEPROFILE: "auth/profile",
   UPDATEADDRESS: "auth/address",
   UPLOADPROFILEIMAGE: "auth/profile-image",
@@ -32,6 +33,7 @@ export const Routes = {
   // Order routes
   ORDERS: "orders",
   MYORDERS: "orders/my-orders",
+  GETMYORDERS: "orders/my-orders",
   ORDERSTATS: "orders/stats",
   ORDER: "orders",
   CANCELORDER: "orders",
@@ -53,6 +55,7 @@ export const Routes = {
   
   // Wishlist routes
   WISHLIST: "wishlist",
+  GETWISHLIST: "wishlist",
   ADDTOWISHLIST: "wishlist/add",
   REMOVEFROMWISHLIST: "wishlist/remove",
   CLEARWISHLIST: "wishlist/clear",
@@ -80,6 +83,8 @@ export const Routes = {
   ADMINSETTINGS: "admin/settings",
   ADMINFEEDBACK: "admin/feedback",
   SALESANALYTICS: "admin/sales-analytics",
+  DELETEUSER: "admin/users",
+  DELETEALLCUSTOMERS: "admin/users/customers/all",
   
   // Inventory routes
   INVENTORYOVERVIEW: "inventory/overview",

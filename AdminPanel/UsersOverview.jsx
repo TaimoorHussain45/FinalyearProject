@@ -1,66 +1,50 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, UserPlus, Mail, Calendar } from "react-feather";
+import { toast } from "react-toastify";
+import { adminService } from "../src/services/apiService";
 
 export const UsersOverview = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [userStats, setUserStats] = useState({
+    total: 0,
+    active: 0,
+    inactive: 0,
+    admins: 0,
+    totalSpent: 0,
+  });
 
-  const users = [
-    {
-      id: "1",
-      name: "John Doe",
-      email: "john@example.com",
-      role: "user",
-      status: "active",
-      joinDate: "2024-01-15",
-      lastLogin: "2024-06-24",
-      totalOrders: 12,
-      totalSpent: 2450.99,
-    },
-    {
-      id: "2",
-      name: "Jane Smith",
-      email: "jane@example.com",
-      role: "user",
-      status: "active",
-      joinDate: "2024-02-20",
-      lastLogin: "2024-06-23",
-      totalOrders: 8,
-      totalSpent: 1890.5,
-    },
-    {
-      id: "3",
-      name: "Admin User",
-      email: "admin@techstore.com",
-      role: "admin",
-      status: "active",
-      joinDate: "2023-12-01",
-      lastLogin: "2024-06-25",
-      totalOrders: 0,
-      totalSpent: 0,
-    },
-    {
-      id: "4",
-      name: "Bob Johnson",
-      email: "bob@example.com",
-      role: "user",
-      status: "inactive",
-      joinDate: "2024-03-10",
-      lastLogin: "2024-05-15",
-      totalOrders: 3,
-      totalSpent: 599.99,
-    },
-    {
-      id: "5",
-      name: "Alice Brown",
-      email: "alice@example.com",
-      role: "user",
-      status: "active",
-      joinDate: "2024-04-05",
-      lastLogin: "2024-06-22",
-      totalOrders: 15,
-      totalSpent: 3200.75,
-    },
-  ];
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await adminService.getAllUsers();
+      if (response.success) {
+        setUsers(response.users || []);
+        calculateUserStats(response.users || []);
+      }
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      toast.error('Failed to fetch users');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calculateUserStats = (userList) => {
+    const stats = {
+      total: userList.length,
+      active: userList.filter(user => user.isActive !== false).length,
+      inactive: userList.filter(user => user.isActive === false).length,
+      admins: userList.filter(user => user.role === 'admin').length,
+      totalSpent: userList.reduce((sum, user) => sum + (user.totalSpent || 0), 0),
+    };
+    setUserStats(stats);
+  };
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -86,19 +70,51 @@ export const UsersOverview = () => {
     }
   };
 
+  const getStatusText = (user) => {
+    if (user.isActive === false) return "inactive";
+    if (!user.isVerified) return "unverified";
+    return "active";
+  };
+
+  const handleDeleteUser = async (userId, username) => {
+    if (window.confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+      try {
+        await adminService.deleteUser(userId);
+        toast.success(`User ${username} deleted successfully`);
+        fetchUsers(); // Refresh the user list
+      } catch (error) {
+        console.error('Error deleting user:', error);
+      }
+    }
+  };
+
+  const handleDeleteAllCustomers = async () => {
+    if (window.confirm('Are you sure you want to delete ALL customers? This action cannot be undone and will only delete users with role "user".')) {
+      try {
+        await adminService.deleteAllCustomers();
+        toast.success('All customers deleted successfully');
+        fetchUsers(); // Refresh the user list
+      } catch (error) {
+        console.error('Error deleting customers:', error);
+      }
+    }
+  };
+
   const filteredUsers = users.filter(
     (user) =>
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase())
+      user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const userStats = {
-    total: users.length,
-    active: users.filter((u) => u.status === "active").length,
-    inactive: users.filter((u) => u.status === "inactive").length,
-    admins: users.filter((u) => u.role === "admin").length,
-    totalSpent: users.reduce((sum, user) => sum + user.totalSpent, 0),
-  };
+  if (loading) {
+    return (
+      <div className="space-y-6 p-6 max-w-7xl mx-auto">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
@@ -188,6 +204,12 @@ export const UsersOverview = () => {
                 <UserPlus className="h-4 w-4 mr-2" />
                 Add User
               </button>
+              <button 
+                onClick={handleDeleteAllCustomers}
+                className="flex items-center bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md"
+              >
+                Delete All Customers
+              </button>
             </div>
           </div>
         </div>
@@ -215,11 +237,11 @@ export const UsersOverview = () => {
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                           <span className="text-sm font-medium text-blue-600">
-                            {user.name.charAt(0).toUpperCase()}
+                            {user.username?.charAt(0).toUpperCase()}
                           </span>
                         </div>
                         <div>
-                          <p className="font-medium">{user.name}</p>
+                          <p className="font-medium">{user.username}</p>
                           <p className="text-sm text-gray-600 flex items-center">
                             <Mail className="h-3 w-3 mr-1" />
                             {user.email}
@@ -236,26 +258,26 @@ export const UsersOverview = () => {
                     </td>
                     <td className="py-4 px-2">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs ${getStatusColor(user.status)}`}
+                        className={`px-2 py-1 rounded-full text-xs ${getStatusColor(getStatusText(user))}`}
                       >
-                        {user.status.charAt(0).toUpperCase() +
-                          user.status.slice(1)}
+                        {getStatusText(user).charAt(0).toUpperCase() +
+                          getStatusText(user).slice(1)}
                       </span>
                     </td>
                     <td className="py-4 px-2 text-sm">
                       <div className="flex items-center">
                         <Calendar className="h-3 w-3 mr-1 text-gray-400" />
-                        {new Date(user.joinDate).toLocaleDateString()}
+                        {user.joinDate ? new Date(user.joinDate).toLocaleDateString() : 'N/A'}
                       </div>
                     </td>
                     <td className="py-4 px-2 text-sm">
-                      {new Date(user.lastLogin).toLocaleDateString()}
+                      {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="py-4 px-2 text-center">
-                      {user.totalOrders}
+                      {user.totalOrders || 0}
                     </td>
                     <td className="py-4 px-2 font-medium">
-                      ${user.totalSpent.toLocaleString()}
+                      ${user.totalSpent || 0}
                     </td>
                     <td className="py-4 px-2">
                       <div className="flex space-x-1">
@@ -263,9 +285,17 @@ export const UsersOverview = () => {
                           Edit
                         </button>
                         {user.role !== "admin" && (
-                          <button className="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-100">
-                            {user.status === "active" ? "Suspend" : "Activate"}
-                          </button>
+                          <>
+                            <button className="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-100">
+                              {getStatusText(user) === "active" ? "Suspend" : "Activate"}
+                            </button>
+                            <button 
+                              onClick={() => handleDeleteUser(user._id, user.username)}
+                              className="px-3 py-1 border border-red-300 text-red-600 rounded-md hover:bg-red-50"
+                            >
+                              Delete
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>

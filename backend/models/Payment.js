@@ -28,8 +28,9 @@ const paymentMethodSchema = new mongoose.Schema({
 const transactionSchema = new mongoose.Schema({
   transactionId: {
     type: String,
-    required: true,
-    unique: true
+    required: false,
+    unique: true,
+    sparse: true
   },
   externalTransactionId: String,
   amount: {
@@ -344,9 +345,12 @@ paymentSchema.statics.getPaymentAnalytics = function(period = '30d', userId = nu
 
 // Instance method to add transaction
 paymentSchema.methods.addTransaction = function(transactionData) {
+  // Generate a transaction ID if not provided
+  const transactionId = transactionData.transactionId || `TXN${Date.now()}${Math.random().toString(36).substr(2, 9)}`;
+  
   this.transactions.push({
     ...transactionData,
-    transactionId: `TXN${Date.now()}${Math.random().toString(36).substr(2, 9)}`
+    transactionId: transactionId
   });
   return this.save();
 };

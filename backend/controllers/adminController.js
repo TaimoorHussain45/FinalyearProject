@@ -40,6 +40,44 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
+// DELETE /api/admin/users/:userId
+export const deleteUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    // Prevent deletion of admin accounts
+    if (user.role === 'admin') {
+      return res.status(403).json({ success: false, message: 'Cannot delete admin accounts' });
+    }
+
+    await User.findByIdAndDelete(userId);
+    res.json({ 
+      success: true, 
+      message: `User ${user.username} deleted successfully` 
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// DELETE /api/admin/users/customers/all
+export const deleteAllCustomers = async (req, res) => {
+  try {
+    const result = await User.deleteMany({ role: 'user' });
+    res.json({ 
+      success: true, 
+      message: `${result.deletedCount} customers deleted successfully` 
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // GET /api/admin/activity
 export const getAdminActivity = async (req, res) => {
   try {

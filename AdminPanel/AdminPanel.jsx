@@ -7,6 +7,8 @@ import {
   MessageSquare,
   Settings,
   Tag,
+  Users,
+  Megaphone,
 } from "lucide-react";
 
 const AdminPanel = ({ children }) => {
@@ -37,6 +39,18 @@ const AdminPanel = ({ children }) => {
       label: "Sales Analytics",
       icon: TrendingUp,
       path: "/OrdersOverview",
+    },
+    {
+      id: "users",
+      label: "Users Management",
+      icon: Users,
+      path: "/UsersManagement",
+    },
+    {
+      id: "marketing",
+      label: "Marketing Dashboard",
+      icon: Megaphone,
+      path: "/MarketingDashboard",
     },
     {
       id: "promocodes",
