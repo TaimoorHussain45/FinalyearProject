@@ -26,6 +26,7 @@ export const CartProvider = ({ children }) => {
   const fetchCart = async () => {
     const token = localStorage.getItem("token");
     console.log("fetchCart called - token:", !!token);
+    console.log("Token value:", token ? token.substring(0, 20) + "..." : "null");
     
     if (!token) {
       console.log("No token found, setting empty cart");
@@ -41,6 +42,7 @@ export const CartProvider = ({ children }) => {
       setCartItems(res.cart.items || []);
     } catch (err) {
       console.error("Cart fetch error:", err);
+      console.error("Error response:", err.response);
       // Error is already handled by the service
       setCartItems([]);
     } finally {
@@ -106,6 +108,8 @@ export const CartProvider = ({ children }) => {
     const userData = localStorage.getItem("userData");
     
     console.log("refreshAuth called - token:", !!token, "userData:", !!userData);
+    console.log("Token value:", token ? token.substring(0, 20) + "..." : "null");
+    console.log("User data:", userData);
     
     if (token && userData) {
       try {
@@ -130,6 +134,7 @@ export const CartProvider = ({ children }) => {
         fetchUserProfile();
       }
     } else {
+      console.log("No token or userData found, setting unauthenticated state");
       setIsAuthenticated(false);
       setUserProfile(null);
       setUserRole(null);

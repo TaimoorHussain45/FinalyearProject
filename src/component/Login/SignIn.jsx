@@ -102,10 +102,17 @@ const SignIn = () => {
       // Store authentication data
       localStorage.setItem("token", response.token);
       console.log("Token stored:", response.token);
+      console.log("Token length:", response.token.length);
       console.log("User data:", response.user);
       
       localStorage.setItem("userData", JSON.stringify(response.user));
       localStorage.setItem("userRole", response.user.role);
+      
+      // Verify storage
+      const storedToken = localStorage.getItem("token");
+      const storedUserData = localStorage.getItem("userData");
+      console.log("Stored token verification:", storedToken ? storedToken.substring(0, 20) + "..." : "null");
+      console.log("Stored user data verification:", storedUserData);
       
       toast.success(`Welcome back, ${response.user.username}!`);
       

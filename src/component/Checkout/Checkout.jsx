@@ -27,6 +27,7 @@ const CheckoutFormContent = ({
   setBillingSameAsShipping, 
   handleApplyPromoCode, 
   handleRemovePromoCode, 
+  isProcessing,
   setIsProcessing,
   pakistanData,
   promoCode,
@@ -419,11 +420,27 @@ const CheckoutFormContent = ({
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems, loading, clearCart } = useCart();
+  const { cartItems, loading, clearCart, isAuthenticated, userProfile } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoCode, setPromoCode] = useState('');
   const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+  // Debug: Check authentication status
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('userData');
+    console.log('Checkout Debug - Token:', !!token);
+    console.log('Checkout Debug - User Data:', !!userData);
+    console.log('Checkout Debug - isAuthenticated:', isAuthenticated);
+    console.log('Checkout Debug - userProfile:', userProfile);
+    
+    if (!token || !isAuthenticated) {
+      console.log('Checkout Debug - No token or not authenticated, redirecting to login');
+      navigate('/SignIn');
+      return;
+    }
+  }, [isAuthenticated, userProfile, navigate]);
 
   const pakistanData = {
     provinces: [
@@ -612,6 +629,7 @@ const Checkout = () => {
                 setBillingSameAsShipping={setBillingSameAsShipping}
                 handleApplyPromoCode={handleApplyPromoCode}
                 handleRemovePromoCode={handleRemovePromoCode}
+                isProcessing={isProcessing}
                 setIsProcessing={setIsProcessing}
                 pakistanData={pakistanData}
                 promoCode={promoCode}

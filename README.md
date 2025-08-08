@@ -430,5 +430,5 @@ For support and questions:
 - **Maintainability**: Clear structure, documentation, testing, version history.
 - **Deployment**: Local and production setup instructions, support for Vercel, Netlify, MongoDB Atlas, email services.
 
-
 Start-Sleep -Seconds 5; $body = @{username="admin"; email="admin@example.com"; password="admin123"; role="admin"} | ConvertTo-Json; Invoke-RestMethod -Uri "http://localhost:5000/api/auth/register" -Method POST -Body $body -ContentType "application/json"
+Start-Sleep -Seconds 5; $body = @{username="admin"; email="taimoorhussain279@gmail.com"; password="qqWW1234"; role="admin"} | ConvertTo-Json; Invoke-RestMethod -Uri "http://localhost:5000/api/auth/register" -Method POST -Body $body -ContentType "application/json"
