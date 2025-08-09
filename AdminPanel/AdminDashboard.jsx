@@ -42,22 +42,38 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       const [statsRes, usersRes, activityRes] = await Promise.all([
-        axios.get(`${BASE_URL}${Routes.ADMIN}/stats`, {
+        axios.get(`${BASE_URL}${Routes.ADMINSTATS}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         }),
-        axios.get(`${BASE_URL}${Routes.ADMIN}/users`, {
+        axios.get(`${BASE_URL}${Routes.ADMINUSERS}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         }),
-        axios.get(`${BASE_URL}${Routes.ADMIN}/activity`, {
+        axios.get(`${BASE_URL}${Routes.ADMINACTIVITY}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         })
       ]);
 
-      setStats(statsRes.data.stats || {});
+      setStats(statsRes.data.stats || {
+        totalUsers: 0,
+        totalOrders: 0,
+        totalRevenue: 0,
+        totalProducts: 0
+      });
       setUsers(usersRes.data.users || []);
-      setRecentActivity(activityRes.data.activity || []);
+      setRecentActivity(Array.isArray(activityRes.data.activity) ? activityRes.data.activity : []);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        // Handle authentication/authorization errors
+        console.error('Authentication error - redirecting to login');
+        // You might want to redirect to login here
+      } else {
+        console.error('API Error details:', {
+          status: error.response?.status,
+          message: error.response?.data?.message,
+          url: error.config?.url
+        });
+      }
     } finally {
       setLoading(false);
     }

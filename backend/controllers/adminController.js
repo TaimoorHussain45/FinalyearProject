@@ -81,19 +81,48 @@ export const deleteAllCustomers = async (req, res) => {
 // GET /api/admin/activity
 export const getAdminActivity = async (req, res) => {
   try {
+    // Create a unified activity feed
+    const activities = [];
+    
     // Recent orders
-    const recentOrders = await Order.find().sort({ createdAt: -1 }).limit(5).populate('user', 'username email');
+    const recentOrders = await Order.find().sort({ createdAt: -1 }).limit(3).populate('user', 'username email');
+    recentOrders.forEach(order => {
+      activities.push({
+        action: 'New Order',
+        description: `Order #${order.orderNumber || order._id.toString().slice(-6)} by ${order.user?.username || 'User'}`,
+        timestamp: order.createdAt,
+        type: 'order'
+      });
+    });
+    
     // Recent products
-    const recentProducts = await Product.find().sort({ createdAt: -1 }).limit(5);
+    const recentProducts = await Product.find().sort({ createdAt: -1 }).limit(2);
+    recentProducts.forEach(product => {
+      activities.push({
+        action: 'Product Added',
+        description: `${product.title} was added to inventory`,
+        timestamp: product.createdAt,
+        type: 'product'
+      });
+    });
+    
     // Recent users
-    const recentUsers = await User.find().sort({ createdAt: -1 }).limit(5).select('username email createdAt');
+    const recentUsers = await User.find({ role: 'user' }).sort({ createdAt: -1 }).limit(3).select('username email createdAt');
+    recentUsers.forEach(user => {
+      activities.push({
+        action: 'New User Registration',
+        description: `${user.username} joined the platform`,
+        timestamp: user.createdAt,
+        type: 'user'
+      });
+    });
+    
+    // Sort all activities by timestamp (most recent first)
+    activities.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    
     res.json({
       success: true,
-      activity: {
-        recentOrders,
-        recentProducts,
-        recentUsers,
-      },
+      activity: activities,
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

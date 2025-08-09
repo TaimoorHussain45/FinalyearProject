@@ -4,7 +4,8 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import multer from "multer";
 import path from "path";
-import { sendLoginNotification, sendForgotPasswordEmail, sendVerificationEmail, sendResendVerificationEmail } from "../utils/emailService.js";
+import Notification from "../models/Notification.js";
+import { sendLoginNotification, sendForgotPasswordEmail } from "../utils/emailService.js";
 
 // Multer config for profile image upload
 
@@ -70,11 +71,7 @@ export const register = async (req, res) => {
       });
     }
 
-    // Generate verification token for customers
-    let verificationToken = null;
-    if (role === 'user') {
-      verificationToken = crypto.randomBytes(20).toString("hex");
-    }
+    // No verification needed - users can sign in immediately
 
     // Create new user
     user = new User({
@@ -82,48 +79,15 @@ export const register = async (req, res) => {
       email,
       password,
       role,
-      isVerified: role === 'admin', // Only admins are auto-verified
-      verificationToken: role === 'user' ? verificationToken : undefined,
     });
 
     await user.save();
 
-    // Send verification email for customers
-    if (role === 'user' && verificationToken) {
-      try {
-        console.log('Attempting to send verification email to:', email);
-        const emailSent = await sendVerificationEmail(email, username, verificationToken);
-        if (emailSent) {
-          console.log(`Verification email sent to ${email}`);
-          res.status(201).json({
-            success: true,
-            message: "Registration successful! Please check your email to verify your account.",
-            requiresVerification: true,
-          });
-        } else {
-          console.error('Email service returned false - email not sent');
-          // If email fails, return error response
-          return res.status(500).json({
-            success: false,
-            message: "Failed to send verification email",
-          });
-        }
-      } catch (emailError) {
-        console.error('Failed to send verification email:', emailError);
-        // Return error response for email failure
-        return res.status(500).json({
-          success: false,
-          message: "Failed to send verification email",
-        });
-      }
-    } else {
-      // For admin users, no verification needed
-      res.status(201).json({
-        success: true,
-        message: "Registration successful!",
-        requiresVerification: false,
-      });
-    }
+    // Registration successful - no verification needed
+    res.status(201).json({
+      success: true,
+      message: "Registration successful! You can now sign in.",
+    });
   } catch (err) {
     console.error("Registration error:", err);
     
@@ -183,14 +147,7 @@ export const login = async (req, res) => {
       });
     }
 
-    // Check email verification for customers
-    if (user.role === 'user' && !user.isVerified) {
-      return res.status(400).json({
-        success: false,
-        message: "Please verify your email address before logging in. Check your email for the verification link.",
-        requiresVerification: true,
-      });
-    }
+    // No verification check needed - users can login immediately
 
     // Create JWT token
     const token = jwt.sign(
@@ -199,7 +156,7 @@ export const login = async (req, res) => {
       { expiresIn: jwtConfig.expiresIn }
     );
 
-    // Send login notification email (only for customers)
+    // Send login notification email and create in-app notification (only for customers)
     if (user.role === 'user') {
       try {
         await sendLoginNotification(user.email, user.username);
@@ -207,6 +164,24 @@ export const login = async (req, res) => {
       } catch (emailError) {
         console.error('Failed to send login notification email:', emailError);
         // Don't fail the login if email fails
+      }
+
+      // Create in-app notification for login
+      try {
+        await Notification.createNotification({
+          user: user._id,
+          type: 'account_update',
+          title: 'Welcome Back!',
+          message: `You have successfully signed in to your SHOP.CO account.`,
+          data: {
+            loginTime: new Date()
+          },
+          priority: 'low'
+        });
+        console.log('✅ Login notification created successfully');
+      } catch (notificationError) {
+        console.error('Login notification creation error:', notificationError);
+        // Don't fail the login if notification fails
       }
     }
 
@@ -442,102 +417,4 @@ export const resetPassword = async (req, res) => {
   }
 };
 
-// Verify email
-export const verifyEmail = async (req, res) => {
-  try {
-    const { token } = req.query;
-
-    if (!token) {
-      return res.status(400).json({
-        success: false,
-        message: "Verification token is required",
-      });
-    }
-
-    const user = await User.findOne({
-      verificationToken: token,
-      isVerified: false,
-    });
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired verification token",
-      });
-    }
-
-    // Verify the user
-    user.isVerified = true;
-    user.verificationToken = undefined;
-    await user.save();
-
-    res.json({
-      success: true,
-      message: "Email verified successfully! You can now log in to your account.",
-    });
-  } catch (err) {
-    console.error("Email verification error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Server error during email verification",
-      error: err.message,
-    });
-  }
-};
-
-// Resend verification email
-export const resendVerification = async (req, res) => {
-  try {
-    const { email } = req.body;
-
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: "Email is required",
-      });
-    }
-
-    const user = await User.findOne({ email, isVerified: false });
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found or already verified",
-      });
-    }
-
-    // Generate new verification token
-    const verificationToken = crypto.randomBytes(20).toString("hex");
-    user.verificationToken = verificationToken;
-    await user.save();
-
-    // Send new verification email
-    try {
-      const emailSent = await sendResendVerificationEmail(email, user.username, verificationToken);
-      
-      if (emailSent) {
-        res.json({
-          success: true,
-          message: "Verification email sent successfully",
-        });
-      } else {
-        res.status(500).json({
-          success: false,
-          message: "Failed to send verification email",
-        });
-      }
-    } catch (emailError) {
-      console.error("Email sending failed:", emailError);
-      res.status(500).json({
-        success: false,
-        message: "Failed to send verification email",
-      });
-    }
-  } catch (err) {
-    console.error("Resend verification error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Server error during resend verification",
-      error: err.message,
-    });
-  }
-};
+// Email verification functions removed - no verification needed

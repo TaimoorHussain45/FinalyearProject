@@ -575,7 +575,7 @@ const ProductManagement = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Price (Rs.) *
+                    Price (USD) *
                   </label>
                   <input
                     type="number"
@@ -592,7 +592,7 @@ const ProductManagement = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Discount Price (Rs.)
+                    Discount Price (USD)
                   </label>
                   <input
                     type="number"
@@ -925,10 +925,10 @@ const ProductManagement = () => {
                     {product.category}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    Rs. {product.price}
+                    $ {product.price}
                     {product.discountPrice && (
                       <span className="ml-2 text-green-600">
-                        (Rs. {product.discountPrice})
+                        ($ {product.discountPrice})
                       </span>
                     )}
                   </td>

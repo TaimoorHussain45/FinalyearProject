@@ -727,7 +727,7 @@ const Checkout = () => {
                         Qty: {item.quantity} | {item.selectedColor} | {item.selectedSize}
                       </p>
                     </div>
-                    <p className="font-medium">Rs. {(item.product?.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">${(item.product?.price * item.quantity).toFixed(2)}</p>
                   </div>
                 ))}
               </div>
@@ -738,33 +738,33 @@ const Checkout = () => {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>Rs. {subtotal.toFixed(2)}</span>
+                  <span>${subtotal.toFixed(2)}</span>
                 </div>
                 
                 {totalDiscount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Product Discount</span>
-                    <span>-Rs. {totalDiscount.toFixed(2)}</span>
+                    <span>-${totalDiscount.toFixed(2)}</span>
                   </div>
                 )}
 
                 {appliedPromo && (
                   <div className="flex justify-between text-green-600">
                     <span>Promo Code ({appliedPromo.code})</span>
-                    <span>-Rs. {promoDiscount.toFixed(2)}</span>
+                    <span>-${promoDiscount.toFixed(2)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between">
                   <span>Delivery Fee</span>
-                  <span>Rs. {deliveryFee.toFixed(2)}</span>
+                  <span>${deliveryFee.toFixed(2)}</span>
                 </div>
 
                 <hr className="my-2" />
 
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span>Rs. {total.toFixed(2)}</span>
+                  <span>${total.toFixed(2)}</span>
                 </div>
               </div>
 

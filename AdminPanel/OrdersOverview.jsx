@@ -65,7 +65,7 @@ const OrdersOverview = () => {
         </div>
         <div className="bg-white rounded-lg shadow p-4">
           <div className="text-center">
-            <p className="text-2xl font-bold text-green-600">Rs. {totalRevenue.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-green-600">$ {totalRevenue.toLocaleString()}</p>
             <p className="text-sm text-gray-600">Total Revenue</p>
           </div>
         </div>

@@ -46,7 +46,7 @@ export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
         <Tooltip 
           labelFormatter={(value) => new Date(value).toLocaleDateString()}
           formatter={(value, name) => [
-            name === 'revenue' ? `Rs. ${value.toFixed(2)}` : value,
+            name === 'revenue' ? `$ ${value.toFixed(2)}` : value,
             name === 'revenue' ? 'Revenue' : name === 'orders' ? 'Orders' : 'Sales'
           ]}
         />
@@ -115,7 +115,7 @@ export const ProductPerformanceChart = ({ height = 400 }) => {
         <YAxis type="category" dataKey="name" width={120} />
         <Tooltip 
           formatter={(value, name) => [
-            name === 'revenue' ? `Rs. ${value.toFixed(2)}` : value,
+            name === 'revenue' ? `$ ${value.toFixed(2)}` : value,
             name === 'revenue' ? 'Revenue' : name === 'sales' ? 'Units Sold' : 'Orders'
           ]}
         />
@@ -175,7 +175,7 @@ export const CategoryPerformanceChart = ({ height = 300 }) => {
         </Pie>
         <Tooltip 
           formatter={(value, name) => [
-            name === 'revenue' ? `Rs. ${value.toFixed(2)}` : value,
+            name === 'revenue' ? `$ ${value.toFixed(2)}` : value,
             name === 'revenue' ? 'Revenue' : name === 'sales' ? 'Sales' : 'Orders'
           ]}
         />
@@ -284,7 +284,7 @@ export const RevenueAnalyticsChart = ({ height = 300 }) => {
         <YAxis yAxisId="right" orientation="right" />
         <Tooltip 
           formatter={(value, name) => [
-            name === 'revenue' ? `Rs. ${value.toFixed(2)}` : value,
+            name === 'revenue' ? `$ ${value.toFixed(2)}` : value,
             name === 'revenue' ? 'Revenue' : 'Orders'
           ]}
         />
@@ -320,7 +320,10 @@ export const LiveStatsCards = () => {
   useEffect(() => {
     const fetchStats = async () => {
       setLoading(true);
+      console.log('LiveStatsCards: Fetching dashboard stats...');
+      console.log('User role in localStorage:', localStorage.getItem('userRole'));
       const statsData = await chartService.getDashboardStats();
+      console.log('LiveStatsCards: Received stats data:', statsData);
       setStats(statsData);
       setLoading(false);
     };
@@ -349,19 +352,19 @@ export const LiveStatsCards = () => {
       <div className="bg-white p-6 rounded-lg shadow">
         <h3 className="text-sm font-medium text-gray-500">Today's Orders</h3>
         <p className="text-2xl font-bold text-blue-600">{stats.today.orders}</p>
-        <p className="text-sm text-gray-600">Rs. {stats.today.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600">$ {stats.today.revenue.toFixed(2)}</p>
       </div>
       
       <div className="bg-white p-6 rounded-lg shadow">
         <h3 className="text-sm font-medium text-gray-500">This Month</h3>
         <p className="text-2xl font-bold text-green-600">{stats.month.orders}</p>
-        <p className="text-sm text-gray-600">Rs. {stats.month.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600">$ {stats.month.revenue.toFixed(2)}</p>
       </div>
       
       <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Total Sales</h3>
-        <p className="text-2xl font-bold text-purple-600">{stats.total.sales}</p>
-        <p className="text-sm text-gray-600">Units sold</p>
+        <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
+        <p className="text-2xl font-bold text-purple-600">$ {stats.total.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600">All time</p>
       </div>
       
       <div className="bg-white p-6 rounded-lg shadow">
@@ -426,7 +429,7 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
         <Tooltip 
           labelFormatter={(value) => new Date(value).toLocaleDateString()}
           formatter={(value, name) => [
-            name === 'revenue' ? `Rs. ${value.toFixed(2)}` : value,
+            name === 'revenue' ? `$ ${value.toFixed(2)}` : value,
             name === 'revenue' ? 'Revenue' : name === 'orders' ? 'Orders' : 'Sales'
           ]}
         />

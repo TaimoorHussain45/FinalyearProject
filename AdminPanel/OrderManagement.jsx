@@ -133,7 +133,7 @@ const OrderManagement = () => {
                   </td>
                   <td className="py-4 text-sm">{new Date(order.createdAt).toLocaleDateString()}</td>
                   <td className="py-4 text-sm">{order.items.length}</td>
-                  <td className="py-4 text-sm font-semibold">Rs. {(order.total ?? 0).toFixed(2)}</td>
+                  <td className="py-4 text-sm font-semibold">$ {(order.total ?? 0).toFixed(2)}</td>
                   <td className="py-4">
                     <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(order.status)}`}>
                       {order.status}

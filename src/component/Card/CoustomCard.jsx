@@ -206,11 +206,11 @@ const CoustomCard = ({ ImageData }) => {
         {/* Price - from backend data */}
         <div className="flex items-center gap-2">
           <span className="font-bold text-xl text-gray-900">
-            Rs. {ImageData.price?.toLocaleString()}
+            $ {ImageData.price?.toLocaleString()}
           </span>
           {ImageData.discountPrice && ImageData.discountPrice > 0 && (
             <span className="text-sm text-gray-500 line-through">
-              Rs. {ImageData.discountPrice?.toLocaleString()}
+              $ {ImageData.discountPrice?.toLocaleString()}
             </span>
           )}
         </div>

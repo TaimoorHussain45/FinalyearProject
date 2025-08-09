@@ -36,8 +36,8 @@ import DevelopmentTutorial from "./Pages/DevelopmentTutorial";
 import Blog from "./Pages/Blog";
 import ForgotPassword from "./Pages/ForgotPassword";
 import ResetPassword from "./Pages/ResetPassword";
-import VerifyEmail from "./Pages/VerifyEmail";
-import ResendVerification from "./Pages/ResendVerification";
+
+
 import OrderManagement from "./Pages/OrderManagement";
 import InventoryManagement from "./Pages/InventoryManagement";
 import PaymentManagement from "./Pages/PaymentManagement";
@@ -253,8 +253,7 @@ const AppContent = () => {
           {/* Authentication Routes */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/resend-verification" element={<ResendVerification />} />
+
           <Route path="/order-management" element={<OrderManagement />} />
           <Route path="/inventory-management" element={<InventoryManagement />} />
           <Route path="/payment-management" element={<PaymentManagement />} />

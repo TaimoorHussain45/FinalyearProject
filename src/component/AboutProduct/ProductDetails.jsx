@@ -8,7 +8,7 @@ import { Routes, BASE_URL, IMAGE_BASE_URL } from "../../constant/api";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaHeart, FaPhone, FaEnvelope, FaWhatsapp, FaComments, FaTimes } from "react-icons/fa";
-import { ProductAnalyticsChart } from "../../components/charts/LiveCharts";
+
 
 const ProductDetails = () => {
   const [productData, setProductData] = useState(null);
@@ -414,12 +414,12 @@ const ProductDetails = () => {
                 <div className="mb-8">
                   <div className="flex items-baseline gap-4">
                     <span className="text-4xl font-bold text-gray-900">
-                      Rs. {productData.price?.toLocaleString()}
+                      $ {productData.price?.toLocaleString()}
                     </span>
                     {productData.discountPrice && (
                       <>
                         <span className="text-2xl text-gray-400 line-through">
-                          Rs. {productData.discountPrice?.toLocaleString()}
+                          $ {productData.discountPrice?.toLocaleString()}
                         </span>
                         <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
                           {Math.round(((productData.price - productData.discountPrice) / productData.price) * 100)}% OFF
@@ -429,7 +429,7 @@ const ProductDetails = () => {
                   </div>
                   {productData.discountPrice && (
                     <p className="text-sm text-green-600 mt-2">
-                      You save Rs. {(productData.price - productData.discountPrice)?.toLocaleString()}
+                      You save $ {(productData.price - productData.discountPrice)?.toLocaleString()}
                     </p>
                   )}
                 </div>
@@ -565,20 +565,7 @@ const ProductDetails = () => {
         </div>
       </div>
 
-      {/* Product Analytics Chart (Admin/Logged in users) */}
-      {token && (
-        <div className="mt-16 max-w-6xl mx-auto p-4">
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Product Analytics</h2>
-            <div className="h-64">
-              <ProductAnalyticsChart productId={productId} />
-            </div>
-            <p className="text-sm text-gray-600 mt-4 text-center">
-              Sales trend for this product over the last 7 days
-            </p>
-          </div>
-        </div>
-      )}
+
 
       {/* Contact Support Modal */}
       {showContactSupport && (

@@ -61,7 +61,14 @@ const OrderManagement = () => {
       setPagination(response.pagination);
     } catch (error) {
       console.error('Error fetching orders:', error);
-      toast.error('Failed to fetch orders'); // Add toast error
+      // Don't show toast here if service already shows one
+      if (error.response?.status === 401) {
+        toast.error('Please login to view orders');
+      } else if (error.response?.status === 403) {
+        toast.error('Access denied');
+      } else {
+        toast.error('Failed to fetch orders');
+      }
     } finally {
       setLoading(false);
     }

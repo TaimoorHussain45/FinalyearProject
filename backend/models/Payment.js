@@ -41,7 +41,7 @@ const transactionSchema = new mongoose.Schema({
   currency: {
     type: String,
     default: 'USD',
-    enum: ['USD', 'EUR', 'GBP', 'INR', 'PKR']
+    enum: ['USD', 'EUR', 'GBP']
   },
   status: {
     type: String,
@@ -101,7 +101,7 @@ const paymentSchema = new mongoose.Schema({
   currency: {
     type: String,
     default: 'USD',
-    enum: ['USD', 'EUR', 'GBP', 'INR', 'PKR']
+    enum: ['USD', 'EUR', 'GBP']
   },
   status: {
     type: String,

@@ -82,7 +82,7 @@ const Wishlist = () => {
                       {productTitle}
                     </h3>
                     <p className="text-blue-600 font-bold mb-3">
-                      Rs. {productPrice.toFixed(2)}
+                      $ {productPrice.toFixed(2)}
                     </p>
                   </div>
                   <div className="flex gap-2">

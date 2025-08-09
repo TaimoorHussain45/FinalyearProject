@@ -3,41 +3,38 @@ import nodemailer from 'nodemailer';
 // Create transporter with fresh Ethereal credentials
 const createTransporter = async () => {
   try {
-    // Generate fresh Ethereal credentials if not provided
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.log('No email credentials found, generating fresh Ethereal credentials...');
-      const testAccount = await nodemailer.createTestAccount();
-      
-      console.log('=== FRESH ETHEREAL CREDENTIALS ===');
-      console.log('Host:', testAccount.smtp.host);
-      console.log('Port:', testAccount.smtp.port);
-      console.log('User:', testAccount.user);
-      console.log('Pass:', testAccount.pass);
-      console.log('===================================');
-      
-      return nodemailer.createTransport({
-        host: testAccount.smtp.host,
-        port: testAccount.smtp.port,
-        secure: false,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass,
-        },
-      });
-    }
+    // Always generate fresh Ethereal credentials for reliable delivery
+    console.log('Creating email transporter with fresh Ethereal credentials...');
+    const testAccount = await nodemailer.createTestAccount();
     
-    // Use provided credentials
-    return nodemailer.createTransport({
-      host: process.env.EMAIL_HOST || 'smtp.ethereal.email',
-      port: process.env.EMAIL_PORT || 587,
-      secure: false,
+    console.log('=== EMAIL SERVICE INITIALIZED ===');
+    console.log('Service: Ethereal Email (Test Service)');
+    console.log('Host:', testAccount.smtp.host);
+    console.log('Port:', testAccount.smtp.port);
+    console.log('User:', testAccount.user);
+    console.log('Preview URL: https://ethereal.email');
+    console.log('====================================');
+    
+    const transporter = nodemailer.createTransport({
+      host: testAccount.smtp.host,
+      port: testAccount.smtp.port,
+      secure: false, // true for 465, false for other ports
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: testAccount.user,
+        pass: testAccount.pass,
       },
+      tls: {
+        rejectUnauthorized: false
+      }
     });
+
+    // Verify transporter
+    await transporter.verify();
+    console.log('✅ Email transporter verified and ready');
+    
+    return transporter;
   } catch (error) {
-    console.error('Error creating email transporter:', error);
+    console.error('❌ Error creating email transporter:', error);
     throw error;
   }
 };
@@ -312,6 +309,131 @@ export const sendResendVerificationEmail = async (userEmail, username, verificat
     return true;
   } catch (error) {
     console.error('Error sending resend verification email:', error);
+    return false;
+  }
+};
+
+// Send order confirmation email
+export const sendOrderConfirmationEmail = async (userEmail, username, orderData) => {
+  try {
+    console.log('Preparing order confirmation email...');
+    const transporter = await createTransporter();
+    
+    const { orderNumber, total, items, shippingAddress, paymentInfo, createdAt } = orderData;
+    
+    // Format order items for email
+    const itemsHtml = items.map(item => `
+      <tr>
+        <td style="padding: 10px; border-bottom: 1px solid #eee;">
+          <strong>${item.product?.title || 'Product'}</strong><br>
+          <span style="color: #666; font-size: 14px;">
+            Qty: ${item.quantity} | Size: ${item.selectedSize || 'N/A'} | Color: ${item.selectedColor || 'N/A'}
+          </span>
+        </td>
+        <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">
+          $${(item.price * item.quantity).toFixed(2)}
+        </td>
+      </tr>
+    `).join('');
+
+    const mailOptions = {
+      from: `"${process.env.EMAIL_FROM_NAME || 'SHOP.CO Fashion Store'}" <${
+        process.env.EMAIL_FROM || 'no-reply@shopco.com'
+      }>`,
+      to: userEmail,
+      subject: `Order Confirmation - ${orderNumber} - SHOP.CO`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
+            <h1 style="color: #333; margin: 0;">Order Confirmed!</h1>
+            <p style="color: #666; margin: 10px 0 0;">Thank you for your purchase</p>
+          </div>
+          
+          <div style="padding: 20px; background-color: white;">
+            <p>Hello <strong>${username}</strong>,</p>
+            
+            <p>Thank you for shopping with SHOP.CO! Your order has been confirmed and is being processed.</p>
+            
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0;">
+              <p style="margin: 0; color: #333;">
+                <strong>Order Details:</strong><br>
+                Order Number: <strong>${orderNumber}</strong><br>
+                Order Date: ${new Date(createdAt).toLocaleDateString()}<br>
+                Total Amount: <strong>$${total.toFixed(2)}</strong>
+              </p>
+            </div>
+            
+            <h3 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px;">Order Items</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              ${itemsHtml}
+              <tr style="background-color: #f8f9fa;">
+                <td style="padding: 15px; font-weight: bold;">Total</td>
+                <td style="padding: 15px; text-align: right; font-weight: bold; color: #007bff;">
+                  $${total.toFixed(2)}
+                </td>
+              </tr>
+            </table>
+            
+            <h3 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-top: 30px;">Shipping Address</h3>
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+              <p style="margin: 0;">
+                ${shippingAddress?.firstName} ${shippingAddress?.lastName}<br>
+                ${shippingAddress?.address}<br>
+                ${shippingAddress?.city}, ${shippingAddress?.state} ${shippingAddress?.postalCode}<br>
+                ${shippingAddress?.country}<br>
+                Phone: ${shippingAddress?.phone}
+              </p>
+            </div>
+            
+            <h3 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-top: 30px;">Payment Information</h3>
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+              <p style="margin: 0;">
+                Payment Method: <strong>${paymentInfo?.method || 'Stripe'}</strong><br>
+                Payment Status: <strong style="color: #28a745;">${paymentInfo?.status || 'Completed'}</strong>
+              </p>
+            </div>
+            
+            <div style="background-color: #d4edda; border: 1px solid #c3e6cb; padding: 15px; border-radius: 5px; margin: 20px 0;">
+              <p style="margin: 0; color: #155724;">
+                <strong>What's Next?</strong><br>
+                We'll send you another email when your order ships with tracking information.
+              </p>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.BASE_URL || 'http://localhost:3000'}/Orders" 
+                 style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
+                View Order Status
+              </a>
+            </div>
+            
+            <p style="color: #666; font-size: 14px;">
+              Thank you for choosing SHOP.CO!<br>
+              Best regards,<br>
+              The SHOP.CO Team
+            </p>
+          </div>
+          
+          <div style="background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #666;">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>If you have any questions, contact us at support@shopco.com</p>
+          </div>
+        </div>
+      `,
+    };
+
+    console.log('Sending order confirmation email...');
+    const info = await transporter.sendMail(mailOptions);
+    console.log('✅ Order confirmation email sent:', info.messageId);
+    console.log('📧 Preview URL:', nodemailer.getTestMessageUrl(info));
+    return true;
+  } catch (error) {
+    console.error('❌ Error sending order confirmation email:', error);
+    console.error('Error details:', {
+      message: error.message,
+      code: error.code,
+      command: error.command
+    });
     return false;
   }
 };

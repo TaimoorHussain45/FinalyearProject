@@ -19,6 +19,7 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import returnRoutes from "./routes/returnRoutes.js";
 import marketingRoutes from "./routes/marketingRoutes.js";
 
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -67,6 +68,8 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/returns", returnRoutes);
 app.use("/api/marketing", marketingRoutes);
+
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {

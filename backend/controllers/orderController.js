@@ -3,6 +3,8 @@ import { incrementUsageCount } from './promoCodeController.js';
 // import { client } from '../utils/paypalClient.js';
 // import checkoutNodeJssdk from '@paypal/checkout-server-sdk';
 import User from '../models/User.js';
+import Notification from '../models/Notification.js';
+import { sendOrderConfirmationEmail } from '../utils/emailService.js';
 
 // Create a new order
 export const createOrder = async (req, res) => {
@@ -83,6 +85,55 @@ export const createOrder = async (req, res) => {
     } catch (historyError) {
       console.error('Status history update error:', historyError);
       // Don't fail the order creation if status history update fails
+    }
+
+    // Create order notification
+    try {
+      await Notification.createNotification({
+        user: user,
+        type: 'order_status',
+        title: 'Order Confirmed',
+        message: `Your order #${order.orderNumber} has been confirmed and is being processed.`,
+        data: {
+          orderId: order._id,
+          status: order.status,
+          amount: order.total
+        },
+        priority: 'medium'
+      });
+      console.log('✅ Order notification created successfully');
+    } catch (notificationError) {
+      console.error('Order notification creation error:', notificationError);
+      // Don't fail the order creation if notification fails
+    }
+
+    // Send order confirmation email
+    try {
+      const userDoc = await User.findById(user).select('email username');
+      if (userDoc) {
+        console.log('Sending order confirmation email to:', userDoc.email);
+        const emailSent = await sendOrderConfirmationEmail(
+          userDoc.email,
+          userDoc.username,
+          {
+            orderNumber: order.orderNumber,
+            total: order.total,
+            items: order.items,
+            shippingAddress: order.shippingAddress,
+            paymentInfo: order.paymentInfo,
+            createdAt: order.createdAt
+          }
+        );
+        
+        if (emailSent) {
+          console.log('✅ Order confirmation email sent successfully');
+        } else {
+          console.log('❌ Failed to send order confirmation email');
+        }
+      }
+    } catch (emailError) {
+      console.error('Order confirmation email error:', emailError);
+      // Don't fail the order creation if email fails
     }
 
     res.status(201).json({ success: true, order });
@@ -341,7 +392,7 @@ export const updateOrderStatus = async (req, res) => {
       timestamp: new Date()
     });
 
-    // Add notification
+    // Add notification to order
     const notificationMessages = {
       'processing': `Order ${order.orderNumber} is now being processed.`,
       'shipped': `Order ${order.orderNumber} has been shipped.`,
@@ -355,6 +406,26 @@ export const updateOrderStatus = async (req, res) => {
         message: notificationMessages[status],
         sentVia: 'email'
       });
+
+      // Create system notification
+      try {
+        await Notification.createNotification({
+          user: order.user,
+          type: 'order_status',
+          title: `Order ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          message: notificationMessages[status],
+          data: {
+            orderId: order._id,
+            status: status,
+            amount: order.total
+          },
+          priority: status === 'delivered' ? 'high' : 'medium'
+        });
+        console.log('✅ Order status notification created successfully');
+      } catch (notificationError) {
+        console.error('Order status notification creation error:', notificationError);
+        // Don't fail the status update if notification fails
+      }
     }
 
     await order.save();

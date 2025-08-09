@@ -178,7 +178,7 @@ const UserDashboard = () => {
         console.error("Retry fetch error:", err);
         const errorMessage = err.response?.data?.message || "Failed to load dashboard data";
         setError(errorMessage);
-        toast.error(errorMessage);
+        // Don't show toast for retry errors - user already knows there's an issue
       } finally {
         setLoading(false);
       }
@@ -197,7 +197,8 @@ const UserDashboard = () => {
           });
           setNotifications(res.data.notifications || []);
         } catch (err) {
-          toast.error("Failed to load notifications");
+          console.error("Failed to load notifications:", err);
+          // Don't show toast for notification fetch errors
         } finally {
           setLoadingNotifications(false);
         }
@@ -559,7 +560,7 @@ const UserDashboard = () => {
                         <p className="text-sm text-gray-600">{new Date(order.createdAt).toLocaleDateString()}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-medium">Rs. {(order.total ?? 0).toFixed(2)}</p>
+                        <p className="font-medium">$ {(order.total ?? 0).toFixed(2)}</p>
                         <p className="text-sm text-gray-600 capitalize">{order.status}</p>
                       </div>
                     </div>
@@ -655,7 +656,7 @@ const UserDashboard = () => {
                         <tr key={order._id} className="border-t">
                           <td className="px-4 py-2 text-blue-600 font-mono">{order._id.slice(-6)}</td>
                           <td className="px-4 py-2">{new Date(order.createdAt).toLocaleDateString()}</td>
-                          <td className="px-4 py-2">Rs. {(order.total ?? 0).toFixed(2)}</td>
+                          <td className="px-4 py-2">$ {(order.total ?? 0).toFixed(2)}</td>
                           <td className="px-4 py-2 capitalize">{order.status}</td>
                           <td className="px-4 py-2">{order.items.length}</td>
                           <td className="px-4 py-2">
@@ -695,7 +696,7 @@ const UserDashboard = () => {
                           <span className="ml-6 font-semibold">Date:</span> {new Date(orderDetails.createdAt).toLocaleDateString()}
                         </div>
                         <div className="mb-4">
-                          <span className="font-semibold">Total:</span> Rs. {(orderDetails.total ?? 0).toFixed(2)}
+                          <span className="font-semibold">Total:</span> $ {(orderDetails.total ?? 0).toFixed(2)}
                         </div>
                         <div className="mb-4">
                           <span className="font-semibold">Shipping Address:</span>
@@ -725,7 +726,7 @@ const UserDashboard = () => {
                                 <div>
                                   <p className="font-semibold">{item.product?.title}</p>
                                   <p className="text-gray-600 text-sm">Qty: {item.quantity}</p>
-                                  <p className="text-gray-600 text-sm">Price: Rs. {item.price}</p>
+                                  <p className="text-gray-600 text-sm">Price: $ {item.price}</p>
                                   {item.selectedColor && <p className="text-gray-600 text-sm">Color: {item.selectedColor}</p>}
                                   {item.selectedSize && <p className="text-gray-600 text-sm">Size: {item.selectedSize}</p>}
                                 </div>
@@ -805,7 +806,7 @@ const UserDashboard = () => {
                               {productTitle}
                             </h3>
                             <p className="text-blue-600 font-bold mb-3">
-                              Rs. {productPrice.toFixed(2)}
+                              $ {productPrice.toFixed(2)}
                             </p>
                           </div>
                           <div className="flex gap-2">

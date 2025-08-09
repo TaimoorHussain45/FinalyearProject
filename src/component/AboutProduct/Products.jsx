@@ -142,8 +142,17 @@ const Products = ({ Data }) => {
           {adding ? "Adding..." : "Add to Cart"}
         </button>
         
-        <button className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+        <button 
+          onClick={() => navigate("/cart")}
+          className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors relative"
+          title="View Cart"
+        >
           <LuShoppingCart className="w-6 h-6" />
+          {cartItems.length > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+              {cartItems.length}
+            </span>
+          )}
         </button>
       </div>
 

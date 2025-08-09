@@ -369,7 +369,7 @@ const SystemSettings = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Standard Shipping Rate (PKR)
+                Standard Shipping Rate (USD)
               </label>
               <input
                 type="number"
@@ -381,7 +381,7 @@ const SystemSettings = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Express Shipping Rate (PKR)
+                Express Shipping Rate (USD)
               </label>
               <input
                 type="number"
@@ -393,7 +393,7 @@ const SystemSettings = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Same Day Shipping Rate (PKR)
+                Same Day Shipping Rate (USD)
               </label>
               <input
                 type="number"

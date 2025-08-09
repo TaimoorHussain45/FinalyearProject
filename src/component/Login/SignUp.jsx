@@ -54,20 +54,11 @@ const SignUp = () => {
     try {
       const data = await authService.register(userData);
       
-      // Check if verification is required
-      if (data.requiresVerification) {
-        toast.success("Account created successfully! Please check your email to verify your account before signing in.");
-        setText({ Name: "", Email: "", Password: "" });
-        
-        // Navigate to sign in page with verification message
-        navigate("/SignIn");
-      } else {
-        toast.success("Account created successfully! You can now sign in.");
-        setText({ Name: "", Email: "", Password: "" });
-        
-        // Navigate to sign in page
-        navigate("/SignIn");
-      }
+      toast.success("Account created successfully! You can now sign in.");
+      setText({ Name: "", Email: "", Password: "" });
+      
+      // Navigate to sign in page
+      navigate("/SignIn");
       
       setResponse(data);
       console.log("Registration successful");

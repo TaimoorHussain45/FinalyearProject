@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
-import { MdOutlineFacebook } from "react-icons/md";
 import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -17,6 +15,7 @@ const SignIn = () => {
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
   const navigate = useNavigate();
   const { refreshAuth } = useCart();
 
@@ -59,6 +58,8 @@ const SignIn = () => {
     if (formErrors[name]) {
       setFormErrors((prev) => ({ ...prev, [name]: "" }));
     }
+    // Reset resend verification state when user types
+
   };
 
   const validateForm = () => {
@@ -134,12 +135,7 @@ const SignIn = () => {
       console.error("Login error details:", error);
       console.error("Error response:", error.response);
       
-      // Handle verification error specifically
-      if (error.response?.data?.requiresVerification) {
-        toast.error(error.response?.data?.message || "Please verify your email before logging in.");
-      } else {
-        toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
-      }
+      toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -221,13 +217,7 @@ const SignIn = () => {
             {formErrors.password && (
               <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>
             )}
-            <div className="flex justify-between mt-1">
-              <Link
-                to="/resend-verification"
-                className="text-sm text-blue-600 hover:text-blue-500"
-              >
-                Resend verification email
-              </Link>
+            <div className="flex justify-end mt-1">
               <Link
                 to="/forgot-password"
                 className="text-sm text-blue-600 hover:text-blue-500"
@@ -248,41 +238,18 @@ const SignIn = () => {
           </button>
         </form>
 
-        <div className="mt-6">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
-            </div>
-          </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <button 
-              type="button"
-              className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
-            >
-              <FcGoogle className="h-5 w-5" />
-              <span className="ml-2">Google</span>
-            </button>
 
-            <button 
-              type="button"
-              className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
-            >
-              <MdOutlineFacebook className="h-5 w-5 text-blue-600" />
-              <span className="ml-2">Facebook</span>
-            </button>
-          </div>
+        <div className="mt-6 space-y-3">
+          <p className="text-center text-sm text-gray-600">
+            Don't have an account?{" "}
+            <Link to="/SignUp" className="font-medium text-blue-600 hover:text-blue-500">
+              Sign up
+            </Link>
+          </p>
+          
+
         </div>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link to="/SignUp" className="font-medium text-blue-600 hover:text-blue-500">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );

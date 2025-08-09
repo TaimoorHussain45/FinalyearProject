@@ -141,7 +141,7 @@ export const productService = {
       const response = await api.get(Routes.GETALLPRODUCTS, { params });
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch products');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -151,7 +151,7 @@ export const productService = {
       const response = await api.get(`${Routes.GETPRODUCTBYID}/${id}`);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch product details');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -262,7 +262,7 @@ export const orderService = {
       const response = await api.get(Routes.MYORDERS, { params });
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch orders');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -272,7 +272,7 @@ export const orderService = {
       const response = await api.get(`${Routes.ORDER}/${orderId}`);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch order details');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -282,7 +282,7 @@ export const orderService = {
       const response = await api.get(Routes.ORDERSTATS);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch order statistics');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -303,7 +303,7 @@ export const orderService = {
       const response = await api.put(`${Routes.ORDERNOTIFICATIONS}/${orderId}/notifications/read`, { notificationIds });
       return response.data;
     } catch (error) {
-      toast.error('Failed to mark notifications as read');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -608,7 +608,7 @@ export const notificationService = {
       const response = await api.get(Routes.GETUSERNOTIFICATIONS, { params });
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch notifications');
+      // Don't show toast for notifications fetch as it's called frequently
       throw error;
     }
   },
@@ -618,7 +618,7 @@ export const notificationService = {
       const response = await api.get(`${Routes.GETNOTIFICATIONBYID}/${notificationId}`);
       return response.data;
     } catch (error) {
-      toast.error('Failed to fetch notification details');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },
@@ -628,7 +628,7 @@ export const notificationService = {
       const response = await api.post(Routes.MARKNOTIFICATIONREAD, { notificationIds });
       return response.data;
     } catch (error) {
-      toast.error('Failed to mark notifications as read');
+      // Don't show toast here - let components handle it
       throw error;
     }
   },

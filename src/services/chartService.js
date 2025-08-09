@@ -1,10 +1,21 @@
 import { orderService, productService } from './apiService';
 
+// Helper function to check admin access
+const checkAdminAccess = () => {
+  const userRole = localStorage.getItem('userRole');
+  return userRole === 'admin';
+};
+
 // Chart configurations and data processing
 export const chartService = {
   // Sales Analytics Charts
   getSalesData: async (period = '7d') => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return []; // Return empty data for non-admin users
+      }
+      
       const response = await orderService.getAllOrders();
       const orders = response.orders || [];
       
@@ -56,6 +67,11 @@ export const chartService = {
   // Product Performance Charts
   getProductPerformance: async () => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return []; // Return empty data for non-admin users
+      }
+      
       const [ordersResponse, productsResponse] = await Promise.all([
         orderService.getAllOrders(),
         productService.getAllProducts()
@@ -98,6 +114,11 @@ export const chartService = {
   // Category Performance Charts
   getCategoryPerformance: async () => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return []; // Return empty data for non-admin users
+      }
+      
       const [ordersResponse, productsResponse] = await Promise.all([
         orderService.getAllOrders(),
         productService.getAllProducts()
@@ -145,6 +166,11 @@ export const chartService = {
   // User Activity Charts
   getUserActivity: async () => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return []; // Return empty data for non-admin users
+      }
+      
       const response = await orderService.getAllOrders();
       const orders = response.orders || [];
       
@@ -190,6 +216,11 @@ export const chartService = {
   // Revenue Analytics
   getRevenueAnalytics: async () => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return { today: { orders: 0, revenue: 0, sales: 0 }, month: { orders: 0, revenue: 0, sales: 0 }, total: { orders: 0, revenue: 0, sales: 0, products: 0 } }; // Return empty data for non-admin users
+      }
+      
       const response = await orderService.getAllOrders();
       const orders = response.orders || [];
       
@@ -229,13 +260,28 @@ export const chartService = {
   // Real-time Dashboard Stats
   getDashboardStats: async () => {
     try {
+      // Check if user is admin before making admin API calls
+      const userRole = localStorage.getItem('userRole');
+      console.log('getDashboardStats: userRole =', userRole);
+      if (!checkAdminAccess()) {
+        console.log('getDashboardStats: Access denied, returning empty data');
+        return { today: { orders: 0, revenue: 0, sales: 0 }, month: { orders: 0, revenue: 0, sales: 0 }, total: { orders: 0, revenue: 0, sales: 0, products: 0 } }; // Return empty data for non-admin users
+      }
+      console.log('getDashboardStats: Admin access granted, fetching data...');
+      
       const [ordersResponse, productsResponse] = await Promise.all([
         orderService.getAllOrders(),
         productService.getAllProducts()
       ]);
       
+      console.log('getDashboardStats: ordersResponse =', ordersResponse);
+      console.log('getDashboardStats: productsResponse =', productsResponse);
+      
       const orders = ordersResponse.orders || [];
       const products = productsResponse.data || [];
+      
+      console.log('getDashboardStats: orders count =', orders.length);
+      console.log('getDashboardStats: products count =', products.length);
       
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -268,7 +314,13 @@ export const chartService = {
         sum + (order.items?.reduce((itemSum, item) => itemSum + (item.quantity || 0), 0) || 0), 0
       );
       
-      return {
+      console.log('getDashboardStats: Calculated values:');
+      console.log('  - todayRevenue:', todayRevenue);
+      console.log('  - monthRevenue:', monthRevenue);
+      console.log('  - totalRevenue:', totalRevenue);
+      console.log('  - totalSales:', totalSales);
+      
+      const result = {
         today: {
           orders: todayOrders.length,
           revenue: todayRevenue,
@@ -286,6 +338,9 @@ export const chartService = {
           products: products.length
         }
       };
+      
+      console.log('getDashboardStats: Final result =', result);
+      return result;
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       return {
@@ -299,6 +354,11 @@ export const chartService = {
   // Product-specific analytics
   getProductAnalytics: async (productId, period = '7d') => {
     try {
+      // Check if user is admin before making admin API calls
+      if (!checkAdminAccess()) {
+        return []; // Return empty data for non-admin users
+      }
+      
       const response = await orderService.getAllOrders();
       const orders = response.orders || [];
       

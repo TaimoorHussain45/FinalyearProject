@@ -4,6 +4,7 @@ import { IoSearch, IoClose, IoCartOutline, IoPersonOutline } from "react-icons/i
 import { useCart } from "../../Context/CartContext";
 import { productService } from "../../services/apiService";
 import { toast } from "react-toastify";
+import NotificationIcon from "./NotificationIcon";
 
 const Nav = () => {
   const { cartItems, isAuthenticated, userProfile, logout } = useCart();
@@ -52,7 +53,7 @@ const Nav = () => {
           </div>
 
           {/* Navigation Links */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-8 ml-12">
             <Link to="/shop" className="text-gray-700 hover:text-blue-600">Home</Link>
             <div className="relative group">
               <button className="text-gray-700 hover:text-blue-600 focus:outline-none flex items-center">
@@ -118,7 +119,7 @@ const Nav = () => {
             )}
           </div>
 
-          {/* Cart and Auth */}
+          {/* Cart, Notifications and Auth */}
           <div className="flex items-center space-x-4">
             {/* Cart */}
             <Link to="/cart" className="relative p-2 text-gray-700 hover:text-blue-600">
@@ -129,6 +130,9 @@ const Nav = () => {
                 </span>
               )}
             </Link>
+
+            {/* Notifications - Only show for authenticated users */}
+            {isAuthenticated && <NotificationIcon />}
 
             {/* Auth */}
             {isAuthenticated ? (
