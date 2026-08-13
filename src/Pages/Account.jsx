@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { authService } from '../services/apiService'; // Import authService
+import { authService } from '../services/apiService';
+import { withInFlightGuard } from '../utils/inFlightGuard';
 import { toast, ToastContainer } from 'react-toastify'; // Import toast and ToastContainer
 import 'react-toastify/dist/ReactToastify.css';
 import { IMAGE_BASE_URL } from "../constant/api"; // Import IMAGE_BASE_URL
@@ -45,7 +46,6 @@ const Account = () => {
       });
     } catch (error) {
       console.error('Error fetching profile:', error);
-      toast.error('Failed to fetch profile');
     } finally {
       setLoading(false);
     }
@@ -75,20 +75,23 @@ const Account = () => {
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    try {
-      const updateData = { ...formData };
-      if (profileImageFile) {
-        await authService.uploadProfileImage(profileImageFile);
-        toast.success('Profile image updated!');
+    const { skipped } = await withInFlightGuard('account-profile-update', async () => {
+      try {
+        const updateData = { ...formData };
+        if (profileImageFile) {
+          await authService.uploadProfileImage(profileImageFile);
+          toast.success('Profile image updated!');
+        }
+        const response = await authService.updateProfile(updateData);
+        setUserProfile(response.user);
+        setIsEditing(false);
+        toast.success('Profile updated successfully!');
+      } catch (error) {
+        console.error('Error updating profile:', error);
+        toast.error(error.response?.data?.message || 'Failed to update profile');
       }
-      const response = await authService.updateProfile(updateData);
-      setUserProfile(response.user);
-      setIsEditing(false);
-      toast.success('Profile updated successfully!');
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      toast.error(error.response?.data?.message || 'Failed to update profile');
-    }
+    });
+    if (skipped) return;
   };
 
   if (loading) {

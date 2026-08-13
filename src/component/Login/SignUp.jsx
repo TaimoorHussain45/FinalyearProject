@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { authService } from "../../services/apiService";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ const SignUp = () => {
   const [text, setText] = useState({ Name: "", Email: "", Password: "" });
   const [formError, setFormError] = useState({});
   const [response, setResponse] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const handleChange = (e) => {
@@ -44,6 +46,8 @@ const SignUp = () => {
     // Only proceed if no validation errors
     if (Object.keys(newErrors).length > 0) return;
 
+    if (isSubmitting) return;
+
     const userData = {
       username: text.Name,
       email: text.Email,
@@ -51,19 +55,24 @@ const SignUp = () => {
       role: "user", // Default to user role
     };
 
+    setIsSubmitting(true);
     try {
-      const data = await authService.register(userData);
-      
-      toast.success("Account created successfully! You can now sign in.");
-      setText({ Name: "", Email: "", Password: "" });
-      
-      // Navigate to sign in page
-      navigate("/SignIn");
-      
-      setResponse(data);
-      console.log("Registration successful");
+      const { skipped } = await withInFlightGuard('auth-register', async () => {
+        const data = await authService.register(userData);
+        
+        toast.success("Account created successfully! You can now sign in.");
+        setText({ Name: "", Email: "", Password: "" });
+        
+        navigate("/SignIn");
+        
+        setResponse(data);
+        console.log("Registration successful");
+      });
+      if (skipped) return;
     } catch (err) {
       // Error is already handled by the service
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -151,9 +160,10 @@ const SignUp = () => {
 
           <button
             type="submit"
-            className="w-full bg-primary-600 text-white py-2 px-4 rounded-md mt-5 hover:bg-primary-700 transition-colors"
+            disabled={isSubmitting}
+            className="w-full bg-primary-600 text-white py-2 px-4 rounded-md mt-5 hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Sign Up
+            {isSubmitting ? "Signing up..." : "Sign Up"}
           </button>
         </form>
 

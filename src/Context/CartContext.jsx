@@ -1,6 +1,7 @@
 // Context/CartContext.js
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { cartService } from "../services/apiService";
+import { withInFlightGuard, cartAddKey, cartRemoveKey } from "../utils/inFlightGuard";
 
 const CartContext = createContext();
 
@@ -64,31 +65,38 @@ export const CartProvider = ({ children }) => {
   }, [syncCartWithAuth]);
 
   const addToCart = useCallback(async (item) => {
-    try {
-      const payload = {
-        product: item.product || item.id,
-        quantity: item.quantity || item.count || 1,
-        selectedColor: item.selectedColor,
-        selectedSize: item.selectedSize,
-      };
-      if (!payload.product) {
-        console.error("No product ID provided to addToCart");
-        return;
+    const key = cartAddKey(item);
+    const { skipped } = await withInFlightGuard(key, async () => {
+      try {
+        const payload = {
+          product: item.product || item.id,
+          quantity: item.quantity || item.count || 1,
+          selectedColor: item.selectedColor,
+          selectedSize: item.selectedSize,
+        };
+        if (!payload.product) {
+          console.error("No product ID provided to addToCart");
+          return;
+        }
+        await cartService.addToCart(payload);
+        await fetchCart();
+      } catch {
+        // Error is already handled by the service
       }
-      await cartService.addToCart(payload);
-      await fetchCart();
-    } catch {
-      // Error is already handled by the service
-    }
+    });
+    return { skipped };
   }, [fetchCart]);
 
   const removeFromCart = useCallback(async (itemId) => {
-    try {
-      await cartService.removeFromCart(itemId);
-      await fetchCart();
-    } catch {
-      // Error is already handled by the service
-    }
+    const { skipped } = await withInFlightGuard(cartRemoveKey(itemId), async () => {
+      try {
+        await cartService.removeFromCart(itemId);
+        await fetchCart();
+      } catch {
+        // Error is already handled by the service
+      }
+    });
+    return { skipped };
   }, [fetchCart]);
 
   const clearCart = useCallback(async () => {

@@ -7,7 +7,9 @@ import { toast } from "react-toastify";
 import { FaUser, FaShoppingBag, FaHeart, FaStar, FaMapMarkerAlt, FaCog, FaBell, FaListAlt } from "react-icons/fa";
 import { useAuth } from "../../Context/AuthContext";
 import defaultAvatar from "/Images/profilePicture.jpeg";
+import { resolveProductImage, resolveProductImageUrl } from "../../utils/productImage";
 import { wishlistService } from "../../services/apiService";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
 
 const tabs = [
   { key: "dashboard", label: "Dashboard" },
@@ -210,18 +212,21 @@ const UserDashboard = () => {
 
   // Mark all notifications as read
   const handleMarkAllRead = async () => {
+    if (markingRead) return;
     setMarkingRead(true);
-    try {
-      await axios.put(`${BASE_URL}auth/notifications/read`, {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-      toast.success("All notifications marked as read");
-    } catch (err) {
-      toast.error("Failed to mark as read");
-    } finally {
-      setMarkingRead(false);
-    }
+    const { skipped } = await withInFlightGuard('notifications-mark-all-read', async () => {
+      try {
+        await axios.put(`${BASE_URL}auth/notifications/read`, {}, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+        toast.success("All notifications marked as read");
+      } catch (err) {
+        toast.error("Failed to mark as read");
+      }
+    });
+    setMarkingRead(false);
+    if (skipped) return;
   };
 
   // Unread count for tab label
@@ -233,22 +238,24 @@ const UserDashboard = () => {
   };
   const handleSettingsSubmit = async (e) => {
     e.preventDefault();
+    if (savingSettings) return;
     setSavingSettings(true);
-    try {
-      // Only send fields that changed
-      const payload = { ...settingsForm };
-      if (!payload.password) delete payload.password;
-      await axios.put(
-        `${BASE_URL}${Routes.USERPROFILE}`,
-        payload,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      toast.success("Profile updated successfully!");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to update profile");
-    } finally {
-      setSavingSettings(false);
-    }
+    const { skipped } = await withInFlightGuard('profile-settings-update', async () => {
+      try {
+        const payload = { ...settingsForm };
+        if (!payload.password) delete payload.password;
+        await axios.put(
+          `${BASE_URL}${Routes.USERPROFILE}`,
+          payload,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success("Profile updated successfully!");
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to update profile");
+      }
+    });
+    setSavingSettings(false);
+    if (skipped) return;
   };
 
   // Address form handlers
@@ -257,25 +264,28 @@ const UserDashboard = () => {
   };
   const handleAddressSubmit = async (e) => {
     e.preventDefault();
+    if (savingAddress) return;
     setSavingAddress(true);
-    try {
-      await axios.put(
-        `${BASE_URL}auth/address`,
-        {
-          street: addressForm.street,
-          city: addressForm.city,
-          state: addressForm.province,
-          postalCode: addressForm.postalCode,
-          country: addressForm.country,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      toast.success("Address updated successfully!");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to update address");
-    } finally {
-      setSavingAddress(false);
-    }
+    const { skipped } = await withInFlightGuard('profile-address-update', async () => {
+      try {
+        await axios.put(
+          `${BASE_URL}auth/address`,
+          {
+            street: addressForm.street,
+            city: addressForm.city,
+            state: addressForm.province,
+            postalCode: addressForm.postalCode,
+            country: addressForm.country,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success("Address updated successfully!");
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to update address");
+      }
+    });
+    setSavingAddress(false);
+    if (skipped) return;
   };
 
   // Fetch order details by ID
@@ -299,15 +309,18 @@ const UserDashboard = () => {
   // Delete review
   const handleDeleteReview = async (reviewId) => {
     if (!window.confirm("Are you sure you want to delete this review?")) return;
-    try {
-      await axios.delete(`${BASE_URL}${Routes.DELETEREVIEW}/${reviewId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Review deleted");
-      setReviews((prev) => prev.filter((r) => r._id !== reviewId));
-    } catch (err) {
-      toast.error("Failed to delete review");
-    }
+    const { skipped } = await withInFlightGuard(`review-delete:${reviewId}`, async () => {
+      try {
+        await axios.delete(`${BASE_URL}${Routes.DELETEREVIEW}/${reviewId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        toast.success("Review deleted");
+        setReviews((prev) => prev.filter((r) => r._id !== reviewId));
+      } catch (err) {
+        toast.error("Failed to delete review");
+      }
+    });
+    if (skipped) return;
   };
 
   // Refresh wishlist data
@@ -328,81 +341,75 @@ const UserDashboard = () => {
 
   // Remove item from wishlist
   const handleRemoveWishlist = async (productId) => {
-    try {
-      console.log("Removing product from wishlist:", productId); // Debug log
-      const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      console.log("Remove wishlist response:", response.data); // Debug log
-      
-      toast.success("Removed from wishlist");
-      
-      // Refresh the entire wishlist to ensure consistency
-      await refreshWishlist();
-    } catch (err) {
-      console.error("Error removing from wishlist:", err);
-      console.error("Error response:", err.response?.data); // Debug log
-      toast.error(err.response?.data?.message || "Failed to remove from wishlist");
-    }
+    const { skipped } = await withInFlightGuard(`wishlist-remove:${productId}`, async () => {
+      try {
+        const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        console.log("Remove wishlist response:", response.data);
+        
+        toast.success("Removed from wishlist");
+        await refreshWishlist();
+      } catch (err) {
+        console.error("Error removing from wishlist:", err);
+        console.error("Error response:", err.response?.data);
+        toast.error(err.response?.data?.message || "Failed to remove from wishlist");
+      }
+    });
+    if (skipped) return;
   };
 
   // Handle profile image upload
   const handleProfileImageChange = async (e) => {
     const file = e.target.files[0];
-    console.log("File selected:", file);
-    if (!file) return;
-    
-    console.log("File details:", {
-      name: file.name,
-      size: file.size,
-      type: file.type
-    });
+    if (!file || uploadingImage) return;
     
     setUploadingImage(true);
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-      console.log("FormData created, sending request to:", `${BASE_URL}auth/profile-image`);
-      
-      const res = await axios.post(
-        `${BASE_URL}auth/profile-image`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
+    const { skipped } = await withInFlightGuard('profile-image-upload', async () => {
+      try {
+        const formData = new FormData();
+        formData.append("image", file);
+        
+        const res = await axios.post(
+          `${BASE_URL}auth/profile-image`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        if (res.data.success) {
+          toast.success("Profile image updated!");
+          setUser((prev) => {
+            const updatedUser = { ...prev, profileImage: res.data.profileImage };
+            return updatedUser;
+          });
+        } else {
+          toast.error(res.data.message || "Failed to upload image");
         }
-      );
-      console.log("Profile image upload response:", res.data);
-      if (res.data.success) {
-        toast.success("Profile image updated!");
-        setUser((prev) => {
-          const updatedUser = { ...prev, profileImage: res.data.profileImage };
-          console.log("Updated user state:", updatedUser);
-          return updatedUser;
-        });
-      } else {
-        toast.error(res.data.message || "Failed to upload image");
+      } catch (err) {
+        console.error("Profile image upload error:", err);
+        toast.error(err.response?.data?.message || "Failed to upload image");
       }
-    } catch (err) {
-      console.error("Profile image upload error:", err);
-      console.error("Error response:", err.response?.data);
-      toast.error(err.response?.data?.message || "Failed to upload image");
-    } finally {
-      setUploadingImage(false);
-    }
+    });
+    setUploadingImage(false);
+    if (skipped) return;
   };
 
   // Clear all wishlist items
   const handleClearWishlist = async () => {
     if (!window.confirm("Are you sure you want to clear all items from your wishlist?")) return;
-    try {
-      await wishlistService.clearWishlist();
-      setWishlist([]);
-    } catch (err) {
-      // Error is already handled by the service
-    }
+    const { skipped } = await withInFlightGuard('wishlist-clear', async () => {
+      try {
+        await wishlistService.clearWishlist();
+        setWishlist([]);
+      } catch (err) {
+        // Error is already handled by the service
+      }
+    });
+    if (skipped) return;
   };
 
   if (loading) {
@@ -717,7 +724,7 @@ const UserDashboard = () => {
                                 <img
                                   src={
                                     item.product?.images?.[0]?.url 
-                                      ? `${IMAGE_BASE_URL}Images/${item.product.images[0].url}` 
+                                      ? resolveProductImage(item.product?.images?.[0]) 
                                       : "/placeholder-image.jpg"
                                   }
                                   alt={item.product?.title}
@@ -792,7 +799,7 @@ const UserDashboard = () => {
                           <img
                             src={
                               productImage 
-                                ? `${IMAGE_BASE_URL}Images/${productImage}` 
+                                ? resolveProductImageUrl(productImage) 
                                 : "/placeholder-image.jpg"
                             }
                             alt={productTitle}
@@ -844,7 +851,7 @@ const UserDashboard = () => {
                         <img
                           src={
                             review.product?.images?.[0]?.url 
-                              ? `${IMAGE_BASE_URL}Images/${review.product.images[0].url}` 
+                              ? resolveProductImage(review.product?.images?.[0]) 
                               : "/placeholder-image.jpg"
                           }
                           alt={review.product?.title}

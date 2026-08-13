@@ -4,6 +4,7 @@ import { FaStar, FaUser, FaCalendar, FaThumbsUp } from "react-icons/fa";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { Routes, BASE_URL } from "../../constant/api";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
 import { RATING_GOLD } from "../../config/theme.js";
 
 const Reviews = ({ productId }) => {
@@ -56,33 +57,37 @@ const Reviews = ({ productId }) => {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const response = await axios.post(
-        `${BASE_URL}${Routes.ADDREVIEW}`,
-        {
-          product: productId,
-          rating: newReview.rating,
-          title: newReview.title,
-          comment: newReview.comment,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+    if (submitting) return;
 
-      toast.success("Review submitted successfully!");
-      setNewReview({ rating: 0, title: "", comment: "" });
-      setShowReviewForm(false);
-      fetchReviews(); // Refresh reviews
-    } catch (error) {
-      console.error("Error submitting review:", error);
-      toast.error(error.response?.data?.message || "Failed to submit review");
-    } finally {
-      setSubmitting(false);
-    }
+    setSubmitting(true);
+    const { skipped } = await withInFlightGuard(`review-submit:${productId}`, async () => {
+      try {
+        await axios.post(
+          `${BASE_URL}${Routes.ADDREVIEW}`,
+          {
+            product: productId,
+            rating: newReview.rating,
+            title: newReview.title,
+            comment: newReview.comment,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        toast.success("Review submitted successfully!");
+        setNewReview({ rating: 0, title: "", comment: "" });
+        setShowReviewForm(false);
+        fetchReviews();
+      } catch (error) {
+        console.error("Error submitting review:", error);
+        toast.error(error.response?.data?.message || "Failed to submit review");
+      }
+    });
+    setSubmitting(false);
+    if (skipped) return;
   };
 
   // Calculate average rating

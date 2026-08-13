@@ -10,17 +10,18 @@ import {
   getTopSellingProducts,
 } from "../controllers/productController.js";
 import authMiddleware from "../middlewares/auth.js";
+import adminMiddleware from "../middlewares/adminMiddleware.js";
 import { uploadImage } from "../utils/fileUpload.js";
 import { uploadProductImage } from "../controllers/imageController.js";
 
 const router = express.Router();
 
 // Admin routes
-router.post("/upload-image", uploadImage, uploadProductImage);
+router.post("/upload-image", authMiddleware, adminMiddleware, uploadImage, uploadProductImage);
 
-router.post("/", authMiddleware, addProduct);
+router.post("/", authMiddleware, adminMiddleware, addProduct);
 router.delete("/:id", authMiddleware, deleteProduct);
-router.put("/:id", authMiddleware, updateProduct);
+router.put("/:id", authMiddleware, adminMiddleware, updateProduct);
 
 // Public routes
 router.get("/", getAllProducts);

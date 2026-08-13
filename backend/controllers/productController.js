@@ -449,19 +449,49 @@ export const updateProduct = async (req, res) => {
       });
     }
 
-    // Handle image updates if new images are provided
-    // if (req.body.images && req.body.images.length) {
-    //   // Delete old images from Cloudinary
-    //   // await Promise.all(product.images.map(img => deleteFromCloudinary(img.publicId)));
+    // Update images when provided (1 main + up to 3 sub)
+    if (req.body.images !== undefined) {
+      const { images } = req.body;
 
-    //   // Validate at least one primary image
-    //   const hasPrimaryImage = req.body.images.some((img) => img.isPrimary);
-    //   if (!hasPrimaryImage) {
-    //     req.body.images[0].isPrimary = true;
-    //   }
+      if (!Array.isArray(images) || images.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "At least one image is required",
+        });
+      }
 
-    //   product.images = req.body.images;
-    // }
+      if (images.length > 4) {
+        return res.status(400).json({
+          success: false,
+          message: "Maximum 4 images allowed (1 main + 3 sub images)",
+        });
+      }
+
+      const mainImages = images.filter((img) => img.isMain);
+      if (mainImages.length !== 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Exactly one main image is required",
+        });
+      }
+
+      for (let i = 0; i < images.length; i++) {
+        const img = images[i];
+        if (!img.url || !img.publicId) {
+          return res.status(400).json({
+            success: false,
+            message: `Image ${i + 1} must have both URL and public ID`,
+          });
+        }
+      }
+
+      product.images = images.map((img, index) => ({
+        url: img.url,
+        publicId: img.publicId,
+        isMain: Boolean(img.isMain),
+        order: img.isMain ? 0 : index,
+      }));
+    }
 
     // Update basic fields
     product.title = req.body.title || product.title;

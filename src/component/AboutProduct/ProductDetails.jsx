@@ -4,7 +4,10 @@ import axios from "axios";
 import Products from "./Products";
 import Reviews from "./Reviews";
 import FAQS from "./FAQS";
-import { Routes, BASE_URL, IMAGE_BASE_URL } from "../../constant/api";
+import { Routes, BASE_URL } from "../../constant/api";
+import { resolveProductImageUrl } from "../../utils/productImage";
+import { getProductPricing } from "../../utils/productPricing";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaHeart, FaPhone, FaEnvelope, FaWhatsapp, FaComments, FaTimes } from "react-icons/fa";
@@ -26,6 +29,7 @@ const ProductDetails = () => {
     message: ""
   });
   const [submittingContact, setSubmittingContact] = useState(false);
+  const [togglingWishlist, setTogglingWishlist] = useState(false);
   const token = localStorage.getItem("token");
 
   const getProductById = useCallback(async () => {
@@ -60,7 +64,11 @@ const ProductDetails = () => {
     if (productId) {
       getProductById();
     }
-  }, [productId]); // Remove getProductById from dependencies to prevent multiple calls
+  }, [productId, getProductById]);
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [productId]);
 
   // Check if product is in wishlist on mount (for logged-in users)
   useEffect(() => {
@@ -102,38 +110,43 @@ const ProductDetails = () => {
       return;
     }
 
-    try {
-      if (inWishlist) {
-        // Remove from wishlist
-        const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productData._id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        
-        if (response.data.success) {
-          setInWishlist(false);
-          toast.success("Removed from wishlist");
+    if (togglingWishlist) return;
+
+    setTogglingWishlist(true);
+    const { skipped } = await withInFlightGuard(`wishlist-toggle:${productData._id}`, async () => {
+      try {
+        if (inWishlist) {
+          const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productData._id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          
+          if (response.data.success) {
+            setInWishlist(false);
+            toast.success("Removed from wishlist");
+          } else {
+            toast.error(response.data.message || "Failed to remove from wishlist");
+          }
         } else {
-          toast.error(response.data.message || "Failed to remove from wishlist");
+          const response = await axios.post(`${BASE_URL}${Routes.ADDTOWISHLIST}`, 
+            { productId: productData._id }, 
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          
+          if (response.data.success) {
+            setInWishlist(true);
+            toast.success("Added to wishlist");
+          } else {
+            toast.error(response.data.message || "Failed to add to wishlist");
+          }
         }
-      } else {
-        // Add to wishlist
-        const response = await axios.post(`${BASE_URL}${Routes.ADDTOWISHLIST}`, 
-          { productId: productData._id }, 
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        
-        if (response.data.success) {
-          setInWishlist(true);
-          toast.success("Added to wishlist");
-        } else {
-          toast.error(response.data.message || "Failed to add to wishlist");
-        }
+      } catch (err) {
+        console.error("Wishlist error:", err);
+        const errorMessage = err.response?.data?.message || "Failed to update wishlist";
+        toast.error(errorMessage);
       }
-    } catch (err) {
-      console.error("Wishlist error:", err);
-      const errorMessage = err.response?.data?.message || "Failed to update wishlist";
-      toast.error(errorMessage);
-    }
+    });
+    setTogglingWishlist(false);
+    if (skipped) return;
   };
 
   // Contact Support Functions
@@ -187,19 +200,24 @@ const ProductDetails = () => {
   // Get all images for the product with proper URL construction
   const getProductImages = () => {
     if (productData?.images && productData.images.length > 0) {
-      return productData.images.map(img => ({
+      const sorted = [...productData.images].sort((a, b) => {
+        if (a.isMain && !b.isMain) return -1;
+        if (!a.isMain && b.isMain) return 1;
+        return (a.order ?? 0) - (b.order ?? 0);
+      });
+      return sorted.map((img) => ({
         ...img,
-        url: img.url.startsWith('http') ? img.url : `${IMAGE_BASE_URL}Images/${img.url}`
+        url: resolveProductImageUrl(img.url),
       }));
     }
-    // Fallback for old data structure
     if (productData?.imagePath) {
-      return [{ url: `${IMAGE_BASE_URL}Images/${productData.imagePath}`, isMain: true }];
+      return [{ url: resolveProductImageUrl(productData.imagePath), isMain: true }];
     }
     return [];
   };
 
   const productImages = getProductImages();
+  const pricing = getProductPricing(productData);
 
   if (loading) {
     return (
@@ -306,7 +324,7 @@ const ProductDetails = () => {
                     className="absolute top-6 right-6 z-20 focus:outline-none group"
                     onClick={handleWishlist}
                     title={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-                    disabled={!token}
+                    disabled={!token || togglingWishlist}
                   >
                     <div className="w-12 h-12 bg-white/90 hover:bg-red-50 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 group-hover:scale-110">
                       <FaHeart
@@ -414,22 +432,22 @@ const ProductDetails = () => {
                 <div className="mb-8">
                   <div className="flex items-baseline gap-4">
                     <span className="text-4xl font-bold text-gray-900 dark:text-gray-100">
-                      $ {productData.price?.toLocaleString()}
+                      $ {pricing.salePrice.toLocaleString()}
                     </span>
-                    {productData.discountPrice && (
+                    {pricing.hasDiscount && (
                       <>
                         <span className="text-2xl text-gray-400 line-through">
-                          $ {productData.discountPrice?.toLocaleString()}
+                          $ {pricing.originalPrice.toLocaleString()}
                         </span>
                         <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
-                          {Math.round(((productData.price - productData.discountPrice) / productData.price) * 100)}% OFF
+                          {pricing.discountPercent}% OFF
                         </span>
                       </>
                     )}
                   </div>
-                  {productData.discountPrice && (
+                  {pricing.hasDiscount && (
                     <p className="text-sm text-green-600 mt-2">
-                      You save $ {(productData.price - productData.discountPrice)?.toLocaleString()}
+                      You save $ {pricing.savings.toLocaleString()}
                     </p>
                   )}
                 </div>

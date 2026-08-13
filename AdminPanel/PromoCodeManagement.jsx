@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { promoCodeService } from '../src/services/apiService';
+import { withInFlightGuard } from '../src/utils/inFlightGuard';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { adminInput, adminSecondaryButton } from './adminStyles';
@@ -7,6 +8,7 @@ import { adminInput, adminSecondaryButton } from './adminStyles';
 const PromoCodeManagement = () => {
   const [promoCodes, setPromoCodes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingCode, setEditingCode] = useState(null);
   const [formData, setFormData] = useState({
@@ -65,28 +67,37 @@ const PromoCodeManagement = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    try {
-      const submitData = {
-        ...formData,
-        discountValue: parseFloat(formData.discountValue),
-        minimumOrderAmount: parseFloat(formData.minimumOrderAmount) || 0,
-        maximumDiscount: formData.maximumDiscount ? parseFloat(formData.maximumDiscount) : null,
-        usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : null,
-        applicableCategories: formData.applicableCategories ? formData.applicableCategories.split(',').map(cat => cat.trim()) : []
-      };
+    if (submitting) return;
 
-      if (editingCode) {
-        await promoCodeService.updatePromoCode(editingCode._id, submitData);
-      } else {
-        await promoCodeService.createPromoCode(submitData);
+    setSubmitting(true);
+    const { skipped } = await withInFlightGuard(
+      editingCode ? `promo-update:${editingCode._id}` : 'promo-create',
+      async () => {
+        try {
+          const submitData = {
+            ...formData,
+            discountValue: parseFloat(formData.discountValue),
+            minimumOrderAmount: parseFloat(formData.minimumOrderAmount) || 0,
+            maximumDiscount: formData.maximumDiscount ? parseFloat(formData.maximumDiscount) : null,
+            usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : null,
+            applicableCategories: formData.applicableCategories ? formData.applicableCategories.split(',').map(cat => cat.trim()) : []
+          };
+
+          if (editingCode) {
+            await promoCodeService.updatePromoCode(editingCode._id, submitData);
+          } else {
+            await promoCodeService.createPromoCode(submitData);
+          }
+          
+          resetForm();
+          fetchPromoCodes();
+        } catch (error) {
+          // Error handled by service
+        }
       }
-      
-      resetForm();
-      fetchPromoCodes();
-    } catch (error) {
-      // Error handled by service
-    }
+    );
+    setSubmitting(false);
+    if (skipped) return;
   };
 
   const handleEdit = (promoCode) => {

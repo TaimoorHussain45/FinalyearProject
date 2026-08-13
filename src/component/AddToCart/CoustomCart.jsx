@@ -1,7 +1,7 @@
 import React from "react";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { useCart } from "../../Context/CartContext";
-import { IMAGE_BASE_URL } from "../../constant/api";
+import { resolveProductImage } from "../../utils/productImage";
 
 const CoustomCart = () => {
   const { cartItems, removeFromCart, loading } = useCart();
@@ -33,11 +33,7 @@ const CoustomCart = () => {
               <div className="flex gap-3">
                 <div className="">
                   <img
-                    src={
-                      item.product?.images?.[0]?.url 
-                        ? `${IMAGE_BASE_URL}Images/${item.product.images[0].url}` 
-                        : '/placeholder-image.jpg'
-                    }
+                    src={resolveProductImage(item.product?.images?.[0]) || "/placeholder-image.jpg"}
                     alt={item.product?.title || 'Product'}
                     className="w-35 h-43 rounded object-cover"
                     onError={(e) => {

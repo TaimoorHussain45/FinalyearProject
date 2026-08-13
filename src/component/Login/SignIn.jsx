@@ -64,6 +64,8 @@ const SignIn = () => {
   
     if (!validateForm()) return;
   
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
   
     try {
@@ -76,8 +78,7 @@ const SignIn = () => {
     } catch (error) {
       console.error("Login error details:", error);
       console.error("Error response:", error.response);
-      
-      toast.error(error.response?.data?.message || error.message || "Login failed. Please try again.");
+      // Error toast is handled by authService.login
     } finally {
       setIsSubmitting(false);
     }
@@ -95,7 +96,7 @@ const SignIn = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-8">
+    <div className="grid place-content-center py-8 text-gray-900 dark:text-gray-100">
       <ToastContainer
         position="top-right"
         autoClose={5000}
@@ -109,11 +110,14 @@ const SignIn = () => {
         theme="colored"
       />
 
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-6 w-full max-w-md shadow-sm dark:shadow-gray-950/40">
-        <h1 className="font-bold text-2xl mb-6 text-gray-900 dark:text-gray-100">Sign in</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+      <div className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 rounded-[20px] py-5 px-6 w-80 shadow dark:shadow-gray-950/40">
+        <h1 className="font-bold text-2xl text-gray-900 dark:text-gray-100">Sign in</h1>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 mb-4">
+          Welcome back! Sign in to your account.
+        </p>
+        <form onSubmit={handleSubmit}>
+          <div className="mt-5">
+            <label htmlFor="email" className="text-gray-900 dark:text-gray-100">
               Email
             </label>
             <input
@@ -122,18 +126,18 @@ const SignIn = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 w-[90%] py-1 px-2 rounded-sm mt-1 ${
                 formErrors.email ? "border-red-500" : "border-gray-300 dark:border-gray-600"
               }`}
               placeholder="Enter your email"
             />
             {formErrors.email && (
-              <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>
+              <p className="text-red-600 text-sm mt-1">{formErrors.email}</p>
             )}
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+          <div className="mt-5">
+            <label htmlFor="password" className="text-gray-900 dark:text-gray-100">
               Password
             </label>
             <div className="relative">
@@ -143,7 +147,7 @@ const SignIn = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10 ${
+                className={`border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 w-[90%] py-1 px-2 rounded-sm mt-1 pr-8 ${
                   formErrors.password ? "border-red-500" : "border-gray-300 dark:border-gray-600"
                 }`}
                 placeholder="Enter your password"
@@ -151,15 +155,15 @@ const SignIn = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
             {formErrors.password && (
-              <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>
+              <p className="text-red-600 text-sm mt-1">{formErrors.password}</p>
             )}
-            <div className="flex justify-end mt-1">
+            <div className="flex justify-end mt-1 w-[90%]">
               <Link
                 to="/forgot-password"
                 className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300"
@@ -169,29 +173,21 @@ const SignIn = () => {
             </div>
           </div>
 
-          
-
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-primary-600 text-white py-2 px-4 rounded-md mt-5 hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-
-
-        <div className="mt-6 space-y-3">
-          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
-            Don't have an account?{" "}
-            <Link to="/SignUp" className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">
-              Sign up
-            </Link>
-          </p>
-          
-
-        </div>
+        <p className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+          Don't have an account?{" "}
+          <Link to="/SignUp" className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">
+            Sign up
+          </Link>
+        </p>
       </div>
     </div>
   );

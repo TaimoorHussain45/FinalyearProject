@@ -18,16 +18,20 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
  * @param {string} defaultValue - Default value if not found
  * @returns {string} Environment variable value or default
  */
-function getEnvVar(varName, defaultValue = null) {
+function getEnvVar(varName, defaultValue) {
   const value = process.env[varName];
-  
-  if (!value && !defaultValue) {
-    throw new Error(
-      `❌ CRITICAL: Environment variable "${varName}" is required but not set in .env file`
-    );
+
+  if (value) {
+    return value;
   }
-  
-  return value || defaultValue;
+
+  if (arguments.length > 1) {
+    return defaultValue;
+  }
+
+  throw new Error(
+    `❌ CRITICAL: Environment variable "${varName}" is required but not set in .env file`
+  );
 }
 
 // Validate critical variables on app startup
@@ -81,6 +85,11 @@ const config = {
   // Stripe Payment
   STRIPE_SECRET_KEY: getEnvVar('STRIPE_SECRET_KEY', null),
   STRIPE_PUBLISHABLE_KEY: getEnvVar('STRIPE_PUBLISHABLE_KEY', null),
+
+  // Cloudinary
+  CLOUDINARY_CLOUD_NAME: getEnvVar('CLOUDINARY_CLOUD_NAME', null),
+  CLOUDINARY_API_KEY: getEnvVar('CLOUDINARY_API_KEY', null),
+  CLOUDINARY_API_SECRET: getEnvVar('CLOUDINARY_API_SECRET', null),
   
   // Security & Rate Limiting
   MAX_LOGIN_ATTEMPTS: parseInt(getEnvVar('MAX_LOGIN_ATTEMPTS', '5'), 10),
@@ -118,5 +127,18 @@ if (config.isProduction) {
 
 console.log('✅ Environment configuration validated successfully');
 console.log(`📝 Running in ${config.NODE_ENV} mode on port ${config.PORT}`);
+
+const stripeSecretKey = config.STRIPE_SECRET_KEY;
+if (!stripeSecretKey) {
+  console.warn('⚠️  STRIPE_SECRET_KEY is not set — Stripe payments are disabled');
+} else if (/your_stripe|placeholder|here/i.test(stripeSecretKey)) {
+  console.warn('⚠️  STRIPE_SECRET_KEY is still a placeholder — set sk_test_... from Stripe Dashboard');
+} else if (stripeSecretKey.startsWith('sk_live_')) {
+  console.error('❌ STRIPE_SECRET_KEY is a LIVE key — use sk_test_ keys for this project');
+} else if (!stripeSecretKey.startsWith('sk_test_')) {
+  console.warn('⚠️  STRIPE_SECRET_KEY does not start with sk_test_ — expected test-mode key');
+} else {
+  console.log('✅ Stripe configured in TEST mode (sk_test_*)');
+}
 
 export default config;

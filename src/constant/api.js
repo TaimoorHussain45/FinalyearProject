@@ -60,6 +60,7 @@ export const Routes = {
   ADDTOWISHLIST: "wishlist/add",
   REMOVEFROMWISHLIST: "wishlist/remove",
   CLEARWISHLIST: "wishlist/clear",
+  CHECKWISHLISTITEM: "wishlist/check",
   
   // Review routes
   REVIEWS: "reviews",

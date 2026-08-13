@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { orderService } from '../../services/apiService';
+import { withInFlightGuard } from '../../utils/inFlightGuard';
 import { toast } from 'react-toastify';
 import { CheckCircle, Package, Truck, CreditCard } from 'lucide-react';
-import { IMAGE_BASE_URL } from '../../constant/api';
+import { resolveProductImage } from '../../utils/productImage';
 import 'react-toastify/dist/ReactToastify.css';
 
 const OrderConfirmation = () => {
@@ -75,22 +76,24 @@ const OrderConfirmation = () => {
   };
 
   const handleRefund = async () => {
-    if (!order || !order.paymentInfo?.transactionId) return;
+    if (!order || !order.paymentInfo?.transactionId || isRefunding) return;
     setIsRefunding(true);
-    try {
-      const refundAmount = order.total?.toFixed(2) || '0.00';
-      await orderService.refundPayPal({
-        captureId: order.paymentInfo.transactionId,
-        amount: refundAmount,
-        currency: 'USD',
-      });
-      toast.success('Refund processed successfully!');
-      fetchOrderDetails(); // Optionally refresh order status
-    } catch {
-      toast.error('Failed to process refund.');
-    } finally {
-      setIsRefunding(false);
-    }
+    const { skipped } = await withInFlightGuard(`order-refund:${orderId}`, async () => {
+      try {
+        const refundAmount = order.total?.toFixed(2) || '0.00';
+        await orderService.refundPayPal({
+          captureId: order.paymentInfo.transactionId,
+          amount: refundAmount,
+          currency: 'USD',
+        });
+        toast.success('Refund processed successfully!');
+        fetchOrderDetails();
+      } catch {
+        toast.error('Failed to process refund.');
+      }
+    });
+    setIsRefunding(false);
+    if (skipped) return;
   };
 
   if (loading) {
@@ -161,7 +164,7 @@ const OrderConfirmation = () => {
                     <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0">
                       {item.product?.images?.[0]?.url && (
                         <img
-                          src={`${IMAGE_BASE_URL}Images/${item.product.images[0].url}`}
+                          src={resolveProductImage(item.product?.images?.[0])}
                           alt={item.product.title}
                           className="w-full h-full object-cover rounded-lg"
                         />

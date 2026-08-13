@@ -36,9 +36,10 @@ import OurProducts from "./Pages/OurProducts";
 import About from "./Pages/About";
 import Blog from "./Pages/Blog";
 import CustomerSupport from "./Pages/CustomerSupport";
-import FreeEbooks from "./Pages/FreeEbooks";
-import DevelopmentTutorial from "./Pages/DevelopmentTutorial";
-import YouTubePlaylist from "./Pages/YouTubePlaylist";
+import Features from "./Pages/Features";
+import DeliveryDetails from "./Pages/DeliveryDetails";
+import TermsConditions from "./Pages/TermsConditions";
+import PrivacyPolicy from "./Pages/PrivacyPolicy";
 
 // ============================================
 // AUTH PAGES
@@ -414,6 +415,12 @@ const AppContent = () => {
           {/* About Us */}
           <Route path="/about" element={<About />} />
 
+          {/* Company & info pages */}
+          <Route path="/Features" element={<Features />} />
+          <Route path="/DeliveryDetails" element={<DeliveryDetails />} />
+          <Route path="/TermsConditions" element={<TermsConditions />} />
+          <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
+
           {/* Blog */}
           <Route path="/Blog" element={<Blog />} />
 
@@ -421,24 +428,30 @@ const AppContent = () => {
           <Route path="/contact" element={<CustomerSupport />} />
           <Route path="/CustomerSupport" element={<CustomerSupport />} />
 
-          {/* Free Resources */}
-          <Route path="/FreeEbooks" element={<FreeEbooks />} />
-
-          {/* Development Tutorial */}
-          <Route path="/DevelopmentTutorial" element={<DevelopmentTutorial />} />
-
-          {/* YouTube Playlist */}
-          <Route path="/YouTubePlaylist" element={<YouTubePlaylist />} />
-
           {/* ========================================
               MANAGEMENT ROUTES (Review & Organize)
               ======================================== */}
 
           {/* Note: These routes should be reviewed - consider consolidating
               or moving to admin panel if they are admin-only */}
-          <Route path="/order-management" element={<OrderManagement />} />
-          <Route path="/inventory-management" element={<InventoryManagement />} />
-          <Route path="/payment-management" element={<PaymentManagement />} />
+          <Route
+            path="/order-management"
+            element={
+              <ProtectedRoute element={<OrderManagement />} requiredRole="admin" />
+            }
+          />
+          <Route
+            path="/inventory-management"
+            element={
+              <ProtectedRoute element={<InventoryManagement />} requiredRole="admin" />
+            }
+          />
+          <Route
+            path="/payment-management"
+            element={
+              <ProtectedRoute element={<PaymentManagement />} requiredRole="admin" />
+            }
+          />
 
           {/* Legacy Routes - Consider cleanup */}
           <Route path="/Reviews" element={<AboutUser />} />

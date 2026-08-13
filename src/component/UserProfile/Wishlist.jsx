@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { wishlistService } from "../../services/apiService";
-import { IMAGE_BASE_URL } from "../../constant/api";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
+import { resolveProductImageUrl } from "../../utils/productImage";
 
 const Wishlist = () => {
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
 
   const fetchWishlist = async () => {
     setLoading(true);
@@ -26,12 +28,18 @@ const Wishlist = () => {
   };
 
   const removeFromWishlist = async (productId) => {
-    try {
-      await wishlistService.removeFromWishlist(productId);
-      fetchWishlist(); // Refresh the list
-    } catch (err) {
-      console.error("Error removing from wishlist:", err);
-    }
+    if (removingId === productId) return;
+    setRemovingId(productId);
+    const { skipped } = await withInFlightGuard(`wishlist-remove:${productId}`, async () => {
+      try {
+        await wishlistService.removeFromWishlist(productId);
+        fetchWishlist();
+      } catch (err) {
+        console.error("Error removing from wishlist:", err);
+      }
+    });
+    setRemovingId(null);
+    if (skipped) return;
   };
 
   useEffect(() => {
@@ -66,11 +74,7 @@ const Wishlist = () => {
               <div key={productId} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                 <div className="flex flex-col h-full">
                   <img
-                    src={
-                      productImage 
-                        ? `${IMAGE_BASE_URL}Images/${productImage}` 
-                        : "/placeholder-image.jpg"
-                    }
+                    src={resolveProductImageUrl(productImage) || "/placeholder-image.jpg"}
                     alt={productTitle}
                     className="w-full h-32 object-cover rounded mb-3"
                     onError={(e) => {
@@ -93,10 +97,11 @@ const Wishlist = () => {
                       View Details
                     </button>
                     <button
-                      className="px-3 py-2 bg-red-500 text-white rounded hover:bg-red-700 text-sm font-medium"
+                      className="px-3 py-2 bg-red-500 text-white rounded hover:bg-red-700 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={() => removeFromWishlist(productId)}
+                      disabled={removingId === productId}
                     >
-                      Remove
+                      {removingId === productId ? "Removing..." : "Remove"}
                     </button>
                   </div>
                 </div>

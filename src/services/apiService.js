@@ -498,7 +498,6 @@ export const paymentService = {
   confirmPayment: async (paymentData) => {
     try {
       const response = await api.post(Routes.CONFIRMPAYMENT, paymentData);
-      toast.success('Payment confirmed successfully');
       return response.data;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to confirm payment');

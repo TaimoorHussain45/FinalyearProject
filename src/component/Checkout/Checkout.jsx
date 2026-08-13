@@ -3,13 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../Context/CartContext';
 import { useAuth } from '../../Context/AuthContext';
 import { orderService, paymentService } from '../../services/apiService';
+import { withInFlightGuard } from '../../utils/inFlightGuard';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Elements, useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { STRIPE_PUBLISHABLE_KEY } from '../../constant/api';
 
-const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
+const isTestPublishableKey = STRIPE_PUBLISHABLE_KEY.startsWith('pk_test_');
+const isLivePublishableKey = STRIPE_PUBLISHABLE_KEY.startsWith('pk_live_');
+const hasStripeKey = isTestPublishableKey;
+
+const stripePromise = hasStripeKey ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 const labelClass = "block text-sm font-medium mb-1 text-gray-900 dark:text-gray-100";
 const inputClass = "w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500";
@@ -38,6 +43,15 @@ const CheckoutFormContent = ({
   const navigate = useNavigate();
   const { clearCart } = useCart();
 
+  const cancelPendingOrder = async (orderId, notes = 'Payment was not completed') => {
+    if (!orderId) return;
+    try {
+      await orderService.cancelOrder(orderId, 'payment_failed', notes);
+    } catch (cancelError) {
+      console.error('Failed to cancel pending order after payment failure:', cancelError);
+    }
+  };
+
   const validateForm = () => {
     const errors = [];
 
@@ -65,6 +79,8 @@ const CheckoutFormContent = ({
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
 
+    if (isProcessing) return;
+
     const errors = validateForm();
     if (errors.length > 0) {
       errors.forEach(error => toast.error(error));
@@ -76,13 +92,27 @@ const CheckoutFormContent = ({
       return;
     }
 
-    if (!stripe || !elements) {
+    const allowDevPaymentBypass =
+      import.meta.env.DEV && import.meta.env.VITE_ALLOW_DEV_PAYMENT === "true";
+
+    if (STRIPE_PUBLISHABLE_KEY && isLivePublishableKey) {
+      toast.error('Live Stripe keys are not allowed in this environment. Use pk_test_ keys.');
+      return;
+    }
+
+    if (!hasStripeKey && !allowDevPaymentBypass) {
+      toast.error('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to your frontend .env file.');
+      return;
+    }
+
+    if (hasStripeKey && (!stripe || !elements)) {
       toast.error('Payment system is not ready. Please try again.');
       return;
     }
 
     setIsProcessing(true);
 
+    const { skipped } = await withInFlightGuard('checkout-submit', async () => {
     try {
       console.log('Starting order submission...');
       console.log('Cart items:', cartItems);
@@ -127,9 +157,7 @@ const CheckoutFormContent = ({
       
       const orderId = orderRes.order._id;
       
-      // For testing: allow a safe development fallback when Stripe is not configured.
-      const hasStripeKey = Boolean(STRIPE_PUBLISHABLE_KEY);
-      if (!hasStripeKey && import.meta.env.DEV) {
+      if (!hasStripeKey && allowDevPaymentBypass) {
         console.log('Development mode: Stripe not configured; skipping payment for testing');
         toast.success('Order placed successfully! (Payment skipped in development mode)');
         clearCart();
@@ -168,10 +196,12 @@ const CheckoutFormContent = ({
         console.log('Payment intent created:', paymentIntentRes);
       } catch (paymentError) {
         console.error('Payment intent creation failed:', paymentError);
-        // If payment intent creation fails, still show order confirmation
-        toast.warning('Order was created but payment setup failed. You can view your order details.');
-        clearCart();
-        navigate(`/order-confirmation/${orderId}`);
+        await cancelPendingOrder(orderId, 'Stripe payment setup failed');
+        toast.error(
+          paymentError.response?.data?.message ||
+            paymentError.response?.data?.error ||
+            'Payment setup failed. Your order was cancelled — please try again.'
+        );
         return;
       }
 
@@ -200,6 +230,7 @@ const CheckoutFormContent = ({
 
       if (paymentResult.error) {
         console.error('Payment error:', paymentResult.error);
+        await cancelPendingOrder(orderId, paymentResult.error.message);
         toast.error(paymentResult.error.message);
         setIsProcessing(false);
         return;
@@ -207,6 +238,7 @@ const CheckoutFormContent = ({
 
       if (paymentResult.paymentIntent.status !== 'succeeded') {
         console.error('Payment not successful:', paymentResult.paymentIntent.status);
+        await cancelPendingOrder(orderId, `Payment status: ${paymentResult.paymentIntent.status}`);
         toast.error('Payment not successful');
         setIsProcessing(false);
         return;
@@ -242,10 +274,9 @@ const CheckoutFormContent = ({
       
       // Check if order was created successfully but payment failed
       if (error.response?.data?.orderId || error.response?.data?.order?._id) {
-        const orderId = error.response.data.orderId || error.response.data.order._id;
-        toast.warning('Order was created but payment failed. You can view your order details.');
-        clearCart();
-        navigate(`/order-confirmation/${orderId}`);
+        const failedOrderId = error.response.data.orderId || error.response.data.order._id;
+        await cancelPendingOrder(failedOrderId, 'Checkout failed before payment completed');
+        toast.error('Payment failed. Your order was cancelled — please try again.');
         return;
       }
       
@@ -258,6 +289,11 @@ const CheckoutFormContent = ({
         toast.error('Failed to place order. Please try again.');
       }
     } finally {
+      setIsProcessing(false);
+    }
+    });
+
+    if (skipped) {
       setIsProcessing(false);
     }
   };
@@ -588,19 +624,21 @@ const Checkout = () => {
 
   // Handle promo code application
   const handleApplyPromoCode = async () => {
-    if (!promoCode.trim()) return;
+    if (!promoCode.trim() || isValidatingPromo) return;
 
     setIsValidatingPromo(true);
-    try {
-      const response = await orderService.validatePromoCode(promoCode, subtotal);
-      setAppliedPromo(response.promoCode);
-      setPromoCode('');
-      toast.success('Promo code applied successfully!');
-    } catch {
-      // Error handled by service
-    } finally {
-      setIsValidatingPromo(false);
-    }
+    const { skipped } = await withInFlightGuard('checkout-promo', async () => {
+      try {
+        const response = await orderService.validatePromoCode(promoCode, subtotal);
+        setAppliedPromo(response.promoCode);
+        setPromoCode('');
+        toast.success('Promo code applied successfully!');
+      } catch {
+        // Error handled by service
+      }
+    });
+    setIsValidatingPromo(false);
+    if (skipped) return;
   };
 
   const handleRemovePromoCode = () => {

@@ -7,6 +7,8 @@ import { productService } from "../../services/apiService";
 import { toast } from "react-toastify";
 import NotificationIcon from "./NotificationIcon";
 import ThemeToggle from "./ThemeToggle";
+import { IMAGE_BASE_URL } from "../../constant/api";
+import { resolveProductImage } from "../../utils/productImage";
 
 const Nav = () => {
   const { cartItems } = useCart();
@@ -108,7 +110,7 @@ const Nav = () => {
                     className="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
                   >
                                          <img
-                       src={`http://localhost:5000/Images/${product.images[0]}`}
+                       src={resolveProductImage(product.images?.[0]) || "/placeholder-image.jpg"}
                        alt={product.title}
                        className="w-12 h-12 object-cover rounded-md mr-3"
                      />
@@ -145,7 +147,7 @@ const Nav = () => {
                 <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
                                      {user?.profileImage ? (
                      <img
-                       src={`http://localhost:5000/Images/${user.profileImage}`}
+                       src={`${IMAGE_BASE_URL}Images/${user.profileImage}`}
                        alt="Profile"
                        className="w-8 h-8 rounded-full object-cover"
                      />

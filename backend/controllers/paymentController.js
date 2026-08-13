@@ -2,18 +2,25 @@ import Payment from "../models/Payment.js";
 import Order from "../models/Order.js";
 import User from "../models/User.js";
 import Stripe from "stripe";
+import config from "../config/environment.js";
 
 // Initialize Stripe lazily to ensure env vars are loaded
 let stripeInstance = null;
 
 const getStripe = () => {
   if (!stripeInstance) {
-    if (!process.env.STRIPE_SECRET_KEY) {
+    const secretKey = config.STRIPE_SECRET_KEY;
+    if (!secretKey) {
       throw new Error(
         "STRIPE_SECRET_KEY is not defined in environment variables"
       );
     }
-    stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    if (secretKey.startsWith("sk_live_")) {
+      throw new Error(
+        "STRIPE_SECRET_KEY is a live key — use sk_test_ keys for development"
+      );
+    }
+    stripeInstance = new Stripe(secretKey, {
       apiVersion: "2023-08-16", // Specify API version for stability
     });
   }

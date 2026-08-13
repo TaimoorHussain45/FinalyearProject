@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Search, UserPlus, Mail, Calendar } from "react-feather";
 import { toast } from "react-toastify";
 import { adminService } from "../src/services/apiService";
+import { withInFlightGuard } from "../src/utils/inFlightGuard";
 import { adminInput, adminCardHeader, adminTableRow, adminTableHeader } from "./adminStyles";
 
 export const UsersOverview = () => {
@@ -79,25 +80,29 @@ export const UsersOverview = () => {
 
   const handleDeleteUser = async (userId, username) => {
     if (window.confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
-      try {
-        await adminService.deleteUser(userId);
-        toast.success(`User ${username} deleted successfully`);
-        fetchUsers(); // Refresh the user list
-      } catch (error) {
-        console.error('Error deleting user:', error);
-      }
+      const { skipped } = await withInFlightGuard(`admin-delete-user:${userId}`, async () => {
+        try {
+          await adminService.deleteUser(userId);
+          fetchUsers();
+        } catch (error) {
+          console.error('Error deleting user:', error);
+        }
+      });
+      if (skipped) return;
     }
   };
 
   const handleDeleteAllCustomers = async () => {
     if (window.confirm('Are you sure you want to delete ALL customers? This action cannot be undone and will only delete users with role "user".')) {
-      try {
-        await adminService.deleteAllCustomers();
-        toast.success('All customers deleted successfully');
-        fetchUsers(); // Refresh the user list
-      } catch (error) {
-        console.error('Error deleting customers:', error);
-      }
+      const { skipped } = await withInFlightGuard('admin-delete-all-customers', async () => {
+        try {
+          await adminService.deleteAllCustomers();
+          fetchUsers();
+        } catch (error) {
+          console.error('Error deleting customers:', error);
+        }
+      });
+      if (skipped) return;
     }
   };
 

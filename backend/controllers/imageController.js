@@ -1,4 +1,5 @@
-// controllers/imageController.js
+import cloudinary from "../utils/cloudinary.js";
+
 export const uploadProductImage = async (req, res) => {
   try {
     if (!req.file) {
@@ -8,15 +9,19 @@ export const uploadProductImage = async (req, res) => {
       });
     }
 
-    console.log("Uploaded file:", req.file);
-    console.log("File path:", req.file.path);
-    console.log("File filename:", req.file.filename);
+    const publicId = req.file.filename;
+    let imageUrl = req.file.path;
+
+    // Ensure we always return the full Cloudinary secure_url, not public_id
+    if (!imageUrl?.startsWith("http")) {
+      imageUrl = cloudinary.url(publicId, { secure: true });
+    }
 
     res.status(200).json({
       success: true,
       message: "Image uploaded successfully",
-      imagePath: `/uploads/${req.file.filename}`, // Return full relative path
-      imagePublicId: req.file.filename,
+      imageUrl,
+      imagePublicId: publicId,
     });
   } catch (error) {
     console.error("Image upload error:", error);
