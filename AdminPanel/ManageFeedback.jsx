@@ -77,14 +77,14 @@ const ManageFeedback = () => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
       <div className="p-5 border-b">
         <h3 className="text-lg font-semibold">Feedback Management</h3>
       </div>
       <div className="p-5">
         {/* Search */}
         <div className="flex items-center space-x-2 mb-6">
-          <Search className="h-4 w-4 text-gray-400" />
+          <Search className="h-4 w-4 text-gray-400 dark:text-gray-500" />
           <input
             type="text"
             placeholder="Search feedback..."
@@ -102,7 +102,7 @@ const ManageFeedback = () => {
                 <div>
                   <div className="flex items-center space-x-2 mb-1">
                     <span className="font-medium">{feedback.user?.username || "-"}</span>
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">
                       ({feedback.user?.email || "-"})
                     </span>
                   </div>
@@ -114,17 +114,17 @@ const ManageFeedback = () => {
                   <span
                     className={`text-xs px-2 py-1 rounded-full ${
                       feedback.status === "resolved"
-                        ? "bg-green-100 text-green-800"
-                        : "bg-yellow-100 text-yellow-800"
+                        ? "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300"
+                        : "bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300"
                     }`}
                   >
                     {feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}
                   </span>
-                  <span className="text-sm text-gray-500">{new Date(feedback.createdAt).toLocaleDateString()}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">{new Date(feedback.createdAt).toLocaleDateString()}</span>
                 </div>
               </div>
 
-              <p className="text-gray-700 mb-4">{feedback.message}</p>
+              <p className="text-gray-700 dark:text-gray-300 mb-4">{feedback.message}</p>
 
               <div className="flex space-x-2">
                 <select
@@ -137,7 +137,7 @@ const ManageFeedback = () => {
                 </select>
                 <button
                   onClick={() => handleDelete(feedback._id)}
-                  className="inline-flex items-center justify-center rounded-md border border-gray-300 px-2 py-1 text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

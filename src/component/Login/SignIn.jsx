@@ -3,8 +3,7 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { authService } from "../../services/apiService";
-import { useCart } from "../../Context/CartContext";
+import { useAuth } from "../../Context/AuthContext";
 
 const SignIn = () => {
   const [formData, setFormData] = useState({ 
@@ -17,40 +16,19 @@ const SignIn = () => {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   const navigate = useNavigate();
-  const { refreshAuth } = useCart();
+  const { login, isAuthenticated, user, isLoading } = useAuth();
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   useEffect(() => {
-    const checkAuth = () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userData = localStorage.getItem("userData");
-        
-        if (token && userData) {
-                     try {
-             const parsedUserData = JSON.parse(userData);
-             if (parsedUserData.role === 'admin') {
-               navigate("/AdminPanel");
-             } else {
-               navigate("/Shop");
-             }
-          } catch (parseError) {
-            console.error("Error parsing user data:", parseError);
-            localStorage.removeItem("userData");
-            localStorage.removeItem("token");
-            localStorage.removeItem("userRole");
-          }
-        }
-      } catch (error) {
-        console.error("Authentication check error:", error);
-      } finally {
-        setIsCheckingAuth(false);
-      }
-    };
+    if (isLoading) return;
 
-    checkAuth();
-  }, [navigate]);
+    if (isAuthenticated && user) {
+      navigate(user.role === "admin" ? "/AdminPanel" : "/Shop", { replace: true });
+    } else {
+      setIsCheckingAuth(false);
+    }
+  }, [isAuthenticated, user, isLoading, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -89,48 +67,12 @@ const SignIn = () => {
     setIsSubmitting(true);
   
     try {
-      console.log("Attempting login with:", { email: formData.email, password: formData.password });
-      
-      const response = await authService.login(formData);
-      
-      // Debug: log full response
-      console.log("Full API response:", response);
-      
-      if (!response || !response.token || !response.user) {
-        throw new Error("Invalid response structure from server");
-      }
-  
-      // Store authentication data
-      localStorage.setItem("token", response.token);
-      console.log("Token stored:", response.token);
-      console.log("Token length:", response.token.length);
-      console.log("User data:", response.user);
-      
-      localStorage.setItem("userData", JSON.stringify(response.user));
-      localStorage.setItem("userRole", response.user.role);
-      
-      // Verify storage
-      const storedToken = localStorage.getItem("token");
-      const storedUserData = localStorage.getItem("userData");
-      console.log("Stored token verification:", storedToken ? storedToken.substring(0, 20) + "..." : "null");
-      console.log("Stored user data verification:", storedUserData);
-      
+      const response = await login(formData);
+
       toast.success(`Welcome back, ${response.user.username}!`);
-      
-      // Update auth context
-      refreshAuth();
-      
-      // Dispatch auth change event
-      window.dispatchEvent(new Event('authChange'));
-      
-      // Navigate based on user role
-      const targetPath = response.user.role === 'admin' 
-        ? "/AdminPanel" 
-        : "/Shop";
-      
-      console.log("Navigating to:", targetPath);
+
+      const targetPath = response.user.role === "admin" ? "/AdminPanel" : "/Shop";
       navigate(targetPath, { replace: true });
-      
     } catch (error) {
       console.error("Login error details:", error);
       console.error("Error response:", error.response);
@@ -143,17 +85,17 @@ const SignIn = () => {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-600">Loading...</p>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-8">
       <ToastContainer
         position="top-right"
         autoClose={5000}
@@ -164,14 +106,14 @@ const SignIn = () => {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme="colored"
       />
 
-      <div className="bg-white border border-gray-200 rounded-xl p-6 w-full max-w-md shadow-sm">
-        <h1 className="font-bold text-2xl mb-6">Sign in</h1>
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-6 w-full max-w-md shadow-sm dark:shadow-gray-950/40">
+        <h1 className="font-bold text-2xl mb-6 text-gray-900 dark:text-gray-100">Sign in</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
               Email
             </label>
             <input
@@ -180,8 +122,8 @@ const SignIn = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                formErrors.email ? "border-red-500" : "border-gray-300"
+              className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                formErrors.email ? "border-red-500" : "border-gray-300 dark:border-gray-600"
               }`}
               placeholder="Enter your email"
             />
@@ -191,7 +133,7 @@ const SignIn = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
               Password
             </label>
             <div className="relative">
@@ -201,15 +143,15 @@ const SignIn = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10 ${
-                  formErrors.password ? "border-red-500" : "border-gray-300"
+                className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10 ${
+                  formErrors.password ? "border-red-500" : "border-gray-300 dark:border-gray-600"
                 }`}
                 placeholder="Enter your password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
@@ -220,7 +162,7 @@ const SignIn = () => {
             <div className="flex justify-end mt-1">
               <Link
                 to="/forgot-password"
-                className="text-sm text-blue-600 hover:text-blue-500"
+                className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300"
               >
                 Forgot password?
               </Link>
@@ -232,7 +174,7 @@ const SignIn = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
           </button>
@@ -241,9 +183,9 @@ const SignIn = () => {
 
 
         <div className="mt-6 space-y-3">
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
             Don't have an account?{" "}
-            <Link to="/SignUp" className="font-medium text-blue-600 hover:text-blue-500">
+            <Link to="/SignUp" className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">
               Sign up
             </Link>
           </p>

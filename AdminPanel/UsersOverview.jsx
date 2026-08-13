@@ -49,24 +49,24 @@ export const UsersOverview = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case "active":
-        return "bg-green-100 text-green-800";
+        return "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300";
       case "inactive":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300";
       case "suspended":
-        return "bg-red-100 text-red-800";
+        return "bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100";
     }
   };
 
   const getRoleColor = (role) => {
     switch (role) {
       case "admin":
-        return "bg-purple-100 text-purple-800";
+        return "bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300";
       case "user":
-        return "bg-blue-100 text-blue-800";
+        return "bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100";
     }
   };
 
@@ -121,11 +121,11 @@ export const UsersOverview = () => {
       {/* User Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Users */}
-        <div className="bg-white rounded-lg shadow-md border p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Users</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Users</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {userStats.total}
               </p>
             </div>
@@ -134,10 +134,10 @@ export const UsersOverview = () => {
         </div>
 
         {/* Active Users */}
-        <div className="bg-white rounded-lg shadow-md border p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Active Users</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Active Users</p>
               <p className="text-2xl font-bold text-green-600">
                 {userStats.active}
               </p>
@@ -149,10 +149,10 @@ export const UsersOverview = () => {
         </div>
 
         {/* Administrators */}
-        <div className="bg-white rounded-lg shadow-md border p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">
                 Administrators
               </p>
               <p className="text-2xl font-bold text-purple-600">
@@ -166,10 +166,10 @@ export const UsersOverview = () => {
         </div>
 
         {/* Total Revenue */}
-        <div className="bg-white rounded-lg shadow-md border p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
               <p className="text-2xl font-bold text-blue-600">
                 ${userStats.totalSpent.toLocaleString()}
               </p>
@@ -182,7 +182,7 @@ export const UsersOverview = () => {
       </div>
 
       {/* Users Table */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         {/* Header */}
         <div className="p-6 border-b">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -191,7 +191,7 @@ export const UsersOverview = () => {
             </h2>
             <div className="flex gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:flex-none">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-gray-500" />
                 <input
                   type="text"
                   placeholder="Search users..."
@@ -200,7 +200,7 @@ export const UsersOverview = () => {
                   className="pl-10 w-full sm:w-64 border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              <button className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+              <button className="flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md">
                 <UserPlus className="h-4 w-4 mr-2" />
                 Add User
               </button>
@@ -232,7 +232,7 @@ export const UsersOverview = () => {
               </thead>
               <tbody>
                 {filteredUsers.map((user) => (
-                  <tr key={user.id} className="border-b hover:bg-gray-50">
+                  <tr key={user.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800">
                     <td className="py-4 px-2">
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -242,7 +242,7 @@ export const UsersOverview = () => {
                         </div>
                         <div>
                           <p className="font-medium">{user.username}</p>
-                          <p className="text-sm text-gray-600 flex items-center">
+                          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 flex items-center">
                             <Mail className="h-3 w-3 mr-1" />
                             {user.email}
                           </p>
@@ -266,7 +266,7 @@ export const UsersOverview = () => {
                     </td>
                     <td className="py-4 px-2 text-sm">
                       <div className="flex items-center">
-                        <Calendar className="h-3 w-3 mr-1 text-gray-400" />
+                        <Calendar className="h-3 w-3 mr-1 text-gray-400 dark:text-gray-500" />
                         {user.joinDate ? new Date(user.joinDate).toLocaleDateString() : 'N/A'}
                       </div>
                     </td>
@@ -281,12 +281,12 @@ export const UsersOverview = () => {
                     </td>
                     <td className="py-4 px-2">
                       <div className="flex space-x-1">
-                        <button className="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-100">
+                        <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-700">
                           Edit
                         </button>
                         {user.role !== "admin" && (
                           <>
-                            <button className="px-3 py-1 border border-gray-300 rounded-md hover:bg-gray-100">
+                            <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-700">
                               {getStatusText(user) === "active" ? "Suspend" : "Activate"}
                             </button>
                             <button 

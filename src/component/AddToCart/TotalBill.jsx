@@ -44,7 +44,7 @@ const TotalBill = () => {
       const response = await promoCodeService.validatePromoCode(promoCode, subtotal);
       setAppliedPromo(response.promoCode);
       setPromoCode(""); // Clear input after successful application
-    } catch (error) {
+    } catch {
       // Error is already handled by the service
     } finally {
       setIsValidating(false);
@@ -67,27 +67,27 @@ const TotalBill = () => {
 
   if (loading) {
     return (
-      <div className="border border-border-subtle rounded-[20px] py-5 px-6 w-xl m-8">
+      <div className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 rounded-[20px] py-5 px-6 w-xl m-8">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-600">Loading...</p>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="border border-border-subtle rounded-[20px] py-5 px-6 w-xl m-8">
-      <h1 className="font-bold text-2xl">Order Summary</h1>
+    <div className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 rounded-[20px] py-5 px-6 w-xl m-8">
+      <h1 className="font-bold text-2xl text-gray-900 dark:text-gray-100">Order Summary</h1>
 
       <div className="flex justify-between mt-5 pt-5">
-        <p className="text-border-subtle-muted text-2xl">Subtotal</p>
-        <p>${subtotal.toFixed(2)}</p>
+        <p className="text-gray-500 dark:text-gray-400 text-2xl">Subtotal</p>
+        <p className="text-gray-900 dark:text-gray-100">${subtotal.toFixed(2)}</p>
       </div>
 
       {totalDiscount > 0 && (
         <div className="flex justify-between mt-5 pt-5">
-          <p className="text-border-subtle-muted text-2xl">Product Discount</p>
+          <p className="text-gray-500 dark:text-gray-400 text-2xl">Product Discount</p>
           <p className="text-green-600">-${totalDiscount.toFixed(2)}</p>
         </div>
       )}
@@ -95,7 +95,7 @@ const TotalBill = () => {
       {appliedPromo && (
         <div className="flex justify-between mt-5 pt-5">
           <div>
-            <p className="text-border-subtle-muted text-2xl">Promo Code</p>
+            <p className="text-gray-500 dark:text-gray-400 text-2xl">Promo Code</p>
             <p className="text-sm text-green-600">{appliedPromo.code} - {appliedPromo.description}</p>
           </div>
           <div className="text-right">
@@ -112,16 +112,16 @@ const TotalBill = () => {
 
       {deliveryFee > 0 && (
         <div className="flex justify-between mt-5 pt-5">
-          <p className="text-border-subtle-muted text-2xl">Delivery Fee</p>
-          <p>+${deliveryFee.toFixed(2)}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-2xl">Delivery Fee</p>
+          <p className="text-gray-900 dark:text-gray-100">+${deliveryFee.toFixed(2)}</p>
         </div>
       )}
 
-      <hr className="border-border-subtle mt-5 pt-5" />
+      <hr className="border-gray-200 dark:border-gray-700 mt-5 pt-5" />
 
       <div className="flex justify-between mt-5">
-        <p className="text-border-subtle-muted text-2xl font-bold">Total</p>
-        <p className="font-bold text-2xl">${Math.max(0, total).toFixed(2)}</p>
+        <p className="text-gray-500 dark:text-gray-400 text-2xl font-bold">Total</p>
+        <p className="font-bold text-2xl text-gray-900 dark:text-gray-100">${Math.max(0, total).toFixed(2)}</p>
       </div>
 
       {!appliedPromo && (
@@ -132,13 +132,13 @@ const TotalBill = () => {
             value={promoCode}
             onChange={(e) => setPromoCode(e.target.value)}
             onKeyPress={handleKeyPress}
-            className="border px-3 py-1 rounded-lg w-full mr-2"
+            className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 px-3 py-1 rounded-lg w-full mr-2"
             disabled={isValidating}
           />
           <button 
             onClick={handleApplyPromoCode}
             disabled={!promoCode.trim() || isValidating}
-            className="bg-black text-white px-4 py-1 rounded-lg hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-primary-600 text-white px-4 py-1 rounded-lg hover:bg-primary-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isValidating ? 'Applying...' : 'Apply'}
           </button>
@@ -147,7 +147,7 @@ const TotalBill = () => {
 
       <button 
         onClick={handleCheckout}
-        className="mt-5 w-full bg-black text-white text-center py-3 rounded-lg cursor-pointer hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        className="mt-5 w-full bg-primary-600 text-white text-center py-3 rounded-lg cursor-pointer hover:bg-primary-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
         disabled={cartItems.length === 0}
       >
         {cartItems.length === 0 ? 'Cart is empty' : 'Go to checkout'}

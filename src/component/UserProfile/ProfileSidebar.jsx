@@ -3,13 +3,17 @@ import { FaTachometerAlt, FaHeart, FaShoppingBag, FaStar } from "react-icons/fa"
 import { CiLogin } from "react-icons/ci";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../Context/CartContext";
+import { useAuth } from "../../Context/AuthContext";
 import defaultAvatar from "/Images/profilePicture.jpeg"; // Import default avatar
+import { IMAGE_BASE_URL } from "../../constant/api";
 import { useRef } from "react";
 
 const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { userProfile, clearCart, logout, userRole } = useCart();
+  const { clearCart } = useCart();
+  const { user, logout } = useAuth();
+  const userRole = user?.role;
   const fileInputRef = useRef();
 
   const navItems = [
@@ -76,7 +80,7 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
       <div className="flex flex-col items-center text-center py-4 mb-4">
         <div className="relative mb-4">
           <img
-            src={userProfile?.avatar || defaultAvatar}
+            src={user?.profileImage ? `${IMAGE_BASE_URL}${user.profileImage}` : defaultAvatar}
             alt="User Avatar"
             className="w-16 h-16 rounded-full border-2 border-blue-500 object-cover"
             onError={(e) => {
@@ -102,10 +106,10 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         <h2 className="text-lg font-semibold text-gray-800">
-          {userProfile?.name || "Guest User"}
+          {user?.username || "Guest User"}
         </h2>
         <p className="text-gray-500 text-xs mt-1">
-          {userProfile?.email || "guest@example.com"}
+          {user?.email || "guest@example.com"}
         </p>
         {userRole && (
           <p className="text-xs mt-1">
@@ -141,7 +145,7 @@ const ProfileSidebar = ({ sidebarOpen, setSidebarOpen }) => {
       </nav>
 
       {/* Logout Button */}
-      {userProfile && (
+      {user && (
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg mt-auto mb-4 w-full"

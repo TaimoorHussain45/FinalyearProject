@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 // import axios from "axios"; // Removed direct axios import
 import { Link, useSearchParams } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
@@ -10,7 +10,6 @@ import { productService } from "../services/apiService"; // Import productServic
 
 const OurProducts = () => {
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
 
@@ -35,27 +34,21 @@ const OurProducts = () => {
     }
   };
 
-  // Filter products based on search query
-  useEffect(() => {
-    const searchQuery = searchParams.get('search');
-    
-    if (searchQuery) {
-      const filtered = products.filter(product => 
-        product.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.category?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setFilteredProducts(filtered);
-    } else {
-      setFilteredProducts(products);
-    }
-  }, [products, searchParams]);
+  const searchQuery = searchParams.get('search');
+
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery) return products;
+
+    return products.filter(product =>
+      product.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.category?.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [products, searchQuery]);
 
   useEffect(() => {
     fetchProducts();
   }, []);
-
-  const searchQuery = searchParams.get('search');
 
   return (
     <div className="min-h-screen bg-gray-50">

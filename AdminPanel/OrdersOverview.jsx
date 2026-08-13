@@ -43,7 +43,7 @@ const OrdersOverview = () => {
   return (
     <div className="space-y-6">
       {/* Sales Analytics Chart */}
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 className="text-lg font-semibold mb-4">Sales Trend (Monthly)</h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={sales} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
@@ -59,16 +59,16 @@ const OrdersOverview = () => {
 
       {/* Sales Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div className="text-center">
             <p className="text-2xl font-bold text-blue-600">{totalOrders}</p>
-            <p className="text-sm text-gray-600">Total Orders</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Orders</p>
           </div>
         </div>
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div className="text-center">
             <p className="text-2xl font-bold text-green-600">$ {totalRevenue.toLocaleString()}</p>
-            <p className="text-sm text-gray-600">Total Revenue</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
           </div>
         </div>
       </div>

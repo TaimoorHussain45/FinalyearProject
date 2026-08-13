@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { FaFilter, FaTimes, FaSort, FaStar } from 'react-icons/fa';
 
 const ProductFilters = ({ 
@@ -9,8 +9,6 @@ const ProductFilters = ({
   showFilters,
   setShowFilters 
 }) => {
-  const [localFilters, setLocalFilters] = useState(filters);
-
   // Persist filter visibility state in localStorage
   useEffect(() => {
     const savedShowFilters = localStorage.getItem('showFilters');
@@ -24,15 +22,14 @@ const ProductFilters = ({
   }, [showFilters]);
 
   const handleFilterChange = (key, value) => {
-    setLocalFilters(prev => ({
+    setFilters(prev => ({
       ...prev,
       [key]: value
     }));
   };
 
   const handleApplyFilters = () => {
-    setFilters(localFilters);
-    onApplyFilters(localFilters);
+    onApplyFilters(filters);
     setShowFilters(false);
   };
 
@@ -45,7 +42,6 @@ const ProductFilters = ({
       sortBy: 'newest',
       inStock: false
     };
-    setLocalFilters(clearedFilters);
     setFilters(clearedFilters);
     onClearFilters();
   };
@@ -105,7 +101,7 @@ const ProductFilters = ({
                       <input
                         type="radio"
                         name="priceRange"
-                        checked={localFilters.priceRange[0] === range.range[0] && localFilters.priceRange[1] === range.range[1]}
+                        checked={filters.priceRange[0] === range.range[0] && filters.priceRange[1] === range.range[1]}
                         onChange={() => handleFilterChange('priceRange', range.range)}
                         className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                       />
@@ -123,12 +119,12 @@ const ProductFilters = ({
                     <label key={size} className="flex items-center">
                       <input
                         type="checkbox"
-                        checked={localFilters.sizes.includes(size)}
+                        checked={filters.sizes.includes(size)}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            handleFilterChange('sizes', [...localFilters.sizes, size]);
+                            handleFilterChange('sizes', [...filters.sizes, size]);
                           } else {
-                            handleFilterChange('sizes', localFilters.sizes.filter(s => s !== size));
+                            handleFilterChange('sizes', filters.sizes.filter(s => s !== size));
                           }
                         }}
                         className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
@@ -147,12 +143,12 @@ const ProductFilters = ({
                     <label key={color} className="flex items-center">
                       <input
                         type="checkbox"
-                        checked={localFilters.colors.includes(color)}
+                        checked={filters.colors.includes(color)}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            handleFilterChange('colors', [...localFilters.colors, color]);
+                            handleFilterChange('colors', [...filters.colors, color]);
                           } else {
-                            handleFilterChange('colors', localFilters.colors.filter(c => c !== color));
+                            handleFilterChange('colors', filters.colors.filter(c => c !== color));
                           }
                         }}
                         className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
@@ -179,13 +175,13 @@ const ProductFilters = ({
                         key={star}
                         onClick={() => handleFilterChange('rating', star)}
                         className={`p-1 rounded ${
-                          localFilters.rating >= star ? 'text-yellow-400' : 'text-gray-300'
+                          filters.rating >= star ? 'text-yellow-400' : 'text-gray-300'
                         }`}
                       >
                         <FaStar className="w-5 h-5" />
                       </button>
                     ))}
-                    {localFilters.rating > 0 && (
+                    {filters.rating > 0 && (
                       <button
                         onClick={() => handleFilterChange('rating', 0)}
                         className="text-gray-500 hover:text-gray-700 text-sm"
@@ -200,7 +196,7 @@ const ProductFilters = ({
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">Sort By</label>
                   <select
-                    value={localFilters.sortBy}
+                    value={filters.sortBy}
                     onChange={(e) => handleFilterChange('sortBy', e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
@@ -216,7 +212,7 @@ const ProductFilters = ({
                 <div className="flex items-center">
                   <input
                     type="checkbox"
-                    checked={localFilters.inStock}
+                    checked={filters.inStock}
                     onChange={(e) => handleFilterChange('inStock', e.target.checked)}
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   />

@@ -33,7 +33,7 @@ const Models = () => {
   ];
   return (
     <div className="mt-15 bg-white">
-      <div className="bg-[#F0F0F0] rounded-[40px] md:m-15 m-7 w-[85%] ">
+      <div className="bg-gray-100 rounded-[40px] md:m-15 m-7 w-[85%] ">
         <div className="py-16">
           <h1 className="font-bold text-4xl sm:text-5xl text-center">
             BROWSE BY DRESS STYLE

@@ -55,7 +55,8 @@ export const ThemeProvider = ({ children }) => {
    * Initialize theme on mount
    */
   useEffect(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || THEMES.SYSTEM;
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    const savedTheme = Object.values(THEMES).includes(saved) ? saved : THEMES.SYSTEM;
     setThemeState(savedTheme);
     const effective = calculateEffectiveTheme(savedTheme);
     setEffectiveTheme(effective);

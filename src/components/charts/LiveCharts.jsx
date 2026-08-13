@@ -337,9 +337,9 @@ export const LiveStatsCards = () => {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-white p-6 rounded-lg shadow animate-pulse">
-            <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-            <div className="h-8 bg-gray-200 rounded w-1/2"></div>
+          <div key={i} className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow animate-pulse">
+            <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-3/4 mb-2"></div>
+            <div className="h-8 bg-gray-200 dark:bg-gray-600 rounded w-1/2"></div>
           </div>
         ))}
       </div>
@@ -348,28 +348,28 @@ export const LiveStatsCards = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Today's Orders</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Today's Orders</h3>
         <p className="text-2xl font-bold text-blue-600">{stats.today.orders}</p>
-        <p className="text-sm text-gray-600">$ {stats.today.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">$ {stats.today.revenue.toFixed(2)}</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">This Month</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">This Month</h3>
         <p className="text-2xl font-bold text-green-600">{stats.month.orders}</p>
-        <p className="text-sm text-gray-600">$ {stats.month.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">$ {stats.month.revenue.toFixed(2)}</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Total Revenue</h3>
         <p className="text-2xl font-bold text-purple-600">$ {stats.total.revenue.toFixed(2)}</p>
-        <p className="text-sm text-gray-600">All time</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">All time</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Total Products</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Total Products</h3>
         <p className="text-2xl font-bold text-orange-600">{stats.total.products}</p>
-        <p className="text-sm text-gray-600">In catalog</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">In catalog</p>
       </div>
     </div>
   );
@@ -408,8 +408,8 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <p className="text-gray-500 text-lg">No sales data available</p>
-          <p className="text-gray-400 text-sm">This product hasn't been sold yet</p>
+          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-500 text-lg">No sales data available</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm">This product hasn't been sold yet</p>
         </div>
       </div>
     );

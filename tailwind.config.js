@@ -1,4 +1,6 @@
-import { colors, lightTheme, darkTheme } from './src/config/theme.js';
+import { colors, lightTheme, darkTheme, buildSemanticTailwindColors } from './src/config/theme.js';
+
+const semanticColors = buildSemanticTailwindColors();
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -12,6 +14,17 @@ export default {
   
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          'Inter',
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
+      },
       colors: {
         // Primary color palette
         primary: colors.primary,
@@ -34,6 +47,11 @@ export default {
         // Subtle border/text tokens
         'border-subtle': colors.borderSubtle.DEFAULT,
         'border-subtle-muted': colors.borderSubtle.muted,
+        'border-subtle-dark': colors.borderSubtle.dark,
+        'border-subtle-muted-dark': colors.borderSubtle.darkMuted,
+
+        // Semantic token pairs (light value + `-dark` suffix for dark: variants)
+        ...semanticColors,
       },
       
       backgroundColor: {

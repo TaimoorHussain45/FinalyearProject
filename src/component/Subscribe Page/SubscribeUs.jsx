@@ -13,7 +13,7 @@ const SubscribeUs = () => {
   };
 
   return (
-    <div className="bg-[#000000] flex flex-col md:flex-row justify-around items-center w-full md:w-[90%] mx-auto p-5 md:p-0 rounded-[20px]">
+    <div className="bg-black flex flex-col md:flex-row justify-around items-center w-full md:w-[90%] mx-auto p-5 md:p-0 rounded-[20px]">
       {/* Text Section */}
       <div className="w-full md:w-[40%] p-5 md:p-0 md:my-5 text-center md:text-left">
         <h1 className="font-bold text-2xl md:text-3xl lg:text-[40px] text-white">

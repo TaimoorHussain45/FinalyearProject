@@ -3,13 +3,13 @@ import React from "react";
 const Layout = () => {
   return (
     <>
-      <div className="flex mt-5  px-15 bg-[#F2F0F1] w-full flex-wrap">
+      <div className="flex mt-5  px-15 bg-gray-100 w-full flex-wrap">
         <div className="w-[50%] mt-15">
           <div className="">
             <h1 className="font-bold md:text-[64px] sm:text-3xl md:leading-16 sm:leading-8">
               FIND CLOTHES THAT MATCHES YOUR STYLE
             </h1>
-            <p className="font-normal text-base leading-7 text-[#00000099] max-w-lg my-5">
+            <p className="font-normal text-base leading-7 text-border-subtle-muted max-w-lg my-5">
               Browse through our diverse range of meticulously crafted garments,
               designed to bring out your individuality and cater to your sense
               of style.

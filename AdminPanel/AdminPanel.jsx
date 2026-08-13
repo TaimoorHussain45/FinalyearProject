@@ -10,6 +10,7 @@ import {
   Users,
   Megaphone,
 } from "lucide-react";
+import ThemeToggle from "../src/component/NavBar/ThemeToggle";
 
 const AdminPanel = ({ children }) => {
   const navigate = useNavigate();
@@ -73,11 +74,15 @@ const AdminPanel = ({ children }) => {
   ];
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex flex-col md:flex-row min-h-screen">
       {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md p-4">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Admin Panel</h1>
-        <nav className="space-y-2">
+      <aside className="w-full md:w-64 shrink-0 bg-white dark:bg-gray-900 shadow-md p-4 flex flex-col min-w-0">
+        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Admin Panel</h1>
+        <div className="mb-6 relative z-10 min-w-0 w-full max-w-full">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Theme</p>
+          <ThemeToggle showLabels />
+        </div>
+        <nav className="space-y-2 flex-1">
           {tabs.map((tab) => {
             const IconComponent = tab.icon;
             const isActive = location.pathname === tab.path;
@@ -88,8 +93,8 @@ const AdminPanel = ({ children }) => {
                 onClick={() => navigate(tab.path)}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
                   isActive
-                    ? "bg-blue-500 text-white"
-                    : "hover:bg-gray-100 text-gray-800"
+                    ? "bg-primary-500 text-white"
+                    : "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-200"
                 }`}
               >
                 <IconComponent className="h-5 w-5" />
@@ -101,7 +106,7 @@ const AdminPanel = ({ children }) => {
       </aside>
 
       {/* Page Content */}
-      <main className="flex-1 p-6 bg-gray-50">{children}</main>
+      <main className="flex-1 min-w-0 p-4 md:p-6 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">{children}</main>
     </div>
   );
 };

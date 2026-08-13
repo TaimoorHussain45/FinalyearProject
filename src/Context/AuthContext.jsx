@@ -6,7 +6,6 @@
 
 import React, { createContext, useState, useCallback, useEffect } from 'react';
 import { authService } from '../services/apiService';
-import toast from 'react-hot-toast';
 
 export const AuthContext = createContext();
 
@@ -35,7 +34,7 @@ export const AuthProvider = ({ children }) => {
 
       if (token && userData) {
         try {
-          const parsedUserData = JSON.parse(userData);
+          JSON.parse(userData);
           
           // Verify token with backend
           try {
@@ -43,7 +42,7 @@ export const AuthProvider = ({ children }) => {
             setUser(response.user);
             setIsAuthenticated(true);
             setError(null);
-          } catch (apiError) {
+          } catch {
             // Token invalid or expired
             localStorage.removeItem('token');
             localStorage.removeItem('userData');
@@ -52,7 +51,7 @@ export const AuthProvider = ({ children }) => {
             setIsAuthenticated(false);
             setError('Session expired. Please login again.');
           }
-        } catch (parseError) {
+        } catch {
           localStorage.removeItem('userData');
           localStorage.removeItem('token');
           localStorage.removeItem('userRole');

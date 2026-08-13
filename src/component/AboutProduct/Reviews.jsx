@@ -4,6 +4,7 @@ import { FaStar, FaUser, FaCalendar, FaThumbsUp } from "react-icons/fa";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { Routes, BASE_URL } from "../../constant/api";
+import { RATING_GOLD } from "../../config/theme.js";
 
 const Reviews = ({ productId }) => {
   const [reviews, setReviews] = useState([]);
@@ -131,7 +132,7 @@ const Reviews = ({ productId }) => {
             <div className="flex items-center gap-2">
               <StarRatings
                 rating={averageRating}
-                starRatedColor="#FFC633"
+                starRatedColor={RATING_GOLD}
                 numberOfStars={5}
                 starDimension="20px"
                 name="average-rating"
@@ -184,10 +185,10 @@ const Reviews = ({ productId }) => {
               <label className="block text-sm font-medium mb-2">Rating</label>
               <StarRatings
                 rating={newReview.rating}
-                starRatedColor="#FFC633"
+                starRatedColor={RATING_GOLD}
                 numberOfStars={5}
                 starDimension="24px"
-                starHoverColor="#FFC633"
+                starHoverColor={RATING_GOLD}
                 changeRating={(rating) => setNewReview({...newReview, rating})}
                 name="new-review-rating"
               />
@@ -262,7 +263,7 @@ const Reviews = ({ productId }) => {
                 </div>
                 <StarRatings
                   rating={review.rating}
-                  starRatedColor="#FFC633"
+                  starRatedColor={RATING_GOLD}
                   numberOfStars={5}
                   starDimension="16px"
                   name={`review-${review._id}`}

@@ -100,10 +100,10 @@ const SystemSettings = () => {
             key={toast.id}
             className={`p-4 rounded-md shadow-lg border-l-4 ${
               toast.type === "success" 
-                ? "bg-green-50 text-green-800 border-green-400" 
+                ? "bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-400" 
                 : toast.type === "error"
-                ? "bg-red-50 text-red-800 border-red-400"
-                : "bg-blue-50 text-blue-800 border-blue-400"
+                ? "bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-400"
+                : "bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-400"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ const SystemSettings = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Settings className="h-6 w-6 text-gray-600" />
+          <Settings className="h-6 w-6 text-gray-600 dark:text-gray-400 dark:text-gray-500" />
           <div>
           <h2 className="text-2xl font-bold">System Settings</h2>
             {hasChanges && (
@@ -139,7 +139,7 @@ const SystemSettings = () => {
           {hasChanges && (
             <button
               onClick={handleResetSettings}
-              className="flex items-center gap-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+              className="flex items-center gap-2 bg-gray-50 dark:bg-gray-8000 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
             >
               <RefreshCw className="h-4 w-4" />
               Reset
@@ -150,7 +150,7 @@ const SystemSettings = () => {
             className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
               hasChanges 
                 ? "bg-green-600 hover:bg-green-700 text-white" 
-                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                : "bg-gray-300 text-gray-500 dark:text-gray-400 dark:text-gray-500 cursor-not-allowed"
             }`}
             disabled={saving || !hasChanges}
         >
@@ -161,7 +161,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Store Configuration */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />
@@ -169,12 +169,12 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Configure your store's basic information and business settings.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Store Name
               </label>
               <input
@@ -185,7 +185,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Contact Email
               </label>
               <input
@@ -196,7 +196,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Phone Number
               </label>
               <input
@@ -207,7 +207,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Default Currency
               </label>
               <input
@@ -218,7 +218,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Tax Rate (%)
               </label>
               <input
@@ -230,7 +230,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Business Type
               </label>
               <input
@@ -245,7 +245,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Business Information */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />
@@ -253,12 +253,12 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Manage your business details and statistics.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Founded Year
               </label>
               <input
@@ -269,7 +269,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Customer Count
               </label>
               <input
@@ -280,7 +280,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Product Count
               </label>
               <input
@@ -291,7 +291,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Support Hours
               </label>
               <input
@@ -306,7 +306,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Store Locations */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Globe className="h-5 w-5" />
@@ -314,7 +314,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Manage your physical store locations and addresses.
           </p>
           <div className="space-y-4">
@@ -346,7 +346,7 @@ const SystemSettings = () => {
                 const newLocations = [...(settings.storeLocations || []), 'New Store Location'];
                 handleSettingChange('storeLocations', newLocations);
               }}
-              className="w-full border-2 border-dashed border-gray-300 rounded-md py-3 text-gray-600 hover:border-gray-400 hover:text-gray-700 transition-colors"
+              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 dark:text-gray-500 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300 transition-colors"
             >
               + Add Store Location
             </button>
@@ -355,7 +355,7 @@ const SystemSettings = () => {
       </div>
 
       {/* E-commerce Settings */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Globe className="h-5 w-5" />
@@ -363,12 +363,12 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Configure e-commerce specific settings and operational preferences.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Standard Shipping Rate (USD)
               </label>
               <input
@@ -380,7 +380,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Express Shipping Rate (USD)
               </label>
               <input
@@ -392,7 +392,7 @@ const SystemSettings = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Same Day Shipping Rate (USD)
               </label>
               <input
@@ -409,9 +409,9 @@ const SystemSettings = () => {
                 id="maintenanceMode"
                 checked={settings.maintenanceMode}
                 onChange={(e) => handleSettingChange('maintenanceMode', e.target.checked)}
-                className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
               />
-              <label htmlFor="maintenanceMode" className="text-sm font-medium text-gray-700">
+              <label htmlFor="maintenanceMode" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Maintenance Mode
               </label>
             </div>
@@ -420,7 +420,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Admin Management */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Shield className="h-5 w-5" />
@@ -436,20 +436,20 @@ const SystemSettings = () => {
                 </div>
                 <div>
                   <span className="font-medium">{settings.contactEmail}</span>
-                  <p className="text-sm text-gray-600">Primary Administrator</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Primary Administrator</p>
                 </div>
               </div>
-              <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">
+              <span className="px-3 py-1 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 rounded-full text-xs font-medium">
                 Super Admin
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
+              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
                 <Mail className="h-4 w-4" />
                 Add New Admin
               </button>
-              <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
+              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
                 <Settings className="h-4 w-4" />
                 Manage Permissions
               </button>
@@ -459,7 +459,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Security Settings */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Shield className="h-5 w-5" />
@@ -467,7 +467,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Configure security settings and access control for your system.
           </p>
           <div className="space-y-4">
@@ -478,7 +478,7 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.requireAdminCode}
                     onChange={(e) => handleSettingChange('requireAdminCode', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Require admin code for registration</span>
                 </label>
@@ -487,7 +487,7 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.twoFactorAuth}
                     onChange={(e) => handleSettingChange('twoFactorAuth', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Enable two-factor authentication</span>
                 </label>
@@ -498,7 +498,7 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.userSelfRegistration}
                     onChange={(e) => handleSettingChange('userSelfRegistration', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Allow user self-registration</span>
                 </label>
@@ -507,14 +507,14 @@ const SystemSettings = () => {
 
             <div className="pt-4 border-t">
               <h4 className="font-medium mb-3">Current Security Codes</h4>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 mb-2">
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-2">
                   Admin Access Code: <span className="font-mono font-semibold">SHOPCO_ADMIN_2024</span>
                 </p>
-                <p className="text-sm text-gray-600 mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-2">
                   Super Admin Key: <span className="font-mono font-semibold">SHOPCO_SUPER_2024</span>
                 </p>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">
                   Emergency Code: <span className="font-mono font-semibold">EMERGENCY_ACCESS_2024</span>
                 </p>
               </div>
@@ -524,7 +524,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Notification Settings */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Mail className="h-5 w-5" />
@@ -532,19 +532,19 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Configure notification preferences for system alerts and user communications.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
-              <h4 className="font-medium text-gray-700">Email Notifications</h4>
+              <h4 className="font-medium text-gray-700 dark:text-gray-300">Email Notifications</h4>
               <div className="space-y-3">
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={settings.emailNotifications || false}
                     onChange={(e) => handleSettingChange('emailNotifications', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Enable email notifications</span>
                 </label>
@@ -553,7 +553,7 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.orderNotifications || false}
                     onChange={(e) => handleSettingChange('orderNotifications', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>New order notifications</span>
                 </label>
@@ -562,21 +562,21 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.lowStockNotifications || false}
                     onChange={(e) => handleSettingChange('lowStockNotifications', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Low stock alerts</span>
                 </label>
               </div>
             </div>
             <div className="space-y-4">
-              <h4 className="font-medium text-gray-700">System Alerts</h4>
+              <h4 className="font-medium text-gray-700 dark:text-gray-300">System Alerts</h4>
               <div className="space-y-3">
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={settings.systemAlerts || false}
                     onChange={(e) => handleSettingChange('systemAlerts', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>System maintenance alerts</span>
                 </label>
@@ -585,7 +585,7 @@ const SystemSettings = () => {
                     type="checkbox"
                     checked={settings.securityAlerts || false}
                     onChange={(e) => handleSettingChange('securityAlerts', e.target.checked)}
-                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    className="rounded h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
                   />
                   <span>Security alerts</span>
                 </label>
@@ -596,7 +596,7 @@ const SystemSettings = () => {
       </div>
 
       {/* About Us Section */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
@@ -614,7 +614,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Contact Us Section */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Mail className="h-5 w-5" />
@@ -632,7 +632,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Team Section */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
@@ -695,7 +695,7 @@ const SystemSettings = () => {
                 const newTeam = [...(settings.team || []), { name: '', role: '', imageUrl: '' }];
                 handleSettingChange('team', newTeam);
               }}
-              className="w-full border-2 border-dashed border-gray-300 rounded-md py-3 text-gray-600 hover:border-gray-400 hover:text-gray-700 transition-colors"
+              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 dark:text-gray-500 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300 transition-colors"
             >
               + Add Team Member
             </button>
@@ -704,7 +704,7 @@ const SystemSettings = () => {
       </div>
 
       {/* System Information */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
@@ -748,7 +748,7 @@ const SystemSettings = () => {
       </div>
 
       {/* Database Settings */}
-      <div className="bg-white rounded-lg shadow-md border">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Database className="h-5 w-5" />
@@ -756,19 +756,19 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
             Manage database operations and system backups.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
               <Database className="h-4 w-4" />
               Backup Database
             </button>
-            <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
               <Database className="h-4 w-4" />
               Export Data
             </button>
-            <button className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
               <Settings className="h-4 w-4" />
               Database Stats
             </button>

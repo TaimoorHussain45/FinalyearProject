@@ -5,7 +5,7 @@ import { BASE_URL, Routes } from "../../constant/api";
 import { SalesTrendChart, LiveStatsCards } from "../../components/charts/LiveCharts";
 import { toast } from "react-toastify";
 import { FaUser, FaShoppingBag, FaHeart, FaStar, FaMapMarkerAlt, FaCog, FaBell, FaListAlt } from "react-icons/fa";
-import { useCart } from "../../Context/CartContext";
+import { useAuth } from "../../Context/AuthContext";
 import defaultAvatar from "/Images/profilePicture.jpeg";
 import { wishlistService } from "../../services/apiService";
 
@@ -43,15 +43,15 @@ const UserDashboard = () => {
   const [markingRead, setMarkingRead] = useState(false);
 
   const token = localStorage.getItem("token");
-  const { userProfile } = useCart();
+  const { user: authUser } = useAuth();
   const fileInputRef = useRef();
 
   // Debug token
   useEffect(() => {
     console.log("UserDashboard - Token available:", !!token);
     console.log("UserDashboard - Token value:", token ? token.substring(0, 20) + "..." : "No token");
-    console.log("UserDashboard - UserProfile from context:", userProfile);
-  }, [token, userProfile]);
+    console.log("UserDashboard - Auth user from context:", authUser);
+  }, [token, authUser]);
 
   // Fetch all user data
   useEffect(() => {
@@ -473,10 +473,10 @@ const UserDashboard = () => {
                 />
               </div>
               <h2 className="text-lg font-semibold text-gray-800">
-                {user?.username || userProfile?.name || "Guest User"}
+                {user?.username || authUser?.username || "Guest User"}
               </h2>
               <p className="text-gray-500 text-sm mt-1">
-                {user?.email || userProfile?.email || "guest@example.com"}
+                {user?.email || authUser?.email || "guest@example.com"}
               </p>
             </div>
 

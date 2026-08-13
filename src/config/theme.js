@@ -91,6 +91,8 @@ export const colors = {
   borderSubtle: {
     DEFAULT: '#0000001A',
     muted: '#00000099',
+    dark: '#ffffff1A',
+    darkMuted: '#ffffff99',
   },
 
   // Rating
@@ -111,6 +113,8 @@ export const chartColors = [
   '#FFBB28',
   '#FF8042',
 ];
+
+export const RATING_GOLD = colors.rating.gold;
 
 /**
  * Light Theme Configuration
@@ -174,6 +178,25 @@ export const lightTheme = {
     text: colors.gray[900],
     link: colors.primary[600],
     linkHover: colors.primary[700],
+    border: colors.gray[200],
+  },
+
+  // Footer
+  footer: {
+    background: colors.gray[100],
+    text: colors.gray[800],
+    textMuted: colors.gray[600],
+    link: colors.gray[600],
+    linkHover: colors.gray[900],
+    border: colors.gray[200],
+  },
+
+  // Admin panel surfaces
+  admin: {
+    background: colors.gray[50],
+    surface: colors.white,
+    text: colors.gray[900],
+    textMuted: colors.gray[600],
     border: colors.gray[200],
   },
 
@@ -253,10 +276,29 @@ export const darkTheme = {
 
   // Navigation
   navbar: {
-    background: colors.gray[800],
+    background: colors.gray[900],
     text: colors.gray[50],
     link: colors.primary[400],
     linkHover: colors.primary[300],
+    border: colors.gray[700],
+  },
+
+  // Footer
+  footer: {
+    background: colors.gray[900],
+    text: colors.gray[200],
+    textMuted: colors.gray[400],
+    link: colors.gray[400],
+    linkHover: colors.gray[50],
+    border: colors.gray[700],
+  },
+
+  // Admin panel surfaces
+  admin: {
+    background: colors.gray[900],
+    surface: colors.gray[800],
+    text: colors.gray[50],
+    textMuted: colors.gray[400],
     border: colors.gray[700],
   },
 
@@ -276,6 +318,114 @@ export const darkTheme = {
     lg: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
     xl: '0 20px 25px -5px rgba(0, 0, 0, 0.6)',
   },
+};
+
+/**
+ * Semantic design tokens — paired light/dark values for every UI role.
+ * Use in components as: `bg-sem-page dark:bg-sem-page-dark`, etc.
+ * Intentional pure-black CTAs (bg-black) are excluded — leave those unchanged.
+ */
+export const semanticTokens = {
+  surface: {
+    page: { light: lightTheme.background.primary, dark: darkTheme.background.primary },
+    card: { light: lightTheme.surface.primary, dark: darkTheme.surface.primary },
+    elevated: { light: lightTheme.background.secondary, dark: darkTheme.background.secondary },
+    nav: { light: lightTheme.navbar.background, dark: darkTheme.navbar.background },
+    footer: { light: lightTheme.footer.background, dark: darkTheme.footer.background },
+    admin: { light: lightTheme.admin.surface, dark: darkTheme.admin.surface },
+    adminPage: { light: lightTheme.admin.background, dark: darkTheme.admin.background },
+    input: { light: lightTheme.input.background, dark: darkTheme.input.background },
+    hover: { light: lightTheme.surface.hover, dark: darkTheme.surface.hover },
+  },
+  text: {
+    heading: { light: lightTheme.text.primary, dark: darkTheme.text.primary },
+    body: { light: lightTheme.text.secondary, dark: darkTheme.text.secondary },
+    muted: { light: lightTheme.text.tertiary, dark: darkTheme.text.tertiary },
+    subtle: { light: lightTheme.text.muted, dark: darkTheme.text.muted },
+    link: { light: lightTheme.navbar.link, dark: darkTheme.navbar.link },
+    linkHover: { light: lightTheme.navbar.linkHover, dark: darkTheme.navbar.linkHover },
+    inverse: { light: lightTheme.text.inverse, dark: darkTheme.text.inverse },
+    nav: { light: lightTheme.navbar.text, dark: darkTheme.navbar.text },
+    footer: { light: lightTheme.footer.text, dark: darkTheme.footer.text },
+    footerMuted: { light: lightTheme.footer.textMuted, dark: darkTheme.footer.textMuted },
+    admin: { light: lightTheme.admin.text, dark: darkTheme.admin.text },
+    adminMuted: { light: lightTheme.admin.textMuted, dark: darkTheme.admin.textMuted },
+    input: { light: lightTheme.input.text, dark: darkTheme.input.text },
+    placeholder: { light: lightTheme.input.placeholder, dark: darkTheme.input.placeholder },
+  },
+  border: {
+    default: { light: lightTheme.border.primary, dark: darkTheme.border.primary },
+    strong: { light: lightTheme.border.secondary, dark: darkTheme.border.secondary },
+    subtle: { light: colors.borderSubtle.DEFAULT, dark: colors.borderSubtle.dark },
+    subtleMuted: { light: colors.borderSubtle.muted, dark: colors.borderSubtle.darkMuted },
+    input: { light: lightTheme.input.border, dark: darkTheme.input.border },
+    nav: { light: lightTheme.navbar.border, dark: darkTheme.navbar.border },
+    footer: { light: lightTheme.footer.border, dark: darkTheme.footer.border },
+    admin: { light: lightTheme.admin.border, dark: darkTheme.admin.border },
+    focus: { light: lightTheme.input.borderFocus, dark: darkTheme.input.borderFocus },
+  },
+  interactive: {
+    primary: { light: lightTheme.button.primary, dark: darkTheme.button.primary },
+    primaryHover: { light: lightTheme.button.primaryHover, dark: darkTheme.button.primaryHover },
+    primaryActive: { light: lightTheme.button.primaryActive, dark: darkTheme.button.primaryActive },
+    secondary: { light: lightTheme.button.secondary, dark: darkTheme.button.secondary },
+    secondaryHover: { light: lightTheme.button.secondaryHover, dark: darkTheme.button.secondaryHover },
+    secondaryActive: { light: lightTheme.button.secondaryActive, dark: darkTheme.button.secondaryActive },
+    secondaryText: { light: lightTheme.button.text, dark: darkTheme.button.text },
+    focusRing: { light: colors.primary[500], dark: colors.primary[500] },
+  },
+  status: {
+    success: { light: colors.success.main, dark: colors.success.main },
+    successBg: { light: colors.success.light, dark: colors.success.dark },
+    error: { light: colors.error.main, dark: colors.error.main },
+    errorBg: { light: colors.error.light, dark: colors.error.dark },
+    warning: { light: colors.warning.main, dark: colors.warning.main },
+    warningBg: { light: colors.warning.light, dark: colors.warning.dark },
+    info: { light: colors.info.main, dark: colors.info.main },
+    infoBg: { light: colors.info.light, dark: colors.info.dark },
+  },
+};
+
+/**
+ * Flatten semantic tokens into Tailwind color keys.
+ * Produces `sem-{group}-{name}` (light) and `sem-{group}-{name}-dark` pairs.
+ */
+export const buildSemanticTailwindColors = () => {
+  const flat = {};
+
+  const walk = (group, entries) => {
+    Object.entries(entries).forEach(([name, pair]) => {
+      const key = `sem-${group}-${name}`;
+      flat[key] = pair.light;
+      flat[`${key}-dark`] = pair.dark;
+    });
+  };
+
+  walk('surface', semanticTokens.surface);
+  walk('text', semanticTokens.text);
+  walk('border', semanticTokens.border);
+  walk('interactive', semanticTokens.interactive);
+  walk('status', semanticTokens.status);
+
+  return flat;
+};
+
+/**
+ * Reference map for Part 2 migration — common class combinations per role.
+ * Intentional bg-black elements are intentionally omitted.
+ */
+export const semanticClassReference = {
+  page: 'bg-sem-surface-page dark:bg-sem-surface-page-dark text-sem-text-body dark:text-sem-text-body-dark',
+  card: 'bg-sem-surface-card dark:bg-sem-surface-card-dark border-sem-border-default dark:border-sem-border-default-dark',
+  nav: 'bg-sem-surface-nav dark:bg-sem-surface-nav-dark text-sem-text-nav dark:text-sem-text-nav-dark',
+  footer: 'bg-sem-surface-footer dark:bg-sem-surface-footer-dark text-sem-text-footer dark:text-sem-text-footer-dark',
+  heading: 'text-sem-text-heading dark:text-sem-text-heading-dark',
+  body: 'text-sem-text-body dark:text-sem-text-body-dark',
+  muted: 'text-sem-text-muted dark:text-sem-text-muted-dark',
+  link: 'text-sem-text-link dark:text-sem-text-link-dark hover:text-sem-text-linkHover dark:hover:text-sem-text-linkHover-dark',
+  input: 'bg-sem-surface-input dark:bg-sem-surface-input-dark border-sem-border-input dark:border-sem-border-input-dark text-sem-text-input dark:text-sem-text-input-dark placeholder:text-sem-text-placeholder dark:placeholder:text-sem-text-placeholder-dark',
+  primaryButton: 'bg-sem-interactive-primary dark:bg-sem-interactive-primary-dark hover:bg-sem-interactive-primaryHover dark:hover:bg-sem-interactive-primaryHover-dark',
+  adminSurface: 'bg-sem-surface-admin dark:bg-sem-surface-admin-dark text-sem-text-admin dark:text-sem-text-admin-dark',
 };
 
 /**

@@ -86,7 +86,7 @@ const OrderConfirmation = () => {
       });
       toast.success('Refund processed successfully!');
       fetchOrderDetails(); // Optionally refresh order status
-    } catch (error) {
+    } catch {
       toast.error('Failed to process refund.');
     } finally {
       setIsRefunding(false);
@@ -108,7 +108,7 @@ const OrderConfirmation = () => {
           <h2 className="text-2xl font-bold mb-4">Order not found</h2>
           <button
             onClick={() => navigate('/DashboardSection')}
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+            className="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700"
           >
             Go to Dashboard
           </button>
@@ -285,7 +285,7 @@ const OrderConfirmation = () => {
               <div className="mt-6 space-y-3">
                 <button
                   onClick={() => navigate('/DashboardSection')}
-                  className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition"
+                  className="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 transition"
                 >
                   View All Orders
                 </button>

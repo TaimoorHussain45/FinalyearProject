@@ -61,7 +61,7 @@ const FirstCard = () => {
           <div className="mt-12 flex justify-center">
             <button
               onClick={() => navigate("/products")}
-              className="font-medium text-base w-full sm:w-64 border border-[#0000001A] rounded-[64px] py-4 px-6 sm:px-14 hover:bg-black hover:text-white transition-colors duration-300 block text-center"
+              className="font-medium text-base w-full sm:w-64 border border-border-subtle rounded-[64px] py-4 px-6 sm:px-14 hover:bg-black hover:text-white transition-colors duration-300 block text-center"
             >
               View All
             </button>

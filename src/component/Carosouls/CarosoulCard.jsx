@@ -1,14 +1,15 @@
 import React from "react";
 import StarRatings from "react-star-ratings";
+import { RATING_GOLD } from "../../config/theme.js";
 
 const CarouselCard = ({ data }) => {
   return (
-    <div className="w-[380px] flex-shrink-0 m-3  border border-[#0000001A] py-7 px-8 rounded-[20px] bg-white">
+    <div className="w-[380px] flex-shrink-0 m-3  border border-border-subtle py-7 px-8 rounded-[20px] bg-white">
       <div className="m-3">
         <div className="">
           <StarRatings
             rating={5}
-            starRatedColor="#FFC633"
+            starRatedColor={RATING_GOLD}
             // changeRating={this.changeRating}
             numberOfStars={5}
             starDimension="22.49px"

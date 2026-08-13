@@ -1,5 +1,4 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import CoustomCard from "../component/Card/CoustomCard";
 import ProductFilters from "../component/Filters/ProductFilters";
@@ -10,7 +9,6 @@ import { toast, ToastContainer } from "react-toastify"; // Add toast and ToastCo
 
 const Child = () => {
   const [allProducts, setAllProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
@@ -33,7 +31,6 @@ const Child = () => {
       }
       
       setAllProducts(childrenProducts);
-      setFilteredProducts(childrenProducts);
     } catch (error) {
       console.error("Error fetching products:", error);
       toast.error(`Failed to load products: ${error.message}`); // Use toast for error
@@ -46,11 +43,9 @@ const Child = () => {
     fetchProducts();
   }, []);
 
-  // Apply filters and sorting
-  useEffect(() => {
-    let filtered = filterProducts(allProducts, filters);
-    filtered = sortProducts(filtered, filters.sortBy);
-    setFilteredProducts(filtered);
+  const filteredProducts = useMemo(() => {
+    const filtered = filterProducts(allProducts, filters);
+    return sortProducts(filtered, filters.sortBy);
   }, [allProducts, filters]);
 
   const handleApplyFilters = (newFilters) => {

@@ -146,19 +146,18 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <div className="max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-2">Real-time analytics and insights</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Admin Dashboard</h1>
+          <p className="text-gray-600 dark:text-gray-400 dark:text-gray-500 mt-2">Real-time analytics and insights</p>
           
           {/* Admin Profile Section */}
-          <div className="mt-6 bg-white rounded-lg shadow-md p-6">
+          <div className="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
             <div className="flex items-center space-x-6">
               {/* Profile Picture */}
               <div className="relative">
-                <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-2xl font-bold text-blue-600 overflow-hidden">
+                <div className="w-20 h-20 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-2xl font-bold text-blue-600 overflow-hidden">
                   {adminProfile?.profileImage ? (
                     <img
                       src={IMAGE_BASE_URL + adminProfile.profileImage.replace(/^\//, '')}
@@ -179,7 +178,7 @@ const AdminDashboard = () => {
                   </div>
                 </div>
                 <button
-                  className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 hover:bg-blue-700 transition-colors"
+                  className="absolute bottom-0 right-0 bg-primary-600 text-white rounded-full p-1 hover:bg-primary-700 transition-colors"
                   onClick={() => fileInputRef.current.click()}
                   title="Change profile picture"
                   disabled={uploadingImage}
@@ -203,14 +202,14 @@ const AdminDashboard = () => {
               
               {/* Admin Info */}
               <div className="flex-1">
-                <h2 className="text-xl font-semibold text-gray-800">
+                <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
                   {adminProfile?.username || "Admin User"}
                 </h2>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-400 dark:text-gray-500">
                   {adminProfile?.email || "admin@example.com"}
                 </p>
                 <div className="flex items-center mt-2">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
                     <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
@@ -223,15 +222,15 @@ const AdminDashboard = () => {
               <div className="hidden md:flex space-x-6">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600">{stats.totalUsers || 0}</div>
-                  <div className="text-sm text-gray-600">Total Users</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Users</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-green-600">{stats.totalOrders || 0}</div>
-                  <div className="text-sm text-gray-600">Total Orders</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Orders</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-purple-600">${stats.totalRevenue?.toLocaleString() || 0}</div>
-                  <div className="text-sm text-gray-600">Revenue</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Revenue</div>
                 </div>
               </div>
             </div>
@@ -241,51 +240,51 @@ const AdminDashboard = () => {
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             <Link
               to="/marketing-dashboard"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaBullhorn className="text-pink-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Marketing</span>
             </Link>
             <Link
               to="/inventory-management"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaWarehouse className="text-blue-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Inventory</span>
             </Link>
             <Link
               to="/order-management"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaBox className="text-green-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Orders</span>
             </Link>
             <Link
               to="/payment-management"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaCreditCard className="text-red-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Payments</span>
             </Link>
             <Link
               to="/OrdersOverview"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaChartLine className="text-purple-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Analytics</span>
             </Link>
             <Link
               to="/UsersManagement"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
               <FaUsers className="text-orange-600 text-2xl mb-2" />
               <span className="text-sm font-medium">Users</span>
             </Link>
             <Link
               to="/SystemSettings"
-              className="bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
+              className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
-              <FaCog className="text-gray-600 text-2xl mb-2" />
+              <FaCog className="text-gray-600 dark:text-gray-400 dark:text-gray-500 text-2xl mb-2" />
               <span className="text-sm font-medium">Settings</span>
             </Link>
           </div>
@@ -299,13 +298,13 @@ const AdminDashboard = () => {
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Sales Trend Chart */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold">Sales Trend</h2>
               <select 
                 value={selectedPeriod} 
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="px-3 py-1 border border-gray-300 rounded text-sm"
+                className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm"
               >
                 <option value="7d">Last 7 Days</option>
                 <option value="30d">Last 30 Days</option>
@@ -317,25 +316,25 @@ const AdminDashboard = () => {
           </div>
 
           {/* Revenue Analytics */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <h2 className="text-xl font-semibold mb-4">Monthly Revenue</h2>
             <RevenueAnalyticsChart height={300} />
           </div>
 
           {/* Product Performance */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <h2 className="text-xl font-semibold mb-4">Top Products</h2>
             <ProductPerformanceChart height={400} />
           </div>
 
           {/* Category Performance */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <h2 className="text-xl font-semibold mb-4">Category Performance</h2>
             <CategoryPerformanceChart height={300} />
           </div>
 
           {/* User Activity */}
-          <div className="bg-white p-6 rounded-lg shadow lg:col-span-2">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow lg:col-span-2">
             <h2 className="text-xl font-semibold mb-4">User Activity (Last 30 Days)</h2>
             <UserActivityChart height={300} />
           </div>
@@ -344,16 +343,16 @@ const AdminDashboard = () => {
         {/* Users and Activity Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Recent Users */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <h2 className="text-xl font-semibold mb-4">Recent Users</h2>
             <div className="space-y-3">
               {users.slice(0, 5).map((user) => (
-                <div key={user._id} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div key={user._id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                   <div>
                     <p className="font-medium">{user.username}</p>
-                    <p className="text-sm text-gray-600">{user.email}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">{user.email}</p>
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </span>
                 </div>
@@ -362,16 +361,16 @@ const AdminDashboard = () => {
           </div>
 
           {/* Recent Activity */}
-          <div className="bg-white p-6 rounded-lg shadow">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
             <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
             <div className="space-y-3">
               {recentActivity.slice(0, 5).map((activity, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                   <div>
                     <p className="font-medium">{activity.action}</p>
-                    <p className="text-sm text-gray-600">{activity.description}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">{activity.description}</p>
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">
                     {new Date(activity.timestamp).toLocaleDateString()}
                   </span>
                 </div>
@@ -379,7 +378,6 @@ const AdminDashboard = () => {
             </div>
           </div>
         </div>
-      </div>
       <ToastContainer />
     </div>
   );

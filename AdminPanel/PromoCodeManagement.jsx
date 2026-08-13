@@ -125,18 +125,18 @@ const PromoCodeManagement = () => {
     const validUntil = new Date(promoCode.validUntil);
     
     if (!promoCode.isActive) {
-      return <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Inactive</span>;
+      return <span className="px-2 py-1 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 rounded-full text-xs">Inactive</span>;
     }
     
     if (now > validUntil) {
-      return <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Expired</span>;
+      return <span className="px-2 py-1 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 rounded-full text-xs">Expired</span>;
     }
     
     if (promoCode.usageLimit && promoCode.usedCount >= promoCode.usageLimit) {
-      return <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Usage Limit Reached</span>;
+      return <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300 rounded-full text-xs">Usage Limit Reached</span>;
     }
     
-    return <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Active</span>;
+    return <span className="px-2 py-1 bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 rounded-full text-xs">Active</span>;
   };
 
   if (loading) {
@@ -153,14 +153,14 @@ const PromoCodeManagement = () => {
         <h1 className="text-2xl font-bold">Promo Code Management</h1>
         <button
           onClick={() => setShowForm(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
         >
           Add New Promo Code
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
           <h2 className="text-xl font-semibold mb-4">
             {editingCode ? 'Edit Promo Code' : 'Create New Promo Code'}
           </h2>
@@ -299,14 +299,14 @@ const PromoCodeManagement = () => {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
               >
                 {editingCode ? 'Update' : 'Create'}
               </button>
               <button
                 type="button"
                 onClick={resetForm}
-                className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
+                className="bg-gray-50 dark:bg-gray-8000 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
               >
                 Cancel
               </button>
@@ -315,44 +315,44 @@ const PromoCodeManagement = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valid Until</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Code</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Description</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Discount</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Usage</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Valid Until</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {promoCodes.map((promoCode) => (
                 <tr key={promoCode._id}>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="font-mono text-sm bg-gray-100 px-2 py-1 rounded">{promoCode.code}</span>
+                    <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{promoCode.code}</span>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900">{promoCode.description}</div>
+                    <div className="text-sm text-gray-900 dark:text-gray-100">{promoCode.description}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-gray-900 dark:text-gray-100">
                       {promoCode.discountType === 'percentage' ? `${promoCode.discountValue}%` : `$${promoCode.discountValue}`}
                     </div>
                     {promoCode.minimumOrderAmount > 0 && (
-                      <div className="text-xs text-gray-500">Min: ${promoCode.minimumOrderAmount}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Min: ${promoCode.minimumOrderAmount}</div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-gray-900 dark:text-gray-100">
                       {promoCode.usedCount}
                       {promoCode.usageLimit && ` / ${promoCode.usageLimit}`}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                     {formatDate(promoCode.validUntil)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

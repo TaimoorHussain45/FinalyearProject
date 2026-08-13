@@ -15,9 +15,7 @@ import "./App.css";
 // ============================================
 // CONTEXT & HOOKS
 // ============================================
-import { useCart } from "./Context/CartContext";
 import { useAuth } from "./Context/AuthContext";
-import { useTheme } from "./Context/ThemeContext";
 
 // ============================================
 // LAYOUT COMPONENTS
@@ -68,7 +66,6 @@ import OrderConfirmation from "./component/Checkout/OrderConfirmation";
 // ============================================
 import AboutUser from "./component/UserProfile/AboutUser";
 import Account from "./Pages/Account";
-import Orders from "./Pages/Orders";
 import Payments from "./Pages/Payments";
 import ManageDeliveries from "./Pages/ManageDeliveries";
 
@@ -83,7 +80,7 @@ import SystemSettings from "../AdminPanel/SystemSettings";
 import ManageFeedback from "../AdminPanel/ManageFeedback";
 import PromoCodeManagement from "../AdminPanel/PromoCodeManagement";
 import { UsersOverview } from "../AdminPanel/UsersOverview";
-import MarketingDashboard from "../AdminPanel/../Pages/MarketingDashboard";
+import MarketingDashboard from "./Pages/MarketingDashboard";
 
 // ============================================
 // OTHER MANAGEMENT PAGES
@@ -108,8 +105,7 @@ const ProtectedRoute = ({ element, requiredRole = null }) => {
 // ============================================
 const AppContent = () => {
   const location = useLocation();
-  const { isAuthenticated } = useCart();
-  const { isDarkMode } = useTheme();
+  const { isAuthenticated, user } = useAuth();
 
   // Admin route paths for conditional rendering
   const adminRoutes = [
@@ -128,11 +124,10 @@ const AppContent = () => {
   const isAdminRoute = adminRoutes.includes(location.pathname);
 
   return (
-    <div className={isDarkMode ? "dark" : ""}>
-      {/* Show HeaderBanner only when not on admin routes AND user is NOT logged in */}
+    <>
       {!isAdminRoute && !isAuthenticated && <HeaderBanner />}
 
-      <div className="bg-white dark:bg-gray-900 min-h-screen">
+      <div className="bg-white dark:bg-gray-900 min-h-screen text-gray-900 dark:text-gray-100">
         {!isAdminRoute && <Nav />}
 
         <Routes>
@@ -294,7 +289,7 @@ const AppContent = () => {
           {/* User Orders */}
           <Route
             path="/Orders"
-            element={<ProtectedRoute element={<Orders />} />}
+            element={<ProtectedRoute element={<AboutUser />} />}
           />
 
           {/* User Payments */}
@@ -344,7 +339,7 @@ const AppContent = () => {
               isAuthenticated ? (
                 <Navigate
                   to={
-                    useAuth()?.user?.role === 'admin'
+                    user?.role === 'admin'
                       ? "/DashboardOverview"
                       : "/Shop"
                   }
@@ -363,7 +358,7 @@ const AppContent = () => {
               isAuthenticated ? (
                 <Navigate
                   to={
-                    useAuth()?.user?.role === 'admin'
+                    user?.role === 'admin'
                       ? "/DashboardOverview"
                       : "/Shop"
                   }
@@ -457,7 +452,7 @@ const AppContent = () => {
       </div>
 
       {!isAdminRoute && <Footer />}
-    </div>
+    </>
   );
 };
 function App() {
