@@ -79,7 +79,7 @@ const ProductFilters = ({
   }, [showFilters]);
 
   return (
-    <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
 
       {/* Desktop Filters */}
       <div className={`transition-all duration-300 ease-in-out overflow-hidden ${

@@ -426,6 +426,17 @@ export const semanticClassReference = {
   input: 'bg-sem-surface-input dark:bg-sem-surface-input-dark border-sem-border-input dark:border-sem-border-input-dark text-sem-text-input dark:text-sem-text-input-dark placeholder:text-sem-text-placeholder dark:placeholder:text-sem-text-placeholder-dark',
   primaryButton: 'bg-sem-interactive-primary dark:bg-sem-interactive-primary-dark hover:bg-sem-interactive-primaryHover dark:hover:bg-sem-interactive-primaryHover-dark',
   adminSurface: 'bg-sem-surface-admin dark:bg-sem-surface-admin-dark text-sem-text-admin dark:text-sem-text-admin-dark',
+  adminInput:
+    'bg-sem-surface-input dark:bg-sem-surface-input-dark border border-sem-border-input dark:border-sem-border-input-dark text-sem-text-input dark:text-sem-text-input-dark placeholder:text-sem-text-placeholder dark:placeholder:text-sem-text-placeholder-dark rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500',
+  adminCard:
+    'bg-sem-surface-card dark:bg-sem-surface-card-dark border border-sem-border-default dark:border-sem-border-default-dark rounded-lg shadow-md',
+  adminCardHeader: 'border-b border-sem-border-default dark:border-sem-border-default-dark',
+  adminSecondaryButton:
+    'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors',
+  adminTableRow:
+    'border-b border-sem-border-default dark:border-sem-border-default-dark hover:bg-gray-50 dark:hover:bg-gray-800/50',
+  adminTableHeader: 'text-sem-text-muted dark:text-sem-text-muted-dark',
+  adminStatTile: 'bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300',
 };
 
 /**

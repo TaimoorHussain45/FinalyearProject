@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { promoCodeService } from '../src/services/apiService';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { adminInput, adminSecondaryButton } from './adminStyles';
 
 const PromoCodeManagement = () => {
   const [promoCodes, setPromoCodes] = useState([]);
@@ -150,7 +151,7 @@ const PromoCodeManagement = () => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Promo Code Management</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Promo Code Management</h1>
         <button
           onClick={() => setShowForm(true)}
           className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
@@ -161,43 +162,43 @@ const PromoCodeManagement = () => {
 
       {showForm && (
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
-          <h2 className="text-xl font-semibold mb-4">
+          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
             {editingCode ? 'Edit Promo Code' : 'Create New Promo Code'}
           </h2>
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Code</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Code</label>
                 <input
                   type="text"
                   name="code"
                   value={formData.code}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   required
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Description</label>
                 <input
                   type="text"
                   name="description"
                   value={formData.description}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   required
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Discount Type</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Discount Type</label>
                 <select
                   name="discountType"
                   value={formData.discountType}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                 >
                   <option value="percentage">Percentage</option>
                   <option value="fixed">Fixed Amount</option>
@@ -205,7 +206,7 @@ const PromoCodeManagement = () => {
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                   Discount Value {formData.discountType === 'percentage' ? '(%)' : '($)'}
                 </label>
                 <input
@@ -213,7 +214,7 @@ const PromoCodeManagement = () => {
                   name="discountValue"
                   value={formData.discountValue}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   min="0"
                   step={formData.discountType === 'percentage' ? '0.01' : '0.01'}
                   required
@@ -221,63 +222,63 @@ const PromoCodeManagement = () => {
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Minimum Order Amount ($)</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Minimum Order Amount ($)</label>
                 <input
                   type="number"
                   name="minimumOrderAmount"
                   value={formData.minimumOrderAmount}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   min="0"
                   step="0.01"
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Maximum Discount ($)</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Maximum Discount ($)</label>
                 <input
                   type="number"
                   name="maximumDiscount"
                   value={formData.maximumDiscount}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   min="0"
                   step="0.01"
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Usage Limit</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Usage Limit</label>
                 <input
                   type="number"
                   name="usageLimit"
                   value={formData.usageLimit}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   min="1"
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium mb-1">Valid Until</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Valid Until</label>
                 <input
                   type="date"
                   name="validUntil"
                   value={formData.validUntil}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   required
                 />
               </div>
               
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium mb-1">Applicable Categories (comma-separated)</label>
+                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Applicable Categories (comma-separated)</label>
                 <input
                   type="text"
                   name="applicableCategories"
                   value={formData.applicableCategories}
                   onChange={handleInputChange}
-                  className="w-full border rounded-lg px-3 py-2"
+                  className={`w-full ${adminInput} rounded-lg`}
                   placeholder="e.g., Electronics, Clothing, Books"
                 />
               </div>
@@ -306,7 +307,7 @@ const PromoCodeManagement = () => {
               <button
                 type="button"
                 onClick={resetForm}
-                className="bg-gray-50 dark:bg-gray-8000 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
+                className={`px-4 py-2 rounded-lg ${adminSecondaryButton}`}
               >
                 Cancel
               </button>
@@ -331,7 +332,7 @@ const PromoCodeManagement = () => {
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {promoCodes.map((promoCode) => (
-                <tr key={promoCode._id}>
+                <tr key={promoCode._id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{promoCode.code}</span>
                   </td>
@@ -361,13 +362,13 @@ const PromoCodeManagement = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       onClick={() => handleEdit(promoCode)}
-                      className="text-blue-600 hover:text-blue-900 mr-3"
+                      className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mr-3"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(promoCode._id)}
-                      className="text-red-600 hover:text-red-900"
+                      className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"
                     >
                       Delete
                     </button>

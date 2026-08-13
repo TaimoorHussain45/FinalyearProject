@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Package,
   BarChart3,
@@ -12,6 +12,7 @@ import {
   Megaphone,
   Menu,
   X,
+  ExternalLink,
 } from "lucide-react";
 import ThemeToggle from "../src/component/NavBar/ThemeToggle";
 
@@ -127,10 +128,18 @@ const AdminPanel = ({ children }) => {
           </button>
         </div>
 
-        <div className="mb-6 relative z-10 min-w-0 w-full max-w-full">
+        <div className="mb-4 relative z-10 min-w-0 w-full max-w-full">
           <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Theme</p>
           <ThemeToggle showLabels />
         </div>
+
+        <Link
+          to="/Shop"
+          className="mb-4 flex items-center gap-2 rounded-lg border border-sem-border-default dark:border-sem-border-default-dark px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          <ExternalLink className="h-4 w-4 shrink-0" />
+          <span>Back to Website</span>
+        </Link>
 
         <nav className="space-y-2 flex-1 overflow-y-auto">
           {tabs.map((tab) => {
@@ -158,16 +167,26 @@ const AdminPanel = ({ children }) => {
 
       {/* Content column */}
       <div className="flex min-w-0 flex-1 flex-col min-h-screen">
-        <header className="md:hidden sticky top-0 z-30 flex items-center gap-3 border-b border-sem-border-default dark:border-sem-border-default-dark bg-white dark:bg-gray-900 px-4 py-3">
+        <header className="md:hidden sticky top-0 z-30 flex items-center gap-2 border-b border-sem-border-default dark:border-sem-border-default-dark bg-white dark:bg-gray-900 px-3 py-2.5">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="rounded-lg p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="shrink-0 rounded-lg p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
             aria-label="Open navigation menu"
           >
             <Menu className="h-6 w-6" />
           </button>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Admin Panel</h2>
+          <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-gray-900 dark:text-gray-100">
+            Admin Panel
+          </h2>
+          <Link
+            to="/Shop"
+            className="shrink-0 flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span className="hidden min-[420px]:inline">Back to Website</span>
+            <span className="min-[420px]:hidden">Website</span>
+          </Link>
         </header>
 
         <main className="flex-1 min-w-0 p-4 md:p-6 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">

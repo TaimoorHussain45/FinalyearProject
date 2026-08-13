@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Search, Star, Trash2 } from "lucide-react";
 import axios from "axios";
 import { BASE_URL, Routes } from "../src/constant/api";
+import { adminInput, adminCardHeader } from "./adminStyles";
 
 const ManageFeedback = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -58,7 +59,7 @@ const ManageFeedback = () => {
     return [...Array(5)].map((_, i) => (
       <Star
         key={i}
-        className={`h-4 w-4 ${i < rating ? "text-yellow-400 fill-current" : "text-gray-300"}`}
+        className={`h-4 w-4 ${i < rating ? "text-yellow-400 fill-current" : "text-gray-300 dark:text-gray-600"}`}
       />
     ));
   };
@@ -70,16 +71,16 @@ const ManageFeedback = () => {
   );
 
   if (loading) {
-    return <div className="p-8 text-center">Loading feedback...</div>;
+    return <div className="p-8 text-center text-gray-600 dark:text-gray-400">Loading feedback...</div>;
   }
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-      <div className="p-5 border-b">
-        <h3 className="text-lg font-semibold">Feedback Management</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-sem-border-default dark:border-sem-border-default-dark">
+      <div className={`p-5 ${adminCardHeader}`}>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Feedback Management</h3>
       </div>
       <div className="p-5">
         {/* Search */}
@@ -90,18 +91,18 @@ const ManageFeedback = () => {
             placeholder="Search feedback..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-sm border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`max-w-sm ${adminInput}`}
           />
         </div>
 
         {/* Feedback List */}
         <div className="space-y-4">
           {filteredFeedbacks.map((feedback) => (
-            <div key={feedback._id} className="border rounded-lg p-4">
+            <div key={feedback._id} className="border border-sem-border-default dark:border-sem-border-default-dark rounded-lg p-4 bg-white dark:bg-gray-800/50">
               <div className="flex justify-between items-start mb-3">
                 <div>
                   <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-medium">{feedback.user?.username || "-"}</span>
+                    <span className="font-medium text-gray-900 dark:text-gray-100">{feedback.user?.username || "-"}</span>
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       ({feedback.user?.email || "-"})
                     </span>
@@ -130,7 +131,7 @@ const ManageFeedback = () => {
                 <select
                   value={feedback.status}
                   onChange={(e) => handleStatusUpdate(feedback._id, e.target.value)}
-                  className="text-sm border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className={adminInput}
                 >
                   <option value="pending">Pending</option>
                   <option value="resolved">Resolved</option>

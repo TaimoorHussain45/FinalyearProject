@@ -13,6 +13,7 @@ import {
   CheckCircle,
 } from "react-feather";
 import { BASE_URL } from "../src/constant/api.js";
+import { adminInput, adminCardHeader, adminSecondaryButton } from "./adminStyles";
 
 const SystemSettings = () => {
   const [toasts, setToasts] = useState([]);
@@ -126,9 +127,9 @@ const SystemSettings = () => {
         <div className="flex items-center gap-3">
           <Settings className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           <div>
-          <h2 className="text-2xl font-bold">System Settings</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">System Settings</h2>
             {hasChanges && (
-              <p className="text-sm text-orange-600 flex items-center gap-1 mt-1">
+              <p className="text-sm text-orange-600 dark:text-orange-400 flex items-center gap-1 mt-1">
                 <AlertTriangle className="h-4 w-4" />
                 You have unsaved changes
               </p>
@@ -139,7 +140,7 @@ const SystemSettings = () => {
           {hasChanges && (
             <button
               onClick={handleResetSettings}
-              className="flex items-center gap-2 bg-gray-50 dark:bg-gray-8000 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+              className="flex items-center gap-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-4 py-2 rounded-md transition-colors"
             >
               <RefreshCw className="h-4 w-4" />
               Reset
@@ -150,7 +151,7 @@ const SystemSettings = () => {
             className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
               hasChanges 
                 ? "bg-green-600 hover:bg-green-700 text-white" 
-                : "bg-gray-300 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                : "bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed"
             }`}
             disabled={saving || !hasChanges}
         >
@@ -161,8 +162,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Store Configuration */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />
             Store Configuration
@@ -245,8 +246,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Business Information */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />
             Business Information
@@ -306,8 +307,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Store Locations */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Globe className="h-5 w-5" />
             Store Locations
@@ -322,7 +323,7 @@ const SystemSettings = () => {
               <div key={index} className="flex items-center gap-3">
                 <input
                   type="text"
-                  className="flex-1 border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`flex-1 ${adminInput}`}
                   value={location}
                   onChange={(e) => {
                     const newLocations = [...settings.storeLocations];
@@ -355,8 +356,8 @@ const SystemSettings = () => {
       </div>
 
       {/* E-commerce Settings */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Globe className="h-5 w-5" />
             E-commerce Settings
@@ -420,8 +421,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Admin Management */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Shield className="h-5 w-5" />
             Admin Management
@@ -459,8 +460,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Security Settings */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Shield className="h-5 w-5" />
             Security & Access Control
@@ -524,8 +525,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Notification Settings */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Mail className="h-5 w-5" />
             Notification Settings
@@ -596,8 +597,8 @@ const SystemSettings = () => {
       </div>
 
       {/* About Us Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
             About Us Page Content
@@ -605,7 +606,7 @@ const SystemSettings = () => {
         </div>
         <div className="p-6">
           <textarea
-            className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+            className={`w-full ${adminInput} min-h-[100px]`}
             value={settings.aboutUsContent || ''}
             onChange={e => handleSettingChange('aboutUsContent', e.target.value)}
             placeholder="Enter About Us page content..."
@@ -614,8 +615,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Contact Us Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Mail className="h-5 w-5" />
             Contact Us Page Content
@@ -623,7 +624,7 @@ const SystemSettings = () => {
         </div>
         <div className="p-6">
           <textarea
-            className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+            className={`w-full ${adminInput} min-h-[100px]`}
             value={settings.contactUsContent || ''}
             onChange={e => handleSettingChange('contactUsContent', e.target.value)}
             placeholder="Enter Contact Us page content..."
@@ -632,8 +633,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Team Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
             Team Members
@@ -647,7 +648,7 @@ const SystemSettings = () => {
                 <div className="flex-1 flex flex-col md:flex-row gap-4 items-center">
                   <input
                     type="text"
-                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={adminInput}
                     value={member.name}
                     onChange={e => {
                       const newTeam = [...settings.team];
@@ -658,7 +659,7 @@ const SystemSettings = () => {
                   />
                   <input
                     type="text"
-                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={adminInput}
                     value={member.role}
                     onChange={e => {
                       const newTeam = [...settings.team];
@@ -669,7 +670,7 @@ const SystemSettings = () => {
                   />
                   <input
                     type="text"
-                    className="border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={adminInput}
                     value={member.imageUrl}
                     onChange={e => {
                       const newTeam = [...settings.team];
@@ -704,8 +705,8 @@ const SystemSettings = () => {
       </div>
 
       {/* System Information */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="h-5 w-5" />
             System Information
@@ -748,8 +749,8 @@ const SystemSettings = () => {
       </div>
 
       {/* Database Settings */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border">
-        <div className="p-6 border-b">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-sem-border-default dark:border-sem-border-default-dark">
+        <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Database className="h-5 w-5" />
             Database & Backup

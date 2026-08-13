@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Search, Eye } from "lucide-react";
 import axios from "axios";
 import { BASE_URL, Routes } from "../src/constant/api";
+import { adminInput, adminCardHeader, adminTableRow } from "./adminStyles";
 
 const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -70,16 +71,16 @@ const OrderManagement = () => {
   );
 
   if (loading) {
-    return <div className="p-8 text-center">Loading orders...</div>;
+    return <div className="p-8 text-center text-gray-600 dark:text-gray-400">Loading orders...</div>;
   }
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-      <div className="p-5 border-b">
-        <h3 className="text-lg font-semibold">Order Management</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-sem-border-default dark:border-sem-border-default-dark">
+      <div className={`p-5 ${adminCardHeader}`}>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Order Management</h3>
       </div>
       <div className="p-5">
         {/* Search */}
@@ -90,7 +91,7 @@ const OrderManagement = () => {
             placeholder="Search orders..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-sm border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`max-w-sm ${adminInput}`}
           />
         </div>
 
@@ -98,7 +99,7 @@ const OrderManagement = () => {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b">
+              <tr className={`border-b ${adminCardHeader}`}>
                 <th className="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">
                   Order ID
                 </th>
@@ -124,17 +125,17 @@ const OrderManagement = () => {
             </thead>
             <tbody>
               {filteredOrders.map((order) => (
-                <tr key={order._id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="py-4 text-sm font-medium">{order._id.slice(-6)}</td>
+                <tr key={order._id} className={`${adminTableRow}`}>
+                  <td className="py-4 text-sm font-medium text-gray-900 dark:text-gray-100">{order._id.slice(-6)}</td>
                   <td className="py-4">
                     <div>
-                      <p className="text-sm font-medium">{order.user?.username || "-"}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{order.user?.username || "-"}</p>
                       <p className="text-xs text-gray-600 dark:text-gray-400">{order.user?.email || "-"}</p>
                     </div>
                   </td>
-                  <td className="py-4 text-sm">{new Date(order.createdAt).toLocaleDateString()}</td>
-                  <td className="py-4 text-sm">{order.items.length}</td>
-                  <td className="py-4 text-sm font-semibold">$ {(order.total ?? 0).toFixed(2)}</td>
+                  <td className="py-4 text-sm text-gray-900 dark:text-gray-100">{new Date(order.createdAt).toLocaleDateString()}</td>
+                  <td className="py-4 text-sm text-gray-900 dark:text-gray-100">{order.items.length}</td>
+                  <td className="py-4 text-sm font-semibold text-gray-900 dark:text-gray-100">$ {(order.total ?? 0).toFixed(2)}</td>
                   <td className="py-4">
                     <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(order.status)}`}>
                       {order.status}
@@ -148,7 +149,7 @@ const OrderManagement = () => {
                       <select
                         value={order.status}
                         onChange={(e) => handleStatusUpdate(order._id, e.target.value)}
-                        className="text-sm border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className={adminInput}
                       >
                         <option value="processing">Processing</option>
                         <option value="shipped">Shipped</option>

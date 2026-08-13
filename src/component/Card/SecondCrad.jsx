@@ -38,7 +38,7 @@ const SecondCard = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-center font-bold text-3xl md:text-4xl lg:text-5xl mb-8">
+      <h1 className="text-center font-bold text-3xl md:text-4xl lg:text-5xl mb-8 text-gray-900 dark:text-gray-100">
         TOP SELLING
       </h1>
 

@@ -152,10 +152,10 @@ const CoustomCard = ({ ImageData }) => {
   const { stock, isInStock } = getStockInfo();
 
   return (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
       <div className="relative">
         {/* Image Container */}
-        <div className="relative w-full h-[298px] bg-gray-100">
+        <div className="relative w-full h-[298px] bg-gray-100 dark:bg-gray-700">
           {imageLoading && imageSrc && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -189,7 +189,7 @@ const CoustomCard = ({ ImageData }) => {
 
       {/* Product Info - all data from backend */}
       <div className="p-4">
-        <h3 className="font-bold text-lg text-gray-900 mb-2 line-clamp-2">
+        <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 line-clamp-2">
           {ImageData.title}
         </h3>
         

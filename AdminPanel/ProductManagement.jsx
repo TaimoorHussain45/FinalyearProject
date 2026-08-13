@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Plus, Trash2, Search, X, Edit, Star } from "react-feather";
 import { BASE_URL, IMAGE_BASE_URL, Routes } from "../src/constant/api";
 import axios from "axios";
+import { adminInput, adminCardHeader } from "./adminStyles";
 
 const ProductManagement = () => {
   const [isAddingProduct, setIsAddingProduct] = useState(false);
@@ -493,8 +494,8 @@ const ProductManagement = () => {
             key={toast.id}
             className={`p-4 rounded-md shadow-lg border-l-4 transition-opacity duration-500 ${
               toast.type === "success"
-                ? "bg-green-50 border-green-500 text-green-700"
-                : "bg-red-50 border-red-500 text-red-700"
+                ? "bg-green-50 dark:bg-green-900/30 border-green-500 text-green-700 dark:text-green-300"
+                : "bg-red-50 dark:bg-red-900/30 border-red-500 text-red-700 dark:text-red-300"
             }`}
           >
             <h3 className="font-semibold">{toast.title}</h3>
@@ -504,9 +505,9 @@ const ProductManagement = () => {
       </div>
 
       {/* Header */}
-      <div className="p-6 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Product Management</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Product Management</h2>
           <p className="text-gray-600 dark:text-gray-400">
             {products.length} product{products.length !== 1 ? "s" : ""}
             {isLoading && (
@@ -534,7 +535,7 @@ const ProductManagement = () => {
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:bg-gray-700"
+              className={`w-full pl-10 pr-4 py-2 ${adminInput} disabled:bg-gray-100 dark:disabled:bg-gray-800`}
               disabled={isLoading}
             />
           </div>
@@ -542,7 +543,7 @@ const ProductManagement = () => {
 
         {/* Add/Edit Product Form */}
         {isAddingProduct && (
-          <div className="mb-8 p-6 border rounded-lg bg-gray-50 dark:bg-gray-800">
+          <div className="mb-8 p-6 border border-sem-border-default dark:border-sem-border-default-dark rounded-lg bg-gray-50 dark:bg-gray-800">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold">
                 {newProduct._id ? "Edit Product" : "Add New Product"}
@@ -568,7 +569,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, title: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="Enter product title"
                   />
                 </div>
@@ -583,7 +584,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, price: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="0.00"
                     min="0"
                     step="0.01"
@@ -600,7 +601,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, discountPrice: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="0.00"
                     min="0"
                     step="0.01"
@@ -616,7 +617,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, category: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                   >
                     <option value="">Select category</option>
                     {categories.map((category) => (
@@ -640,7 +641,7 @@ const ProductManagement = () => {
                       setNewProduct({ ...newProduct, description: e.target.value })
                     }
                     rows="4"
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="Enter product description"
                   />
                 </div>
@@ -659,7 +660,7 @@ const ProductManagement = () => {
                         multiple
                         accept="image/*"
                         onChange={handleImageChange}
-                        className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={`w-full ${adminInput}`}
                       />
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Select up to {4 - newProduct.images.length} more image(s)
@@ -745,13 +746,13 @@ const ProductManagement = () => {
                       value={colorName}
                       onChange={(e) => setColorName(e.target.value)}
                       placeholder="Color name"
-                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`flex-1 ${adminInput}`}
                     />
                     <input
                       type="color"
                       value={hex}
                       onChange={(e) => setHex(e.target.value)}
-                      className="w-12 h-10 border rounded-md"
+                      className={`w-12 h-10 ${adminInput}`}
                     />
                     <button
                       onClick={() => {
@@ -798,7 +799,7 @@ const ProductManagement = () => {
                       onChange={(e) =>
                         setNewProduct({ ...newProduct, newSize: e.target.value })
                       }
-                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`flex-1 ${adminInput}`}
                     >
                       <option value="">Select size</option>
                       {["XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
@@ -815,7 +816,7 @@ const ProductManagement = () => {
                       }
                       placeholder="Stock"
                       min="0"
-                      className="w-20 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`w-20 ${adminInput}`}
                     />
                     <button
                       onClick={() => {
@@ -936,13 +937,13 @@ const ProductManagement = () => {
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEditProduct(product)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteProduct(product._id)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

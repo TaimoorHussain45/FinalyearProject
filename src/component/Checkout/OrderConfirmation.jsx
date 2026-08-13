@@ -121,7 +121,7 @@ const OrderConfirmation = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Success Header */}
-        <div className="bg-white rounded-lg shadow-md p-8 mb-8 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 mb-8 text-center">
           <div className="flex justify-center mb-4">
             <CheckCircle className="h-16 w-16 text-green-500" />
           </div>
@@ -139,7 +139,7 @@ const OrderConfirmation = () => {
           {/* Order Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Order Status */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Order Status</h2>
               <div className="flex items-center space-x-3">
                 {getStatusIcon(order.status)}
@@ -153,7 +153,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Order Items */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Order Items</h2>
               <div className="space-y-4">
                 {order.items.map((item, index) => (
@@ -182,7 +182,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Shipping Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Shipping Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -211,7 +211,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Payment Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Payment Information</h2>
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -245,7 +245,7 @@ const OrderConfirmation = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 sticky top-8">
               <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
               
               <div className="space-y-3">

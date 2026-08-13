@@ -130,21 +130,21 @@ const MarketingDashboard = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'active': return 'text-green-600 bg-green-100';
+      case 'active': return 'text-green-600 dark:text-green-300 bg-green-100 dark:bg-green-900/40';
       case 'draft': return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
-      case 'scheduled': return 'text-blue-600 bg-blue-100';
-      case 'paused': return 'text-yellow-600 bg-yellow-100';
-      case 'completed': return 'text-purple-600 bg-purple-100';
-      case 'cancelled': return 'text-red-600 bg-red-100';
+      case 'scheduled': return 'text-blue-600 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/40';
+      case 'paused': return 'text-yellow-600 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-900/40';
+      case 'completed': return 'text-purple-600 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/40';
+      case 'cancelled': return 'text-red-600 dark:text-red-300 bg-red-100 dark:bg-red-900/40';
       default: return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
     }
   };
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'urgent': return 'text-red-600 bg-red-100';
-      case 'high': return 'text-orange-600 bg-orange-100';
-      case 'medium': return 'text-blue-600 bg-blue-100';
+      case 'urgent': return 'text-red-600 dark:text-red-300 bg-red-100 dark:bg-red-900/40';
+      case 'high': return 'text-orange-600 dark:text-orange-300 bg-orange-100 dark:bg-orange-900/40';
+      case 'medium': return 'text-blue-600 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/40';
       case 'low': return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
       default: return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
     }
@@ -196,7 +196,7 @@ const MarketingDashboard = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-blue-100 text-blue-700'
+                    ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
               >
@@ -214,7 +214,7 @@ const MarketingDashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div className="flex items-center">
-                  <div className="p-2 bg-blue-100 rounded-lg">
+                  <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
                     <FaBullhorn className="h-6 w-6 text-blue-600" />
                   </div>
                   <div className="ml-4">
@@ -226,7 +226,7 @@ const MarketingDashboard = () => {
 
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div className="flex items-center">
-                  <div className="p-2 bg-green-100 rounded-lg">
+                  <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-lg">
                     <FaGift className="h-6 w-6 text-green-600" />
                   </div>
                   <div className="ml-4">
@@ -238,7 +238,7 @@ const MarketingDashboard = () => {
 
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div className="flex items-center">
-                  <div className="p-2 bg-purple-100 rounded-lg">
+                  <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-lg">
                     <FaUsers className="h-6 w-6 text-purple-600" />
                   </div>
                   <div className="ml-4">
@@ -250,7 +250,7 @@ const MarketingDashboard = () => {
 
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div className="flex items-center">
-                  <div className="p-2 bg-orange-100 rounded-lg">
+                  <div className="p-2 bg-orange-100 dark:bg-orange-900/40 rounded-lg">
                     <FaDollarSign className="h-6 w-6 text-orange-600" />
                   </div>
                   <div className="ml-4">
