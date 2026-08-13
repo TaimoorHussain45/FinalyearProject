@@ -3,6 +3,7 @@ import { Search, Filter, Eye } from "lucide-react";
 import axios from "axios";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { BASE_URL, Routes } from "../src/constant/api";
+import { chartColors } from "../src/config/theme.js";
 
 const OrdersOverview = () => {
   const [sales, setSales] = useState([]);
@@ -50,8 +51,8 @@ const OrdersOverview = () => {
             <XAxis dataKey="_id" />
             <YAxis />
             <Tooltip />
-            <Line type="monotone" dataKey="totalRevenue" stroke="#8884d8" name="Revenue" />
-            <Line type="monotone" dataKey="orderCount" stroke="#82ca9d" name="Orders" />
+            <Line type="monotone" dataKey="totalRevenue" stroke={chartColors[0]} name="Revenue" />
+            <Line type="monotone" dataKey="orderCount" stroke={chartColors[1]} name="Orders" />
           </LineChart>
         </ResponsiveContainer>
       </div>

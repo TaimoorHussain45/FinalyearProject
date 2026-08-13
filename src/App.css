@@ -2,65 +2,41 @@
 
 /* Hero section styles */
 .hero-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 100px 0;
-  text-align: center;
+  @apply bg-gradient-to-br from-accent-purple to-accent-indigo text-white py-[100px] text-center;
 }
 
 .hero-content {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 20px;
+  @apply max-w-[800px] mx-auto px-5;
 }
 
 .hero-content h1 {
-  font-size: 3rem;
-  font-weight: bold;
-  margin-bottom: 20px;
+  @apply text-5xl font-bold mb-5;
 }
 
 .hero-content p {
-  font-size: 1.2rem;
-  margin-bottom: 30px;
-  opacity: 0.9;
+  @apply text-xl mb-[30px] opacity-90;
 }
 
 .hero-buttons {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
+  @apply flex gap-5 justify-center flex-wrap;
 }
 
 .hero-buttons button {
-  padding: 12px 30px;
-  border: none;
-  border-radius: 25px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  @apply py-3 px-[30px] border-none rounded-[25px] text-base font-semibold cursor-pointer transition-all duration-300;
 }
 
 .hero-buttons button:first-child {
-  background: white;
-  color: #667eea;
+  @apply bg-white text-accent-purple;
 }
 
 .hero-buttons button:first-child:hover {
-  background: #f8f9fa;
-  transform: translateY(-2px);
+  @apply bg-gray-50 -translate-y-0.5;
 }
 
 .hero-buttons button:last-child {
-  background: transparent;
-  color: white;
-  border: 2px solid white;
+  @apply bg-transparent text-white border-2 border-white;
 }
 
 .hero-buttons button:last-child:hover {
-  background: white;
-  color: #667eea;
-  transform: translateY(-2px);
+  @apply bg-white text-accent-purple -translate-y-0.5;
 }

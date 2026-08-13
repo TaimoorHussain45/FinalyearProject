@@ -86,7 +86,31 @@ export const colors = {
   white: '#ffffff',
   black: '#000000',
   transparent: 'transparent',
+
+  // Subtle borders/text (black at 10% and 60% opacity)
+  borderSubtle: {
+    DEFAULT: '#0000001A',
+    muted: '#00000099',
+  },
+
+  // Rating
+  rating: {
+    gold: '#FFC633',
+  },
 };
+
+/**
+ * Chart color palette for Recharts and other data visualizations
+ */
+export const chartColors = [
+  '#8884d8',
+  '#82ca9d',
+  '#ffc658',
+  '#0088FE',
+  '#00C49F',
+  '#FFBB28',
+  '#FF8042',
+];
 
 /**
  * Light Theme Configuration

@@ -5,6 +5,7 @@ import {
   ComposedChart
 } from 'recharts';
 import { chartService } from '../../services/chartService';
+import { chartColors } from '../../config/theme.js';
 
 // Sales Trend Chart
 export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
@@ -55,8 +56,8 @@ export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
           yAxisId="left"
           type="monotone" 
           dataKey="revenue" 
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.3}
           name="Revenue"
         />
@@ -64,14 +65,14 @@ export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
         <Bar 
           yAxisId="right"
           dataKey="sales" 
-          fill="#ffc658" 
+          fill={chartColors[2]} 
           opacity={0.7}
           name="Sales"
         />
@@ -120,8 +121,8 @@ export const ProductPerformanceChart = ({ height = 400 }) => {
           ]}
         />
         <Legend />
-        <Bar dataKey="revenue" fill="#8884d8" name="Revenue" />
-        <Bar dataKey="sales" fill="#82ca9d" name="Sales" />
+        <Bar dataKey="revenue" fill={chartColors[0]} name="Revenue" />
+        <Bar dataKey="sales" fill={chartColors[1]} name="Sales" />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -146,8 +147,6 @@ export const CategoryPerformanceChart = ({ height = 300 }) => {
     return () => clearInterval(interval);
   }, []);
 
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -166,11 +165,11 @@ export const CategoryPerformanceChart = ({ height = 300 }) => {
           labelLine={false}
           label={({ category, percent }) => `${category} ${(percent * 100).toFixed(0)}%`}
           outerRadius={80}
-          fill="#8884d8"
+          fill={chartColors[0]}
           dataKey="revenue"
         >
           {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
           ))}
         </Pie>
         <Tooltip 
@@ -229,8 +228,8 @@ export const UserActivityChart = ({ height = 300 }) => {
           type="monotone" 
           dataKey="orders" 
           stackId="1"
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.6}
           name="Orders"
         />
@@ -238,8 +237,8 @@ export const UserActivityChart = ({ height = 300 }) => {
           type="monotone" 
           dataKey="users" 
           stackId="2"
-          stroke="#82ca9d" 
-          fill="#82ca9d" 
+          stroke={chartColors[1]} 
+          fill={chartColors[1]} 
           fillOpacity={0.6}
           name="Active Users"
         />
@@ -292,14 +291,14 @@ export const RevenueAnalyticsChart = ({ height = 300 }) => {
         <Bar 
           yAxisId="left"
           dataKey="revenue" 
-          fill="#8884d8" 
+          fill={chartColors[0]} 
           name="Revenue"
         />
         <Line 
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
@@ -438,8 +437,8 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
           yAxisId="left"
           type="monotone" 
           dataKey="revenue" 
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.3}
           name="Revenue"
         />
@@ -447,14 +446,14 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
         <Bar 
           yAxisId="right"
           dataKey="sales" 
-          fill="#ffc658" 
+          fill={chartColors[2]} 
           opacity={0.7}
           name="Sales"
         />

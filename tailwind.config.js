@@ -30,6 +30,10 @@ export default {
         
         // Extended grays
         gray: colors.gray,
+
+        // Subtle border/text tokens
+        'border-subtle': colors.borderSubtle.DEFAULT,
+        'border-subtle-muted': colors.borderSubtle.muted,
       },
       
       backgroundColor: {

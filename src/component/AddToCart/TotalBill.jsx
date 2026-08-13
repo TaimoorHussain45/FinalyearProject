@@ -67,7 +67,7 @@ const TotalBill = () => {
 
   if (loading) {
     return (
-      <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 w-xl m-8">
+      <div className="border border-border-subtle rounded-[20px] py-5 px-6 w-xl m-8">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-2 text-gray-600">Loading...</p>
@@ -77,17 +77,17 @@ const TotalBill = () => {
   }
 
   return (
-    <div className="border border-[#0000001A] rounded-[20px] py-5 px-6 w-xl m-8">
+    <div className="border border-border-subtle rounded-[20px] py-5 px-6 w-xl m-8">
       <h1 className="font-bold text-2xl">Order Summary</h1>
 
       <div className="flex justify-between mt-5 pt-5">
-        <p className="text-[#00000099] text-2xl">Subtotal</p>
+        <p className="text-border-subtle-muted text-2xl">Subtotal</p>
         <p>${subtotal.toFixed(2)}</p>
       </div>
 
       {totalDiscount > 0 && (
         <div className="flex justify-between mt-5 pt-5">
-          <p className="text-[#00000099] text-2xl">Product Discount</p>
+          <p className="text-border-subtle-muted text-2xl">Product Discount</p>
           <p className="text-green-600">-${totalDiscount.toFixed(2)}</p>
         </div>
       )}
@@ -95,7 +95,7 @@ const TotalBill = () => {
       {appliedPromo && (
         <div className="flex justify-between mt-5 pt-5">
           <div>
-            <p className="text-[#00000099] text-2xl">Promo Code</p>
+            <p className="text-border-subtle-muted text-2xl">Promo Code</p>
             <p className="text-sm text-green-600">{appliedPromo.code} - {appliedPromo.description}</p>
           </div>
           <div className="text-right">
@@ -112,15 +112,15 @@ const TotalBill = () => {
 
       {deliveryFee > 0 && (
         <div className="flex justify-between mt-5 pt-5">
-          <p className="text-[#00000099] text-2xl">Delivery Fee</p>
+          <p className="text-border-subtle-muted text-2xl">Delivery Fee</p>
           <p>+${deliveryFee.toFixed(2)}</p>
         </div>
       )}
 
-      <hr className="text-[#0000001A] mt-5 pt-5" />
+      <hr className="border-border-subtle mt-5 pt-5" />
 
       <div className="flex justify-between mt-5">
-        <p className="text-[#00000099] text-2xl font-bold">Total</p>
+        <p className="text-border-subtle-muted text-2xl font-bold">Total</p>
         <p className="font-bold text-2xl">${Math.max(0, total).toFixed(2)}</p>
       </div>
 
