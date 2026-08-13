@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Search, Eye } from "lucide-react";
 import axios from "axios";
+import { BASE_URL, Routes } from "../src/constant/api";
 
 const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -15,7 +16,7 @@ const OrderManagement = () => {
       setError(null);
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("/api/orders/", {
+        const res = await axios.get(`${BASE_URL}${Routes.ADMINORDERS}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setOrders(res.data.orders || []);
@@ -32,7 +33,7 @@ const OrderManagement = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.put(
-        `/api/orders/${orderId}/status`,
+        `${BASE_URL}${Routes.ADMINORDERSTATUS}/${orderId}/status`,
         { status: newStatus },
         { headers: { Authorization: `Bearer ${token}` } }
       );

@@ -9,9 +9,14 @@ import { sendLoginNotification, sendForgotPasswordEmail } from "../utils/emailSe
 
 // Multer config for profile image upload
 
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+  throw new Error("JWT_SECRET is required. Add it to your backend .env file.");
+}
+
 export const jwtConfig = {
-  secret: 'dfa9fbf41c88db2c0ecb538dde023ac694a00d1c313291d44da32f4db280eec9',
-  expiresIn: '30d'
+  secret: jwtSecret,
+  expiresIn: process.env.JWT_EXPIRES_IN || '30d'
 };
 
 const storage = multer.diskStorage({

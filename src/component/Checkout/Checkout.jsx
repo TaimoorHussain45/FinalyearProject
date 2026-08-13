@@ -6,8 +6,9 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Elements, useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { STRIPE_PUBLISHABLE_KEY } from '../../constant/api';
 
-const stripePromise = loadStripe('pk_test_51RpTdICVVDHDy2JYJ8mxo5w7qBpfKdnnhgwAC038CyiF7zhUf9EkiIXhr7mDamwDavTeiLBnBqGTlw41T3BsThrL00nClU6J3c'); // Replace with your publishable key
+const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 const CheckoutFormContent = ({ 
   shippingInfo, 
@@ -129,17 +130,23 @@ const CheckoutFormContent = ({
       
       const orderId = orderRes.order._id;
       
-      // For testing: Skip payment and go directly to order confirmation
-      if (process.env.NODE_ENV === 'development') {
-        console.log('Development mode: Skipping payment for testing');
-        toast.success('Order placed successfully! (Payment skipped in development)');
+      // For testing: allow a safe development fallback when Stripe is not configured.
+      const hasStripeKey = Boolean(STRIPE_PUBLISHABLE_KEY);
+      if (!hasStripeKey && import.meta.env.DEV) {
+        console.log('Development mode: Stripe not configured; skipping payment for testing');
+        toast.success('Order placed successfully! (Payment skipped in development mode)');
         clearCart();
         navigate(`/order-confirmation/${orderId}`);
         return;
       }
+
+      if (!hasStripeKey) {
+        toast.error('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to your frontend .env file.');
+        setIsProcessing(false);
+        return;
+      }
       
-      // Add a fallback for production if payment fails
-      console.log('Production mode: Proceeding with payment process');
+      console.log('Proceeding with Stripe payment flow');
 
       // 2. Create payment intent on backend using the new orderId
       const paymentIntentData = {

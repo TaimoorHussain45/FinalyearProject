@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Search, Star, Trash2 } from "lucide-react";
 import axios from "axios";
+import { BASE_URL, Routes } from "../src/constant/api";
 
 const ManageFeedback = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -14,7 +15,7 @@ const ManageFeedback = () => {
       setError(null);
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("/api/admin/feedback", {
+        const res = await axios.get(`${BASE_URL}${Routes.ADMINFEEDBACK}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setFeedbacks(res.data.feedback || []);
@@ -30,7 +31,7 @@ const ManageFeedback = () => {
   const handleStatusUpdate = async (id, newStatus) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`/api/admin/feedback/${id}`, { status: newStatus }, {
+      await axios.put(`${BASE_URL}${Routes.ADMINFEEDBACK}/${id}`, { status: newStatus }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setFeedbacks((prev) =>
@@ -44,7 +45,7 @@ const ManageFeedback = () => {
   const handleDelete = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`/api/admin/feedback/${id}`, {
+      await axios.delete(`${BASE_URL}${Routes.ADMINFEEDBACK}/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setFeedbacks((prev) => prev.filter((f) => f._id !== id));

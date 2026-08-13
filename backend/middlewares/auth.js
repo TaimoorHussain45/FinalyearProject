@@ -1,18 +1,25 @@
 import jwt from "jsonwebtoken";
 
 export default function (req, res, next) {
-  // Get token from header
+  const jwtSecret = process.env.JWT_SECRET;
+
+  if (!jwtSecret) {
+    return res.status(500).json({
+      success: false,
+      message: "JWT_SECRET is not configured on the server",
+    });
+  }
+
   const authHeader = req.header("Authorization");
 
-  // Check if no token
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ message: "No token, authorization denied" });
   }
+
   const token = authHeader.split(" ")[1];
 
-  // Verify token
   try {
-    const decoded = jwt.verify(token, 'dfa9fbf41c88db2c0ecb538dde023ac694a00d1c313291d44da32f4db280eec9');
+    const decoded = jwt.verify(token, jwtSecret);
     req.user = { id: decoded.id, role: decoded.role };
     next();
   } catch (err) {

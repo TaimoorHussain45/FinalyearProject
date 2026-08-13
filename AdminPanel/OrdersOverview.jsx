@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Search, Filter, Eye } from "lucide-react";
 import axios from "axios";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { BASE_URL, Routes } from "../src/constant/api";
 
 const OrdersOverview = () => {
   const [sales, setSales] = useState([]);
@@ -14,7 +15,7 @@ const OrdersOverview = () => {
       setError(null);
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("/api/admin/sales-analytics", {
+        const res = await axios.get(`${BASE_URL}${Routes.SALESANALYTICS}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setSales(res.data.sales || []);
