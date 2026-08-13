@@ -124,12 +124,12 @@ const OrderManagement = () => {
             </thead>
             <tbody>
               {filteredOrders.map((order) => (
-                <tr key={order._id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800">
+                <tr key={order._id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td className="py-4 text-sm font-medium">{order._id.slice(-6)}</td>
                   <td className="py-4">
                     <div>
                       <p className="text-sm font-medium">{order.user?.username || "-"}</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 dark:text-gray-500">{order.user?.email || "-"}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">{order.user?.email || "-"}</p>
                     </div>
                   </td>
                   <td className="py-4 text-sm">{new Date(order.createdAt).toLocaleDateString()}</td>
@@ -142,7 +142,7 @@ const OrderManagement = () => {
                   </td>
                   <td className="py-4">
                     <div className="flex space-x-2">
-                      <button className="inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 p-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                      <button className="inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 p-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
                         <Eye className="h-4 w-4" />
                       </button>
                       <select

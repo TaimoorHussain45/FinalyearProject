@@ -349,27 +349,27 @@ export const LiveStatsCards = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Today's Orders</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Today's Orders</h3>
         <p className="text-2xl font-bold text-blue-600">{stats.today.orders}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">$ {stats.today.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">$ {stats.today.revenue.toFixed(2)}</p>
       </div>
       
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">This Month</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">This Month</h3>
         <p className="text-2xl font-bold text-green-600">{stats.month.orders}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">$ {stats.month.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">$ {stats.month.revenue.toFixed(2)}</p>
       </div>
       
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Total Revenue</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Revenue</h3>
         <p className="text-2xl font-bold text-purple-600">$ {stats.total.revenue.toFixed(2)}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">All time</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">All time</p>
       </div>
       
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Total Products</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Products</h3>
         <p className="text-2xl font-bold text-orange-600">{stats.total.products}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">In catalog</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">In catalog</p>
       </div>
     </div>
   );
@@ -408,7 +408,7 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <p className="text-gray-500 dark:text-gray-400 dark:text-gray-500 text-lg">No sales data available</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">No sales data available</p>
           <p className="text-gray-400 dark:text-gray-500 text-sm">This product hasn't been sold yet</p>
         </div>
       </div>

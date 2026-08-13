@@ -30,7 +30,7 @@ const OrdersOverview = () => {
   }, []);
 
   if (loading) {
-    return <div className="p-8 text-center">Loading sales analytics...</div>;
+    return <div className="p-8 text-center text-gray-600 dark:text-gray-400">Loading sales analytics...</div>;
   }
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
@@ -44,7 +44,7 @@ const OrdersOverview = () => {
     <div className="space-y-6">
       {/* Sales Analytics Chart */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">Sales Trend (Monthly)</h3>
+        <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Sales Trend (Monthly)</h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={sales} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" />
@@ -62,13 +62,13 @@ const OrdersOverview = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div className="text-center">
             <p className="text-2xl font-bold text-blue-600">{totalOrders}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Orders</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Total Orders</p>
           </div>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div className="text-center">
             <p className="text-2xl font-bold text-green-600">$ {totalRevenue.toLocaleString()}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Total Revenue</p>
           </div>
         </div>
       </div>

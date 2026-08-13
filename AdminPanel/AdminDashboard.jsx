@@ -150,7 +150,7 @@ const AdminDashboard = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Admin Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-400 dark:text-gray-500 mt-2">Real-time analytics and insights</p>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">Real-time analytics and insights</p>
           
           {/* Admin Profile Section */}
           <div className="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
@@ -205,7 +205,7 @@ const AdminDashboard = () => {
                 <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
                   {adminProfile?.username || "Admin User"}
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400 dark:text-gray-500">
+                <p className="text-gray-600 dark:text-gray-400">
                   {adminProfile?.email || "admin@example.com"}
                 </p>
                 <div className="flex items-center mt-2">
@@ -222,15 +222,15 @@ const AdminDashboard = () => {
               <div className="hidden md:flex space-x-6">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600">{stats.totalUsers || 0}</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Users</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Total Users</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-green-600">{stats.totalOrders || 0}</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Orders</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Total Orders</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-purple-600">${stats.totalRevenue?.toLocaleString() || 0}</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Revenue</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Revenue</div>
                 </div>
               </div>
             </div>
@@ -284,7 +284,7 @@ const AdminDashboard = () => {
               to="/SystemSettings"
               className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-center text-center"
             >
-              <FaCog className="text-gray-600 dark:text-gray-400 dark:text-gray-500 text-2xl mb-2" />
+              <FaCog className="text-gray-600 dark:text-gray-400 text-2xl mb-2" />
               <span className="text-sm font-medium">Settings</span>
             </Link>
           </div>
@@ -304,7 +304,7 @@ const AdminDashboard = () => {
               <select 
                 value={selectedPeriod} 
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm"
+                className="px-3 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded text-sm"
               >
                 <option value="7d">Last 7 Days</option>
                 <option value="30d">Last 30 Days</option>
@@ -317,25 +317,25 @@ const AdminDashboard = () => {
 
           {/* Revenue Analytics */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Monthly Revenue</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Monthly Revenue</h2>
             <RevenueAnalyticsChart height={300} />
           </div>
 
           {/* Product Performance */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Top Products</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Top Products</h2>
             <ProductPerformanceChart height={400} />
           </div>
 
           {/* Category Performance */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Category Performance</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Category Performance</h2>
             <CategoryPerformanceChart height={300} />
           </div>
 
           {/* User Activity */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow lg:col-span-2">
-            <h2 className="text-xl font-semibold mb-4">User Activity (Last 30 Days)</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">User Activity (Last 30 Days)</h2>
             <UserActivityChart height={300} />
           </div>
         </div>
@@ -344,15 +344,15 @@ const AdminDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Recent Users */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Recent Users</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Recent Users</h2>
             <div className="space-y-3">
               {users.slice(0, 5).map((user) => (
                 <div key={user._id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                   <div>
                     <p className="font-medium">{user.username}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">{user.email}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{user.email}</p>
                   </div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </span>
                 </div>
@@ -362,15 +362,15 @@ const AdminDashboard = () => {
 
           {/* Recent Activity */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Recent Activity</h2>
             <div className="space-y-3">
               {recentActivity.slice(0, 5).map((activity, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                   <div>
                     <p className="font-medium">{activity.action}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">{activity.description}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{activity.description}</p>
                   </div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
                     {new Date(activity.timestamp).toLocaleDateString()}
                   </span>
                 </div>

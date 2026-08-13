@@ -84,7 +84,7 @@ const SystemSettings = () => {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading settings...</div>;
+    return <div className="p-8 text-center text-gray-600 dark:text-gray-400">Loading settings...</div>;
   }
   if (error) {
     return <div className="p-8 text-center text-red-500">{error}</div>;
@@ -124,7 +124,7 @@ const SystemSettings = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Settings className="h-6 w-6 text-gray-600 dark:text-gray-400 dark:text-gray-500" />
+          <Settings className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           <div>
           <h2 className="text-2xl font-bold">System Settings</h2>
             {hasChanges && (
@@ -150,7 +150,7 @@ const SystemSettings = () => {
             className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
               hasChanges 
                 ? "bg-green-600 hover:bg-green-700 text-white" 
-                : "bg-gray-300 text-gray-500 dark:text-gray-400 dark:text-gray-500 cursor-not-allowed"
+                : "bg-gray-300 text-gray-500 dark:text-gray-400 cursor-not-allowed"
             }`}
             disabled={saving || !hasChanges}
         >
@@ -169,7 +169,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Configure your store's basic information and business settings.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -179,7 +179,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.storeName}
                 onChange={(e) => handleSettingChange('storeName', e.target.value)}
               />
@@ -190,7 +190,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="email"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.contactEmail}
                 onChange={(e) => handleSettingChange('contactEmail', e.target.value)}
               />
@@ -201,7 +201,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.phoneNumber}
                 onChange={(e) => handleSettingChange('phoneNumber', e.target.value)}
               />
@@ -212,7 +212,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.currency}
                 onChange={(e) => handleSettingChange('currency', e.target.value)}
               />
@@ -224,7 +224,7 @@ const SystemSettings = () => {
               <input
                 type="number"
                 step="0.1"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.taxRate}
                 onChange={(e) => handleSettingChange('taxRate', e.target.value)}
               />
@@ -235,7 +235,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.businessType}
                 onChange={(e) => handleSettingChange('businessType', e.target.value)}
               />
@@ -253,7 +253,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Manage your business details and statistics.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -263,7 +263,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.foundedYear}
                 onChange={(e) => handleSettingChange('foundedYear', e.target.value)}
               />
@@ -274,7 +274,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.customerCount}
                 onChange={(e) => handleSettingChange('customerCount', e.target.value)}
               />
@@ -285,7 +285,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.productCount}
                 onChange={(e) => handleSettingChange('productCount', e.target.value)}
               />
@@ -296,7 +296,7 @@ const SystemSettings = () => {
               </label>
               <input
                 type="text"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.supportHours}
                 onChange={(e) => handleSettingChange('supportHours', e.target.value)}
               />
@@ -314,7 +314,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Manage your physical store locations and addresses.
           </p>
           <div className="space-y-4">
@@ -346,7 +346,7 @@ const SystemSettings = () => {
                 const newLocations = [...(settings.storeLocations || []), 'New Store Location'];
                 handleSettingChange('storeLocations', newLocations);
               }}
-              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 dark:text-gray-500 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300 transition-colors"
+              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
             >
               + Add Store Location
             </button>
@@ -363,7 +363,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Configure e-commerce specific settings and operational preferences.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -374,7 +374,7 @@ const SystemSettings = () => {
               <input
                 type="number"
                 step="1"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.shippingRate}
                 onChange={(e) => handleSettingChange('shippingRate', e.target.value)}
               />
@@ -386,7 +386,7 @@ const SystemSettings = () => {
               <input
                 type="number"
                 step="1"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.expressShippingRate}
                 onChange={(e) => handleSettingChange('expressShippingRate', e.target.value)}
               />
@@ -398,7 +398,7 @@ const SystemSettings = () => {
               <input
                 type="number"
                 step="1"
-                className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={settings.sameDayShippingRate}
                 onChange={(e) => handleSettingChange('sameDayShippingRate', e.target.value)}
               />
@@ -436,7 +436,7 @@ const SystemSettings = () => {
                 </div>
                 <div>
                   <span className="font-medium">{settings.contactEmail}</span>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Primary Administrator</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Primary Administrator</p>
                 </div>
               </div>
               <span className="px-3 py-1 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 rounded-full text-xs font-medium">
@@ -445,11 +445,11 @@ const SystemSettings = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
+              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-md transition-colors">
                 <Mail className="h-4 w-4" />
                 Add New Admin
               </button>
-              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
+              <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-md transition-colors">
                 <Settings className="h-4 w-4" />
                 Manage Permissions
               </button>
@@ -467,7 +467,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Configure security settings and access control for your system.
           </p>
           <div className="space-y-4">
@@ -508,13 +508,13 @@ const SystemSettings = () => {
             <div className="pt-4 border-t">
               <h4 className="font-medium mb-3">Current Security Codes</h4>
               <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                   Admin Access Code: <span className="font-mono font-semibold">SHOPCO_ADMIN_2024</span>
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                   Super Admin Key: <span className="font-mono font-semibold">SHOPCO_SUPER_2024</span>
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Emergency Code: <span className="font-mono font-semibold">EMERGENCY_ACCESS_2024</span>
                 </p>
               </div>
@@ -532,7 +532,7 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Configure notification preferences for system alerts and user communications.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -695,7 +695,7 @@ const SystemSettings = () => {
                 const newTeam = [...(settings.team || []), { name: '', role: '', imageUrl: '' }];
                 handleSettingChange('team', newTeam);
               }}
-              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 dark:text-gray-500 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300 transition-colors"
+              className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-md py-3 text-gray-600 dark:text-gray-400 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
             >
               + Add Team Member
             </button>
@@ -756,19 +756,19 @@ const SystemSettings = () => {
           </h3>
         </div>
         <div className="p-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Manage database operations and system backups.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-md transition-colors">
               <Database className="h-4 w-4" />
               Backup Database
             </button>
-            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-md transition-colors">
               <Database className="h-4 w-4" />
               Export Data
             </button>
-            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 px-4 py-2 rounded-md transition-colors">
+            <button className="flex items-center gap-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2 rounded-md transition-colors">
               <Settings className="h-4 w-4" />
               Database Stats
             </button>

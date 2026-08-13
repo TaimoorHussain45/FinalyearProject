@@ -124,7 +124,7 @@ export const UsersOverview = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Users</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {userStats.total}
               </p>
@@ -137,7 +137,7 @@ export const UsersOverview = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Active Users</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</p>
               <p className="text-2xl font-bold text-green-600">
                 {userStats.active}
               </p>
@@ -152,7 +152,7 @@ export const UsersOverview = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Administrators
               </p>
               <p className="text-2xl font-bold text-purple-600">
@@ -169,7 +169,7 @@ export const UsersOverview = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
               <p className="text-2xl font-bold text-blue-600">
                 ${userStats.totalSpent.toLocaleString()}
               </p>
@@ -232,7 +232,7 @@ export const UsersOverview = () => {
               </thead>
               <tbody>
                 {filteredUsers.map((user) => (
-                  <tr key={user.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800">
+                  <tr key={user.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td className="py-4 px-2">
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -242,7 +242,7 @@ export const UsersOverview = () => {
                         </div>
                         <div>
                           <p className="font-medium">{user.username}</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500 flex items-center">
+                          <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center">
                             <Mail className="h-3 w-3 mr-1" />
                             {user.email}
                           </p>
@@ -281,12 +281,12 @@ export const UsersOverview = () => {
                     </td>
                     <td className="py-4 px-2">
                       <div className="flex space-x-1">
-                        <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-700">
+                        <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
                           Edit
                         </button>
                         {user.role !== "admin" && (
                           <>
-                            <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-700">
+                            <button className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
                               {getStatusText(user) === "active" ? "Suspend" : "Activate"}
                             </button>
                             <button 

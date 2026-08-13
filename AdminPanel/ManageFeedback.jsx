@@ -102,7 +102,7 @@ const ManageFeedback = () => {
                 <div>
                   <div className="flex items-center space-x-2 mb-1">
                     <span className="font-medium">{feedback.user?.username || "-"}</span>
-                    <span className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
                       ({feedback.user?.email || "-"})
                     </span>
                   </div>
@@ -120,7 +120,7 @@ const ManageFeedback = () => {
                   >
                     {feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}
                   </span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">{new Date(feedback.createdAt).toLocaleDateString()}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(feedback.createdAt).toLocaleDateString()}</span>
                 </div>
               </div>
 
@@ -137,7 +137,7 @@ const ManageFeedback = () => {
                 </select>
                 <button
                   onClick={() => handleDelete(feedback._id)}
-                  className="inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="inline-flex items-center justify-center rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

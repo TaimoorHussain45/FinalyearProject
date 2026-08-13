@@ -131,12 +131,12 @@ const MarketingDashboard = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'active': return 'text-green-600 bg-green-100';
-      case 'draft': return 'text-gray-600 dark:text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700';
+      case 'draft': return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
       case 'scheduled': return 'text-blue-600 bg-blue-100';
       case 'paused': return 'text-yellow-600 bg-yellow-100';
       case 'completed': return 'text-purple-600 bg-purple-100';
       case 'cancelled': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 dark:text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700';
+      default: return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
     }
   };
 
@@ -145,8 +145,8 @@ const MarketingDashboard = () => {
       case 'urgent': return 'text-red-600 bg-red-100';
       case 'high': return 'text-orange-600 bg-orange-100';
       case 'medium': return 'text-blue-600 bg-blue-100';
-      case 'low': return 'text-gray-600 dark:text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700';
-      default: return 'text-gray-600 dark:text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700';
+      case 'low': return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
+      default: return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700';
     }
   };
 
@@ -179,7 +179,7 @@ const MarketingDashboard = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Marketing Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-400 dark:text-gray-500 mt-2">Manage campaigns, loyalty programs, and track shopping experience</p>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">Manage campaigns, loyalty programs, and track shopping experience</p>
         </div>
 
         {/* Tab Navigation */}
@@ -197,7 +197,7 @@ const MarketingDashboard = () => {
                 className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeTab === tab.id
                     ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:bg-gray-700'
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
@@ -218,7 +218,7 @@ const MarketingDashboard = () => {
                     <FaBullhorn className="h-6 w-6 text-blue-600" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Active Campaigns</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Campaigns</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{campaignStats.activeCampaigns || 0}</p>
                   </div>
                 </div>
@@ -230,7 +230,7 @@ const MarketingDashboard = () => {
                     <FaGift className="h-6 w-6 text-green-600" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Loyalty Members</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Loyalty Members</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{formatNumber(loyaltyStats.activeMembers || 0)}</p>
                   </div>
                 </div>
@@ -242,7 +242,7 @@ const MarketingDashboard = () => {
                     <FaUsers className="h-6 w-6 text-purple-600" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Active Users</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{formatNumber(shoppingStats.activeUsers || 0)}</p>
                   </div>
                 </div>
@@ -254,7 +254,7 @@ const MarketingDashboard = () => {
                     <FaDollarSign className="h-6 w-6 text-orange-600" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
                     <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{formatCurrency(campaignStats.totalRevenue || 0)}</p>
                   </div>
                 </div>
@@ -270,15 +270,15 @@ const MarketingDashboard = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="text-center">
                     <p className="text-2xl font-bold text-blue-600">{formatNumber(campaignStats.totalSent || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Sent</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Sent</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-green-600">{formatPercentage(campaignStats.openRate || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Open Rate</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Open Rate</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-purple-600">{formatPercentage(campaignStats.clickRate || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Click Rate</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Click Rate</p>
                   </div>
                 </div>
               </div>
@@ -293,19 +293,19 @@ const MarketingDashboard = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   <div className="text-center">
                     <p className="text-2xl font-bold text-green-600">{formatNumber(loyaltyStats.totalPoints || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Points</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Points</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-blue-600">{formatCurrency(loyaltyStats.totalRevenue || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Revenue</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Revenue</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-purple-600">{formatNumber(loyaltyStats.averagePointsPerMember || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Avg Points/Member</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Avg Points/Member</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-orange-600">{formatNumber(loyaltyStats.totalConverted || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Conversions</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Conversions</p>
                   </div>
                 </div>
               </div>
@@ -351,33 +351,33 @@ const MarketingDashboard = () => {
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-gray-800">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Campaign
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Type
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Priority
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Performance
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                     {campaigns.map((campaign) => (
-                      <tr key={campaign._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800">
+                      <tr key={campaign._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div>
                             <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{campaign.name}</div>
-                            <div className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">{campaign.content?.title}</div>
+                            <div className="text-sm text-gray-500 dark:text-gray-400">{campaign.content?.title}</div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -456,22 +456,22 @@ const MarketingDashboard = () => {
                   <div className="text-center p-4 bg-blue-50 rounded-lg">
                     <FaUsers className="h-8 w-8 text-blue-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-blue-600">{formatNumber(loyaltyStats.totalMembers || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Members</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Members</p>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
                     <FaCoins className="h-8 w-8 text-green-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-green-600">{formatNumber(loyaltyStats.totalPoints || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Points</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Points</p>
                   </div>
                   <div className="text-center p-4 bg-purple-50 rounded-lg">
                     <FaDollarSign className="h-8 w-8 text-purple-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-purple-600">{formatCurrency(loyaltyStats.totalRevenue || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Revenue</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Revenue</p>
                   </div>
                   <div className="text-center p-4 bg-orange-50 rounded-lg">
                     <FaTrophy className="h-8 w-8 text-orange-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-orange-600">{formatNumber(loyaltyStats.averagePointsPerMember || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Avg Points/Member</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Avg Points/Member</p>
                   </div>
                 </div>
               </div>
@@ -491,22 +491,22 @@ const MarketingDashboard = () => {
                   <div className="text-center p-4 bg-blue-50 rounded-lg">
                     <FaUsers className="h-8 w-8 text-blue-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-blue-600">{formatNumber(shoppingStats.totalUsers || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Users</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Users</p>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
                     <FaShoppingCart className="h-8 w-8 text-green-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-green-600">{formatNumber(shoppingStats.totalSessions || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Total Sessions</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Sessions</p>
                   </div>
                   <div className="text-center p-4 bg-purple-50 rounded-lg">
                     <FaChartLine className="h-8 w-8 text-purple-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-purple-600">{formatPercentage(shoppingStats.averageConversionRate || 0)}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Conversion Rate</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</p>
                   </div>
                   <div className="text-center p-4 bg-orange-50 rounded-lg">
                     <FaClock className="h-8 w-8 text-orange-600 mx-auto mb-2" />
                     <p className="text-2xl font-bold text-orange-600">{formatNumber(shoppingStats.averageSessionDuration || 0)}s</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-500">Avg Session Duration</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Avg Session Duration</p>
                   </div>
                 </div>
               </div>
