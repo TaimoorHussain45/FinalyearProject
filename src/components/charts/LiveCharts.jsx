@@ -5,6 +5,7 @@ import {
   ComposedChart
 } from 'recharts';
 import { chartService } from '../../services/chartService';
+import { chartColors } from '../../config/theme.js';
 
 // Sales Trend Chart
 export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
@@ -55,8 +56,8 @@ export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
           yAxisId="left"
           type="monotone" 
           dataKey="revenue" 
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.3}
           name="Revenue"
         />
@@ -64,14 +65,14 @@ export const SalesTrendChart = ({ period = '7d', height = 300 }) => {
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
         <Bar 
           yAxisId="right"
           dataKey="sales" 
-          fill="#ffc658" 
+          fill={chartColors[2]} 
           opacity={0.7}
           name="Sales"
         />
@@ -120,8 +121,8 @@ export const ProductPerformanceChart = ({ height = 400 }) => {
           ]}
         />
         <Legend />
-        <Bar dataKey="revenue" fill="#8884d8" name="Revenue" />
-        <Bar dataKey="sales" fill="#82ca9d" name="Sales" />
+        <Bar dataKey="revenue" fill={chartColors[0]} name="Revenue" />
+        <Bar dataKey="sales" fill={chartColors[1]} name="Sales" />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -146,8 +147,6 @@ export const CategoryPerformanceChart = ({ height = 300 }) => {
     return () => clearInterval(interval);
   }, []);
 
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -166,11 +165,11 @@ export const CategoryPerformanceChart = ({ height = 300 }) => {
           labelLine={false}
           label={({ category, percent }) => `${category} ${(percent * 100).toFixed(0)}%`}
           outerRadius={80}
-          fill="#8884d8"
+          fill={chartColors[0]}
           dataKey="revenue"
         >
           {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
           ))}
         </Pie>
         <Tooltip 
@@ -229,8 +228,8 @@ export const UserActivityChart = ({ height = 300 }) => {
           type="monotone" 
           dataKey="orders" 
           stackId="1"
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.6}
           name="Orders"
         />
@@ -238,8 +237,8 @@ export const UserActivityChart = ({ height = 300 }) => {
           type="monotone" 
           dataKey="users" 
           stackId="2"
-          stroke="#82ca9d" 
-          fill="#82ca9d" 
+          stroke={chartColors[1]} 
+          fill={chartColors[1]} 
           fillOpacity={0.6}
           name="Active Users"
         />
@@ -292,14 +291,14 @@ export const RevenueAnalyticsChart = ({ height = 300 }) => {
         <Bar 
           yAxisId="left"
           dataKey="revenue" 
-          fill="#8884d8" 
+          fill={chartColors[0]} 
           name="Revenue"
         />
         <Line 
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
@@ -338,9 +337,9 @@ export const LiveStatsCards = () => {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-white p-6 rounded-lg shadow animate-pulse">
-            <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-            <div className="h-8 bg-gray-200 rounded w-1/2"></div>
+          <div key={i} className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow animate-pulse">
+            <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-3/4 mb-2"></div>
+            <div className="h-8 bg-gray-200 dark:bg-gray-600 rounded w-1/2"></div>
           </div>
         ))}
       </div>
@@ -349,28 +348,28 @@ export const LiveStatsCards = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Today's Orders</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Today's Orders</h3>
         <p className="text-2xl font-bold text-blue-600">{stats.today.orders}</p>
-        <p className="text-sm text-gray-600">$ {stats.today.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">$ {stats.today.revenue.toFixed(2)}</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">This Month</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">This Month</h3>
         <p className="text-2xl font-bold text-green-600">{stats.month.orders}</p>
-        <p className="text-sm text-gray-600">$ {stats.month.revenue.toFixed(2)}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">$ {stats.month.revenue.toFixed(2)}</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Revenue</h3>
         <p className="text-2xl font-bold text-purple-600">$ {stats.total.revenue.toFixed(2)}</p>
-        <p className="text-sm text-gray-600">All time</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">All time</p>
       </div>
       
-      <div className="bg-white p-6 rounded-lg shadow">
-        <h3 className="text-sm font-medium text-gray-500">Total Products</h3>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Products</h3>
         <p className="text-2xl font-bold text-orange-600">{stats.total.products}</p>
-        <p className="text-sm text-gray-600">In catalog</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">In catalog</p>
       </div>
     </div>
   );
@@ -409,8 +408,8 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <p className="text-gray-500 text-lg">No sales data available</p>
-          <p className="text-gray-400 text-sm">This product hasn't been sold yet</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">No sales data available</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm">This product hasn't been sold yet</p>
         </div>
       </div>
     );
@@ -438,8 +437,8 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
           yAxisId="left"
           type="monotone" 
           dataKey="revenue" 
-          stroke="#8884d8" 
-          fill="#8884d8" 
+          stroke={chartColors[0]} 
+          fill={chartColors[0]} 
           fillOpacity={0.3}
           name="Revenue"
         />
@@ -447,14 +446,14 @@ export const ProductAnalyticsChart = ({ productId, period = '7d', height = 300 }
           yAxisId="right"
           type="monotone" 
           dataKey="orders" 
-          stroke="#82ca9d" 
+          stroke={chartColors[1]} 
           strokeWidth={2}
           name="Orders"
         />
         <Bar 
           yAxisId="right"
           dataKey="sales" 
-          fill="#ffc658" 
+          fill={chartColors[2]} 
           opacity={0.7}
           name="Sales"
         />

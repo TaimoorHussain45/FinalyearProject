@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Search, X, Edit, Star } from "react-feather";
-import { BASE_URL, IMAGE_BASE_URL, Routes } from "../src/constant/api";
+import { BASE_URL, Routes } from "../src/constant/api";
+import { resolveProductImage, resolveProductImageUrl, PRODUCT_IMAGE_PLACEHOLDER, handleProductImageError } from "../src/utils/productImage";
+import { getProductPricing } from "../src/utils/productPricing";
 import axios from "axios";
+import { adminInput, adminCardHeader } from "./adminStyles";
 
 const ProductManagement = () => {
   const [isAddingProduct, setIsAddingProduct] = useState(false);
@@ -10,7 +13,7 @@ const ProductManagement = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(false);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [hex, setHex] = useState("");
+  const [hex, setHex] = useState("#000000");
   const [colorName, setColorName] = useState("");
 
   const categories = ["Men", "Women", "Child"];
@@ -48,6 +51,8 @@ const ProductManagement = () => {
       }
     });
     setNewProduct(initialProductState);
+    setColorName("");
+    setHex("#000000");
     setIsAddingProduct(false);
   };
 
@@ -59,7 +64,7 @@ const ProductManagement = () => {
         throw new Error("Authentication token not found");
       }
 
-      const response = await axios.get(BASE_URL + Routes.ADDPRODUCT, {
+      const response = await axios.get(BASE_URL + Routes.ADDPRODUCT + "?limit=100", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -70,7 +75,7 @@ const ProductManagement = () => {
         throw new Error(response.data?.message || "Failed to fetch products");
       }
 
-      setProducts(response.data.data || []);
+      setProducts(response.data.products || []);
     } catch (error) {
       console.error("Error fetching products:", error);
       const errorMessage =
@@ -124,14 +129,28 @@ const ProductManagement = () => {
 
     console.log("Image upload response:", response.data);
 
-    // Store only the filename, not the full URL
     const result = {
-      url: response.data.imagePublicId, // Just the filename
+      url: response.data.imageUrl,
       publicId: response.data.imagePublicId,
     };
 
     console.log("Returning image data:", result);
     return result;
+  };
+
+  const handleAddColor = () => {
+    const name = colorName.trim();
+    if (!name) {
+      showToast("Error", "Enter a color name before adding", "error");
+      return;
+    }
+
+    setNewProduct((prev) => ({
+      ...prev,
+      Colors: [...prev.Colors, { name, hexCode: hex, available: true }],
+    }));
+    setColorName("");
+    setHex("#000000");
   };
 
   const validateProduct = () => {
@@ -141,6 +160,17 @@ const ProductManagement = () => {
     }
     if (!newProduct.price || newProduct.price <= 0) {
       showToast("Error", "Valid product price is required", "error");
+      return false;
+    }
+    if (
+      newProduct.discountPrice &&
+      Number(newProduct.discountPrice) >= Number(newProduct.price)
+    ) {
+      showToast(
+        "Error",
+        "Discount price must be less than the regular price",
+        "error"
+      );
       return false;
     }
     if (!newProduct.description.trim()) {
@@ -401,45 +431,59 @@ const ProductManagement = () => {
       })) : [],
       _id: product._id,
     });
+    setColorName("");
+    setHex("#000000");
+    setIsAddingProduct(true);
+  };
+
+  const openAddProductForm = () => {
+    resetForm();
     setIsAddingProduct(true);
   };
 
   const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-    
-    if (files.length + newProduct.images.length > 4) {
-      showToast("Error", "Maximum 4 images allowed", "error");
-      return;
-    }
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    files.forEach(file => {
-      // Validate file type immediately
-      const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    for (const file of files) {
       if (!validTypes.includes(file.type)) {
         showToast("Error", "Only JPG, PNG, and WebP images are allowed", "error");
         return;
       }
-
-      // Validate file size immediately
-      const maxSize = 5 * 1024 * 1024; // 5MB
       if (file.size > maxSize) {
         showToast("Error", "Image size must be less than 5MB", "error");
         return;
       }
+    }
 
-      const newImage = {
+    setNewProduct((prev) => {
+      const slotsLeft = 4 - prev.images.length;
+      if (slotsLeft <= 0) {
+        showToast("Error", "Maximum 4 images allowed", "error");
+        return prev;
+      }
+
+      const filesToAdd = files.slice(0, slotsLeft);
+      const hasMainAlready = prev.images.some((img) => img.isMain);
+
+      const newImages = filesToAdd.map((file, index) => ({
         file,
         preview: URL.createObjectURL(file),
-        isMain: newProduct.images.length === 0, // First image is main by default
+        isMain: !hasMainAlready && index === 0,
         url: "",
         publicId: "",
-      };
-
-      setNewProduct(prev => ({
-        ...prev,
-        images: [...prev.images, newImage]
       }));
+
+      return {
+        ...prev,
+        images: [...prev.images, ...newImages],
+      };
     });
+
+    e.target.value = "";
   };
 
   const handleRemoveImage = (index) => {
@@ -485,7 +529,7 @@ const ProductManagement = () => {
   });
 
   return (
-    <div className="bg-white rounded-lg shadow-md max-w-7xl mx-auto my-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md max-w-7xl mx-auto my-8">
       {/* Toast notifications */}
       <div className="fixed top-4 right-4 space-y-2 z-50">
         {toasts.map((toast) => (
@@ -493,8 +537,8 @@ const ProductManagement = () => {
             key={toast.id}
             className={`p-4 rounded-md shadow-lg border-l-4 transition-opacity duration-500 ${
               toast.type === "success"
-                ? "bg-green-50 border-green-500 text-green-700"
-                : "bg-red-50 border-red-500 text-red-700"
+                ? "bg-green-50 dark:bg-green-900/30 border-green-500 text-green-700 dark:text-green-300"
+                : "bg-red-50 dark:bg-red-900/30 border-red-500 text-red-700 dark:text-red-300"
             }`}
           >
             <h3 className="font-semibold">{toast.title}</h3>
@@ -504,10 +548,10 @@ const ProductManagement = () => {
       </div>
 
       {/* Header */}
-      <div className="p-6 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-6 border-b border-sem-border-default dark:border-sem-border-default-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Product Management</h2>
-          <p className="text-gray-600">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Product Management</h2>
+          <p className="text-gray-600 dark:text-gray-400">
             {products.length} product{products.length !== 1 ? "s" : ""}
             {isLoading && (
               <span className="ml-2 text-blue-500">Loading...</span>
@@ -515,8 +559,8 @@ const ProductManagement = () => {
           </p>
         </div>
         <button
-          onClick={() => setIsAddingProduct(true)}
-          className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors disabled:bg-blue-400"
+          onClick={openAddProductForm}
+          className="flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors disabled:bg-primary-400"
           disabled={isLoading}
         >
           <Plus className="h-4 w-4 mr-2" />
@@ -528,13 +572,13 @@ const ProductManagement = () => {
         {/* Search Bar */}
         <div className="mb-6">
           <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+              className={`w-full pl-10 pr-4 py-2 ${adminInput} disabled:bg-gray-100 dark:disabled:bg-gray-800`}
               disabled={isLoading}
             />
           </div>
@@ -542,14 +586,14 @@ const ProductManagement = () => {
 
         {/* Add/Edit Product Form */}
         {isAddingProduct && (
-          <div className="mb-8 p-6 border rounded-lg bg-gray-50">
+          <div className="mb-8 p-6 border border-sem-border-default dark:border-sem-border-default-dark rounded-lg bg-gray-50 dark:bg-gray-800">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold">
                 {newProduct._id ? "Edit Product" : "Add New Product"}
               </h3>
               <button
                 onClick={resetForm}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -559,7 +603,7 @@ const ProductManagement = () => {
               {/* Basic Information */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Product Title *
                   </label>
                   <input
@@ -568,14 +612,14 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, title: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="Enter product title"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Price (USD) *
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Regular Price (USD) *
                   </label>
                   <input
                     type="number"
@@ -583,7 +627,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, price: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="0.00"
                     min="0"
                     step="0.01"
@@ -591,8 +635,8 @@ const ProductManagement = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Discount Price (USD)
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Sale Price (USD)
                   </label>
                   <input
                     type="number"
@@ -600,7 +644,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, discountPrice: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="0.00"
                     min="0"
                     step="0.01"
@@ -608,7 +652,7 @@ const ProductManagement = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Category *
                   </label>
                   <select
@@ -616,7 +660,7 @@ const ProductManagement = () => {
                     onChange={(e) =>
                       setNewProduct({ ...newProduct, category: e.target.value })
                     }
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                   >
                     <option value="">Select category</option>
                     {categories.map((category) => (
@@ -631,7 +675,7 @@ const ProductManagement = () => {
               {/* Description and Images */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Description *
                   </label>
                   <textarea
@@ -640,14 +684,14 @@ const ProductManagement = () => {
                       setNewProduct({ ...newProduct, description: e.target.value })
                     }
                     rows="4"
-                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full ${adminInput}`}
                     placeholder="Enter product description"
                   />
                 </div>
 
                 {/* Image Upload */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Product Images * (Max 4: 1 main + 3 sub)
                   </label>
                   
@@ -659,9 +703,9 @@ const ProductManagement = () => {
                         multiple
                         accept="image/*"
                         onChange={handleImageChange}
-                        className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={`w-full ${adminInput}`}
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Select up to {4 - newProduct.images.length} more image(s)
                       </p>
                     </div>
@@ -673,7 +717,7 @@ const ProductManagement = () => {
                       {newProduct.images.map((image, index) => (
                         <div key={index} className="relative group">
                           <img
-                            src={image.preview || image.url}
+                            src={image.preview || resolveProductImageUrl(image.url)}
                             alt={`Product ${index + 1}`}
                             className="w-full h-32 object-cover rounded-lg border"
                           />
@@ -691,7 +735,7 @@ const ProductManagement = () => {
                             {!image.isMain && (
                               <button
                                 onClick={() => handleSetMainImage(index)}
-                                className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
+                                className="bg-primary-500 text-white p-2 rounded-full hover:bg-primary-600 transition-colors"
                                 title="Set as main image"
                               >
                                 <Star className="h-4 w-4" />
@@ -717,7 +761,7 @@ const ProductManagement = () => {
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Colors */}
               <div>
-                <h4 className="font-medium text-gray-700 mb-3">Colors</h4>
+                <h4 className="font-medium text-gray-700 dark:text-gray-300 mb-3">Colors</h4>
                 <div className="space-y-3">
                   {newProduct.Colors.map((color, index) => (
                     <div key={index} className="flex items-center space-x-2">
@@ -727,11 +771,12 @@ const ProductManagement = () => {
                       ></div>
                       <span className="flex-1">{color.name}</span>
                       <button
+                        type="button"
                         onClick={() =>
-                          setNewProduct({
-                            ...newProduct,
-                            Colors: newProduct.Colors.filter((_, i) => i !== index),
-                          })
+                          setNewProduct((prev) => ({
+                            ...prev,
+                            Colors: prev.Colors.filter((_, i) => i !== index),
+                          }))
                         }
                         className="text-red-500 hover:text-red-700"
                       >
@@ -745,26 +790,19 @@ const ProductManagement = () => {
                       value={colorName}
                       onChange={(e) => setColorName(e.target.value)}
                       placeholder="Color name"
-                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`flex-1 ${adminInput}`}
                     />
                     <input
                       type="color"
                       value={hex}
                       onChange={(e) => setHex(e.target.value)}
-                      className="w-12 h-10 border rounded-md"
+                      className="w-12 h-10 cursor-pointer rounded border border-gray-300 dark:border-gray-600 bg-transparent p-1"
+                      title="Pick a color"
                     />
                     <button
-                      onClick={() => {
-                        if (colorName && hex) {
-                          setNewProduct({
-                            ...newProduct,
-                            Colors: [...newProduct.Colors, { name: colorName, hexCode: hex }],
-                          });
-                          setColorName("");
-                          setHex("");
-                        }
-                      }}
-                      className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                      type="button"
+                      onClick={handleAddColor}
+                      className="px-3 py-2 bg-primary-500 text-white rounded-md hover:bg-primary-600 transition-colors"
                     >
                       Add
                     </button>
@@ -774,7 +812,7 @@ const ProductManagement = () => {
 
               {/* Sizes */}
               <div>
-                <h4 className="font-medium text-gray-700 mb-3">Sizes</h4>
+                <h4 className="font-medium text-gray-700 dark:text-gray-300 mb-3">Sizes</h4>
                 <div className="space-y-3">
                   {newProduct.Size.map((size, index) => (
                     <div key={index} className="flex items-center space-x-2">
@@ -798,7 +836,7 @@ const ProductManagement = () => {
                       onChange={(e) =>
                         setNewProduct({ ...newProduct, newSize: e.target.value })
                       }
-                      className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`flex-1 ${adminInput}`}
                     >
                       <option value="">Select size</option>
                       {["XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
@@ -815,7 +853,7 @@ const ProductManagement = () => {
                       }
                       placeholder="Stock"
                       min="0"
-                      className="w-20 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`w-20 ${adminInput}`}
                     />
                     <button
                       onClick={() => {
@@ -835,7 +873,7 @@ const ProductManagement = () => {
                           });
                         }
                       }}
-                      className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                      className="px-3 py-2 bg-primary-500 text-white rounded-md hover:bg-primary-600 transition-colors"
                     >
                       Add
                     </button>
@@ -848,7 +886,7 @@ const ProductManagement = () => {
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={resetForm}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
@@ -864,7 +902,7 @@ const ProductManagement = () => {
   }
 }}
                 disabled={isLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400"
+                className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors disabled:bg-primary-400"
               >
                 {isLoading
                   ? "Processing..."
@@ -878,71 +916,73 @@ const ProductManagement = () => {
 
         {/* Products Table */}
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Product
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Category
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Price
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {filteredProducts.map((product) => (
-                <tr key={product._id} className="hover:bg-gray-50">
+                <tr key={product._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="flex-shrink-0 h-12 w-12">
                         <img
                           className="h-12 w-12 rounded-lg object-cover"
-                          src={
-                            product.images?.[0]?.url 
-                              ? `${IMAGE_BASE_URL}Images/${product.images[0].url}` 
-                              : "/placeholder-image.jpg"
-                          }
+                          src={resolveProductImage(product.images?.[0]) || PRODUCT_IMAGE_PLACEHOLDER}
                           alt={product.title}
+                          onError={handleProductImageError}
                         />
                       </div>
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                           {product.title}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
                           {product.description.substring(0, 50)}...
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                     {product.category}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    $ {product.price}
-                    {product.discountPrice && (
-                      <span className="ml-2 text-green-600">
-                        ($ {product.discountPrice})
-                      </span>
-                    )}
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                    {(() => {
+                      const { originalPrice, salePrice, hasDiscount } = getProductPricing(product);
+                      return hasDiscount ? (
+                        <>
+                          <span>$ {salePrice}</span>
+                          <span className="ml-2 text-gray-500 line-through">$ {originalPrice}</span>
+                        </>
+                      ) : (
+                        <span>$ {originalPrice}</span>
+                      );
+                    })()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEditProduct(product)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteProduct(product._id)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -955,7 +995,7 @@ const ProductManagement = () => {
         </div>
 
         {filteredProducts.length === 0 && !isLoading && (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             No products found.
           </div>
         )}

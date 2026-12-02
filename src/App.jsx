@@ -7,45 +7,72 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import Shop from "./Pages/Shop";
-import { useCart } from "./Context/CartContext";
+// ============================================
+// CORE IMPORTS
+// ============================================
 import "./App.css";
+
+// ============================================
+// CONTEXT & HOOKS
+// ============================================
+import { useAuth } from "./Context/AuthContext";
+
+// ============================================
+// LAYOUT COMPONENTS
+// ============================================
 import Nav from "./component/NavBar/Nav";
+import Footer from "./component/Footer/Footer";
+import HeaderBanner from "./component/Login/HeaderBanner";
+import AdminPanel from "../AdminPanel/AdminPanel";
+
+// ============================================
+// PAGE COMPONENTS
+// ============================================
+import Shop from "./Pages/Shop";
+import Men from "./Pages/Men";
 import Women from "./Pages/Women";
 import Child from "./Pages/Child";
-import OurProducts from "./Pages/OurProducts"; // ✅ Import the component
-import ProductDetails from "./component/AboutProduct/ProductDetails";
-import FirstCard from "./component/Card/FirstCard";
-import Men from "./Pages/Men";
-import Cart from "./component/AddToCart/Cart";
-import Footer from "./component/Footer/Footer";
+import OurProducts from "./Pages/OurProducts";
+import About from "./Pages/About";
+import Blog from "./Pages/Blog";
+import CustomerSupport from "./Pages/CustomerSupport";
+import Features from "./Pages/Features";
+import DeliveryDetails from "./Pages/DeliveryDetails";
+import TermsConditions from "./Pages/TermsConditions";
+import PrivacyPolicy from "./Pages/PrivacyPolicy";
+
+// ============================================
+// AUTH PAGES
+// ============================================
 import SignIn from "./component/Login/SignIn";
 import SignUp from "./component/Login/SignUp";
-import HeaderBanner from "./component/Login/HeaderBanner";
-import AboutUser from "./component/UserProfile/AboutUser";
-import Checkout from "./component/Checkout/Checkout";
-import OrderConfirmation from "./component/Checkout/OrderConfirmation";
-import CustomerSupport from "./Pages/CustomerSupport";
-import About from "./Pages/About";
-import Account from "./Pages/Account";
-import Orders from "./Pages/Orders";
-import Payments from "./Pages/Payments";
-import ManageDeliveries from "./Pages/ManageDeliveries";
-import FreeEbooks from "./Pages/FreeEbooks";
-import DevelopmentTutorial from "./Pages/DevelopmentTutorial";
-import Blog from "./Pages/Blog";
 import ForgotPassword from "./Pages/ForgotPassword";
 import ResetPassword from "./Pages/ResetPassword";
 
+// ============================================
+// PRODUCT & CART
+// ============================================
+import ProductDetails from "./component/AboutProduct/ProductDetails";
+import FirstCard from "./component/Card/FirstCard";
+import Cart from "./component/AddToCart/Cart";
 
-import OrderManagement from "./Pages/OrderManagement";
-import InventoryManagement from "./Pages/InventoryManagement";
-import PaymentManagement from "./Pages/PaymentManagement";
-import MarketingDashboard from "./Pages/MarketingDashboard";
-import YouTubePlaylist from "./Pages/YouTubePlaylist";
+// ============================================
+// CHECKOUT & ORDERS
+// ============================================
+import Checkout from "./component/Checkout/Checkout";
+import OrderConfirmation from "./component/Checkout/OrderConfirmation";
 
-// Admin panel imports
-import AdminPanel from "../AdminPanel/AdminPanel";
+// ============================================
+// USER DASHBOARD
+// ============================================
+import AboutUser from "./component/UserProfile/AboutUser";
+import Account from "./Pages/Account";
+import Payments from "./Pages/Payments";
+import ManageDeliveries from "./Pages/ManageDeliveries";
+
+// ============================================
+// ADMIN PANEL COMPONENTS
+// ============================================
 import DashboardOverview from "../AdminPanel/DashboardOverview";
 import ProductManagement from "../AdminPanel/ProductManagement";
 import AdminOrderManagement from "../AdminPanel/OrderManagement";
@@ -54,12 +81,34 @@ import SystemSettings from "../AdminPanel/SystemSettings";
 import ManageFeedback from "../AdminPanel/ManageFeedback";
 import PromoCodeManagement from "../AdminPanel/PromoCodeManagement";
 import { UsersOverview } from "../AdminPanel/UsersOverview";
-import { AllProducts } from "./constant/data";
+import MarketingDashboard from "./Pages/MarketingDashboard";
 
+// ============================================
+// OTHER MANAGEMENT PAGES
+// ============================================
+import OrderManagement from "./Pages/OrderManagement";
+import InventoryManagement from "./Pages/InventoryManagement";
+import PaymentManagement from "./Pages/PaymentManagement";
+
+// ============================================
+// PROTECTED ROUTE COMPONENT
+// ============================================
+const ProtectedRoute = ({ element, requiredRole = null }) => {
+  const { isAuthenticated, user } = useAuth();
+
+  if (!isAuthenticated) return <Navigate to="/SignIn" replace />;
+  if (requiredRole && user?.role !== requiredRole) return <Navigate to="/Shop" replace />;
+  return element;
+};
+
+// ============================================
+// APP CONTENT COMPONENT
+// ============================================
 const AppContent = () => {
   const location = useLocation();
-  const { isAuthenticated } = useCart();
+  const { isAuthenticated, user } = useAuth();
 
+  // Admin route paths for conditional rendering
   const adminRoutes = [
     "/AdminPanel",
     "/DashboardOverview",
@@ -77,190 +126,340 @@ const AppContent = () => {
 
   return (
     <>
-      {/* Show HeaderBanner only when not on admin routes AND user is NOT logged in */}
       {!isAdminRoute && !isAuthenticated && <HeaderBanner />}
 
-      <div className="bg-white dark:bg-gray-900 min-h-screen">
+      <div className="bg-white dark:bg-gray-900 min-h-screen text-gray-900 dark:text-gray-100">
         {!isAdminRoute && <Nav />}
 
         <Routes>
-          {/* Admin Panel Routes */}
+          {/* ========================================
+              ADMIN ROUTES (Protected - Role: Admin)
+              ======================================== */}
+          
+          {/* Admin Panel Redirect */}
           <Route
             path="/AdminPanel"
             element={<Navigate to="/DashboardOverview" replace />}
           />
+
+          {/* Dashboard Overview */}
           <Route
             path="/DashboardOverview"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <DashboardOverview />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <DashboardOverview />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Product Management */}
           <Route
             path="/ProductManagement"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <ProductManagement />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <ProductManagement />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Order Management */}
           <Route
             path="/OrderManagement"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <AdminOrderManagement />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <AdminOrderManagement />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Orders Overview */}
           <Route
             path="/OrdersOverview"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <OrdersOverview />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <OrdersOverview />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Promo Code Management */}
           <Route
             path="/PromoCodeManagement"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <PromoCodeManagement />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <PromoCodeManagement />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* System Settings */}
           <Route
             path="/SystemSettings"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <SystemSettings />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <SystemSettings />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Feedback Management */}
           <Route
             path="/ManageFeedback"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <ManageFeedback />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <ManageFeedback />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Users Management */}
           <Route
             path="/UsersManagement"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <UsersOverview />
-                </AdminPanel>
-              ) : (
-                <Navigate to="/SignIn" replace />
-              )
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <UsersOverview />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
             }
           />
+
+          {/* Marketing Dashboard */}
           <Route
             path="/MarketingDashboard"
             element={
-              localStorage.getItem("token") && localStorage.getItem("userRole") === 'admin' ? (
-                <AdminPanel>
-                  <MarketingDashboard />
-                </AdminPanel>
+              <ProtectedRoute
+                element={
+                  <AdminPanel>
+                    <MarketingDashboard />
+                  </AdminPanel>
+                }
+                requiredRole="admin"
+              />
+            }
+          />
+
+          {/* ========================================
+              PROTECTED USER ROUTES (Authenticated Only)
+              ======================================== */}
+
+          {/* User Dashboard/Account */}
+          <Route
+            path="/Account"
+            element={<ProtectedRoute element={<Account />} />}
+          />
+
+          {/* User Orders */}
+          <Route
+            path="/Orders"
+            element={<ProtectedRoute element={<AboutUser />} />}
+          />
+
+          {/* User Payments */}
+          <Route
+            path="/Payments"
+            element={<ProtectedRoute element={<Payments />} />}
+          />
+
+          {/* Checkout */}
+          <Route
+            path="/checkout"
+            element={<ProtectedRoute element={<Checkout />} />}
+          />
+
+          {/* Manage Deliveries */}
+          <Route
+            path="/ManageDeliveries"
+            element={<ProtectedRoute element={<ManageDeliveries />} />}
+          />
+
+          {/* User Dashboard Section */}
+          <Route
+            path="/DashboardSection"
+            element={<ProtectedRoute element={<AboutUser />} />}
+          />
+
+          {/* User Dashboard (Alternative Route) */}
+          <Route
+            path="/userDashboard"
+            element={<ProtectedRoute element={<AboutUser />} />}
+          />
+
+          {/* Order Confirmation (After Purchase) */}
+          <Route
+            path="/order-confirmation/:orderId"
+            element={<ProtectedRoute element={<OrderConfirmation />} />}
+          />
+
+          {/* ========================================
+              AUTHENTICATION ROUTES (Redirect if Logged In)
+              ======================================== */}
+
+          {/* Sign In */}
+          <Route
+            path="/SignIn"
+            element={
+              isAuthenticated ? (
+                <Navigate
+                  to={
+                    user?.role === 'admin'
+                      ? "/DashboardOverview"
+                      : "/Shop"
+                  }
+                  replace
+                />
               ) : (
-                <Navigate to="/SignIn" replace />
+                <SignIn />
               )
             }
           />
 
-          {/* User Routes */}
-          <Route path="/" element={<Navigate to="/Shop" replace />} />
-          <Route path="/Shop" element={<Shop />} />
-          <Route path="/products" element={<OurProducts />} />
-
-          <Route path="/Men" element={<Men />} />
-          <Route path="/Women" element={<Women />} />
-          <Route path="/Child" element={<Child />} />
-          <Route path="/FirstCard" element={<FirstCard />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
-          <Route path="/DashboardSection" element={<AboutUser />} />
-          <Route path="/Orders" element={<AboutUser />} />
-          <Route path="/Reviews" element={<AboutUser />} />
-          <Route path="/Wishlist" element={<AboutUser />} />
-          <Route path="/contact" element={<CustomerSupport />} />
-          <Route path="/about" element={<About />} />
+          {/* Sign Up */}
           <Route
-            path="/productDetails/:productId"
-            element={<ProductDetails />}
-          />
-          <Route 
-            path="/SignIn" 
+            path="/SignUp"
             element={
-              localStorage.getItem("token") ? (
-                <Navigate to={localStorage.getItem("userRole") === 'admin' ? "/DashboardOverview" : "/Shop"} replace />
-              ) : (
-                <SignIn />
-              )
-            } 
-          />
-          <Route 
-            path="/SignUp" 
-            element={
-              localStorage.getItem("token") ? (
-                <Navigate to={localStorage.getItem("userRole") === 'admin' ? "/DashboardOverview" : "/Shop"} replace />
+              isAuthenticated ? (
+                <Navigate
+                  to={
+                    user?.role === 'admin'
+                      ? "/DashboardOverview"
+                      : "/Shop"
+                  }
+                  replace
+                />
               ) : (
                 <SignUp />
               )
-            } 
+            }
           />
-          <Route path="/Account" element={<Account />} />
-          <Route path="/Orders" element={<Orders />} />
-          <Route path="/Payments" element={<Payments />} />
-          <Route path="/ManageDeliveries" element={<ManageDeliveries />} />
-          <Route path="/CustomerSupport" element={<CustomerSupport />} />
-          <Route path="/FreeEbooks" element={<FreeEbooks />} />
-          <Route path="/DevelopmentTutorial" element={<DevelopmentTutorial />} />
-          <Route path="/Blog" element={<Blog />} />
-          <Route path="/userDashboard" element={<AboutUser />} />
-          
-          {/* Authentication Routes */}
+
+          {/* Forgot Password */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
+
+          {/* Reset Password */}
           <Route path="/reset-password" element={<ResetPassword />} />
 
-          <Route path="/order-management" element={<OrderManagement />} />
-          <Route path="/inventory-management" element={<InventoryManagement />} />
-          <Route path="/payment-management" element={<PaymentManagement />} />
-        <Route path="/marketing-dashboard" element={<MarketingDashboard />} />
-          <Route path="/YouTubePlaylist" element={<YouTubePlaylist />} />
-          
-          {/* Catch-all route - redirect to Shop */}
+          {/* ========================================
+              PUBLIC ROUTES (Shop & Categories)
+              ======================================== */}
+
+          {/* Home - Redirect to Shop */}
+          <Route path="/" element={<Navigate to="/Shop" replace />} />
+
+          {/* Shop */}
+          <Route path="/Shop" element={<Shop />} />
+
+          {/* All Products */}
+          <Route path="/products" element={<OurProducts />} />
+
+          {/* Categories */}
+          <Route path="/Men" element={<Men />} />
+          <Route path="/Women" element={<Women />} />
+          <Route path="/Child" element={<Child />} />
+
+          {/* Product Details */}
+          <Route path="/productDetails/:productId" element={<ProductDetails />} />
+
+          {/* ========================================
+              CART & SHOPPING
+              ======================================== */}
+
+          {/* Shopping Cart */}
+          <Route path="/cart" element={<Cart />} />
+
+          {/* First Card (Component/Feature) */}
+          <Route path="/FirstCard" element={<FirstCard />} />
+
+          {/* ========================================
+              INFORMATIONAL ROUTES (Public)
+              ======================================== */}
+
+          {/* About Us */}
+          <Route path="/about" element={<About />} />
+
+          {/* Company & info pages */}
+          <Route path="/Features" element={<Features />} />
+          <Route path="/DeliveryDetails" element={<DeliveryDetails />} />
+          <Route path="/TermsConditions" element={<TermsConditions />} />
+          <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
+
+          {/* Blog */}
+          <Route path="/Blog" element={<Blog />} />
+
+          {/* Customer Support */}
+          <Route path="/contact" element={<CustomerSupport />} />
+          <Route path="/CustomerSupport" element={<CustomerSupport />} />
+
+          {/* ========================================
+              MANAGEMENT ROUTES (Review & Organize)
+              ======================================== */}
+
+          {/* Note: These routes should be reviewed - consider consolidating
+              or moving to admin panel if they are admin-only */}
+          <Route
+            path="/order-management"
+            element={
+              <ProtectedRoute element={<OrderManagement />} requiredRole="admin" />
+            }
+          />
+          <Route
+            path="/inventory-management"
+            element={
+              <ProtectedRoute element={<InventoryManagement />} requiredRole="admin" />
+            }
+          />
+          <Route
+            path="/payment-management"
+            element={
+              <ProtectedRoute element={<PaymentManagement />} requiredRole="admin" />
+            }
+          />
+
+          {/* Legacy Routes - Consider cleanup */}
+          <Route path="/Reviews" element={<AboutUser />} />
+          <Route path="/Wishlist" element={<AboutUser />} />
+
+          {/* ========================================
+              CATCH-ALL ROUTE (404 Handler)
+              ======================================== */}
           <Route path="*" element={<Navigate to="/Shop" replace />} />
         </Routes>
       </div>

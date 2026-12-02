@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 // import axios from "axios"; // Removed direct axios import
 import { Link, useSearchParams } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
@@ -10,7 +10,6 @@ import { productService } from "../services/apiService"; // Import productServic
 
 const OurProducts = () => {
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
 
@@ -35,41 +34,35 @@ const OurProducts = () => {
     }
   };
 
-  // Filter products based on search query
-  useEffect(() => {
-    const searchQuery = searchParams.get('search');
-    
-    if (searchQuery) {
-      const filtered = products.filter(product => 
-        product.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.category?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setFilteredProducts(filtered);
-    } else {
-      setFilteredProducts(products);
-    }
-  }, [products, searchParams]);
+  const searchQuery = searchParams.get('search');
+
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery) return products;
+
+    return products.filter(product =>
+      product.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.category?.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [products, searchQuery]);
 
   useEffect(() => {
     fetchProducts();
   }, []);
 
-  const searchQuery = searchParams.get('search');
-
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <ToastContainer />
       
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
                 {searchQuery ? "Search Results" : "All Products"}
               </h1>
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                 {searchQuery 
                   ? `${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''} found for "${searchQuery}"`
                   : `Showing ${filteredProducts.length} products`
@@ -78,7 +71,7 @@ const OurProducts = () => {
               {searchQuery && (
                 <Link 
                   to="/products" 
-                  className="inline-block mt-3 text-blue-600 hover:text-blue-800 font-medium"
+                  className="inline-block mt-3 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                 >
                   ← Back to all products
                 </Link>
@@ -93,14 +86,14 @@ const OurProducts = () => {
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p className="ml-4 text-gray-600">Loading products...</p>
+            <p className="ml-4 text-gray-600 dark:text-gray-400">Loading products...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-12">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
               {searchQuery ? "No products found" : "No products available"}
             </h2>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
               {searchQuery 
                 ? `We couldn't find any products matching "${searchQuery}"`
                 : "There are currently no products in our catalog."

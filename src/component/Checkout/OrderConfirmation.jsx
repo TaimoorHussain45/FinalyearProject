@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { orderService } from '../../services/apiService';
+import { withInFlightGuard } from '../../utils/inFlightGuard';
 import { toast } from 'react-toastify';
 import { CheckCircle, Package, Truck, CreditCard } from 'lucide-react';
-import { IMAGE_BASE_URL } from '../../constant/api';
+import { resolveProductImage } from '../../utils/productImage';
 import 'react-toastify/dist/ReactToastify.css';
 
 const OrderConfirmation = () => {
@@ -75,22 +76,24 @@ const OrderConfirmation = () => {
   };
 
   const handleRefund = async () => {
-    if (!order || !order.paymentInfo?.transactionId) return;
+    if (!order || !order.paymentInfo?.transactionId || isRefunding) return;
     setIsRefunding(true);
-    try {
-      const refundAmount = order.total?.toFixed(2) || '0.00';
-      await orderService.refundPayPal({
-        captureId: order.paymentInfo.transactionId,
-        amount: refundAmount,
-        currency: 'USD',
-      });
-      toast.success('Refund processed successfully!');
-      fetchOrderDetails(); // Optionally refresh order status
-    } catch (error) {
-      toast.error('Failed to process refund.');
-    } finally {
-      setIsRefunding(false);
-    }
+    const { skipped } = await withInFlightGuard(`order-refund:${orderId}`, async () => {
+      try {
+        const refundAmount = order.total?.toFixed(2) || '0.00';
+        await orderService.refundPayPal({
+          captureId: order.paymentInfo.transactionId,
+          amount: refundAmount,
+          currency: 'USD',
+        });
+        toast.success('Refund processed successfully!');
+        fetchOrderDetails();
+      } catch {
+        toast.error('Failed to process refund.');
+      }
+    });
+    setIsRefunding(false);
+    if (skipped) return;
   };
 
   if (loading) {
@@ -108,7 +111,7 @@ const OrderConfirmation = () => {
           <h2 className="text-2xl font-bold mb-4">Order not found</h2>
           <button
             onClick={() => navigate('/DashboardSection')}
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+            className="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700"
           >
             Go to Dashboard
           </button>
@@ -121,7 +124,7 @@ const OrderConfirmation = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Success Header */}
-        <div className="bg-white rounded-lg shadow-md p-8 mb-8 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 mb-8 text-center">
           <div className="flex justify-center mb-4">
             <CheckCircle className="h-16 w-16 text-green-500" />
           </div>
@@ -139,7 +142,7 @@ const OrderConfirmation = () => {
           {/* Order Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Order Status */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Order Status</h2>
               <div className="flex items-center space-x-3">
                 {getStatusIcon(order.status)}
@@ -153,7 +156,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Order Items */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Order Items</h2>
               <div className="space-y-4">
                 {order.items.map((item, index) => (
@@ -161,7 +164,7 @@ const OrderConfirmation = () => {
                     <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0">
                       {item.product?.images?.[0]?.url && (
                         <img
-                          src={`${IMAGE_BASE_URL}Images/${item.product.images[0].url}`}
+                          src={resolveProductImage(item.product?.images?.[0])}
                           alt={item.product.title}
                           className="w-full h-full object-cover rounded-lg"
                         />
@@ -182,7 +185,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Shipping Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Shipping Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -211,7 +214,7 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Payment Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4">Payment Information</h2>
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -245,7 +248,7 @@ const OrderConfirmation = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 sticky top-8">
               <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
               
               <div className="space-y-3">
@@ -285,7 +288,7 @@ const OrderConfirmation = () => {
               <div className="mt-6 space-y-3">
                 <button
                   onClick={() => navigate('/DashboardSection')}
-                  className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition"
+                  className="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 transition"
                 >
                   View All Orders
                 </button>

@@ -5,7 +5,7 @@ const HeaderBanner = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-[#000000] text-center text-white py-2  shadow-md">
+    <div className="bg-black text-center text-white py-2  shadow-md">
       <p>
         Sign up and get 20% off your first order.{" "}
         <span

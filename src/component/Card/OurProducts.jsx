@@ -6,7 +6,7 @@ import SecondCrad from "./SecondCrad";
 const Products = () => {
   return (
     <>
-      <div className="mt-10 bg-white">
+      <div className="mt-10 bg-white dark:bg-gray-900">
         <div className=" m-8">
           <FirstCard />
         </div>

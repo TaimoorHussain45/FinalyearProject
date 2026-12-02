@@ -13,12 +13,13 @@ import {
   markNotificationsRead
 } from "../controllers/userController.js";
 import authMiddleware from "../middlewares/auth.js";
+import authRateLimiter from "../middlewares/authRateLimiter.js";
 
 const router = express.Router();
 
 // Public routes
-router.post("/register", register);
-router.post("/login", login);
+router.post("/register", authRateLimiter, register);
+router.post("/login", authRateLimiter, login);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 

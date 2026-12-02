@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import CoustomCard from "../component/Card/CoustomCard";
 import ProductFilters from "../component/Filters/ProductFilters";
@@ -10,7 +10,6 @@ import { FaFilter, FaTimes } from "react-icons/fa";
 
 const Women = () => {
   const [allProducts, setAllProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
@@ -33,7 +32,6 @@ const Women = () => {
       }
       
       setAllProducts(womenProducts);
-      setFilteredProducts(womenProducts);
     } catch (error) {
       console.error("Error fetching products:", error);
       toast.error(`Failed to load products: ${error.message}`); // Use toast for error
@@ -46,11 +44,9 @@ const Women = () => {
     fetchProducts();
   }, []);
 
-  // Apply filters and sorting
-  useEffect(() => {
-    let filtered = filterProducts(allProducts, filters);
-    filtered = sortProducts(filtered, filters.sortBy);
-    setFilteredProducts(filtered);
+  const filteredProducts = useMemo(() => {
+    const filtered = filterProducts(allProducts, filters);
+    return sortProducts(filtered, filters.sortBy);
   }, [allProducts, filters]);
 
   const handleApplyFilters = (newFilters) => {
@@ -71,14 +67,14 @@ const Women = () => {
   const filterStats = getFilterStats(allProducts, filteredProducts);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Women's Collection</h1>
-              <p className="mt-2 text-sm text-gray-600">
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Women's Collection</h1>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                 Showing {filterStats.filtered} of {filterStats.total} products
                 {filterStats.percentage < 100 && ` (${filterStats.percentage}% of total)`}
               </p>

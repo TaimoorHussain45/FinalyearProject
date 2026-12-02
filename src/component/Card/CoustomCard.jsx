@@ -1,21 +1,9 @@
 import React, { useState } from "react";
 import Star from "./Star";
-import { IMAGE_BASE_URL } from "../../constant/api";
-
-// Placeholder Image Component - Only shown when absolutely no image data exists
-const PlaceholderImage = ({ productTitle }) => (
-  <div className="w-full h-full flex items-center justify-center bg-gray-200">
-    <div className="text-center text-gray-500">
-      <svg className="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-      <p className="text-sm font-medium">{productTitle || "Product Image"}</p>
-    </div>
-  </div>
-);
+import { resolveProductImageUrl, PRODUCT_IMAGE_PLACEHOLDER, handleProductImageError } from "../../utils/productImage";
+import { getProductPricing } from "../../utils/productPricing";
 
 const CoustomCard = ({ ImageData }) => {
-  const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
   // Validate that we have real product data from backend
@@ -25,70 +13,15 @@ const CoustomCard = ({ ImageData }) => {
 
   // Get the main image from backend data
   const getMainImage = () => {
-    // Check if images array exists and has items (from backend)
     if (ImageData.images && Array.isArray(ImageData.images) && ImageData.images.length > 0) {
-      // First, try to find the main image
-      const mainImage = ImageData.images.find(img => img.isMain === true);
-      if (mainImage && mainImage.url) {
-        // Handle different URL formats from backend
-        let imageUrl;
-        if (mainImage.url.startsWith('http')) {
-          // Full URL already provided
-          imageUrl = mainImage.url;
-        } else if (mainImage.url.startsWith('/')) {
-          // Path starting with /
-          imageUrl = `${IMAGE_BASE_URL}${mainImage.url}`;
-        } else {
-          // Just filename - try both /Images/ and /uploads/ paths
-          imageUrl = `${IMAGE_BASE_URL}Images/${mainImage.url}`;
-        }
-        return imageUrl;
-      }
-      
-      // Fallback to first image if no main image found
-      const firstImage = ImageData.images[0];
-      if (firstImage && firstImage.url) {
-        // Handle different URL formats from backend
-        let imageUrl;
-        if (firstImage.url.startsWith('http')) {
-          // Full URL already provided
-          imageUrl = firstImage.url;
-        } else if (firstImage.url.startsWith('/')) {
-          // Path starting with /
-          imageUrl = `${IMAGE_BASE_URL}${firstImage.url}`;
-        } else {
-          // Just filename - try both /Images/ and /uploads/ paths
-          imageUrl = `${IMAGE_BASE_URL}Images/${firstImage.url}`;
-        }
-        return imageUrl;
-      }
+      const mainImage = ImageData.images.find((img) => img.isMain === true) || ImageData.images[0];
+      return resolveProductImageUrl(mainImage?.url);
     }
 
-    // Legacy support for old data structure (from backend)
     if (ImageData.imagePath) {
-      const imageUrl = `${IMAGE_BASE_URL}${ImageData.imagePath}`;
-      return imageUrl;
+      return resolveProductImageUrl(ImageData.imagePath);
     }
 
-    // Try to construct image path from product title
-    if (ImageData.title) {
-      // Try common image patterns based on product title
-      const possiblePaths = [
-        `/Images/${ImageData.title.replace(/\s+/g, '')}.png`,
-        `/Images/${ImageData.title.replace(/\s+/g, '')}.jpg`,
-        `/Images/${ImageData.title.replace(/\s+/g, '')}.jpeg`,
-        `/uploads/${ImageData.title.replace(/\s+/g, '')}.png`,
-        `/uploads/${ImageData.title.replace(/\s+/g, '')}.jpg`,
-        `/uploads/${ImageData.title.replace(/\s+/g, '')}.jpeg`
-      ];
-      
-      for (const path of possiblePaths) {
-        const imageUrl = `${IMAGE_BASE_URL}${path}`;
-        return imageUrl;
-      }
-    }
-
-    // If no image found, return null to show placeholder
     return null;
   };
 
@@ -139,23 +72,18 @@ const CoustomCard = ({ ImageData }) => {
 
   const handleImageLoad = () => {
     setImageLoading(false);
-    setImageError(false);
-  };
-
-  const handleImageError = (e) => {
-    setImageError(true);
-    setImageLoading(false);
   };
 
   const rating = getRating();
   const imageSrc = getMainImage();
   const { stock, isInStock } = getStockInfo();
+  const { originalPrice, salePrice, hasDiscount } = getProductPricing(ImageData);
 
   return (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
       <div className="relative">
         {/* Image Container */}
-        <div className="relative w-full h-[298px] bg-gray-100">
+        <div className="relative w-full h-[298px] bg-gray-100 dark:bg-gray-700">
           {imageLoading && imageSrc && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -163,24 +91,19 @@ const CoustomCard = ({ ImageData }) => {
           )}
           
           {/* Show the main image from backend */}
-          {imageSrc ? (
             <img
-              src={imageSrc}
+              src={imageSrc || PRODUCT_IMAGE_PLACEHOLDER}
               alt={ImageData.title || "Product Image"}
               className={`w-full h-full object-cover transition-opacity duration-300 ${
-                imageLoading ? 'opacity-0' : 'opacity-100'
-              } ${imageError ? 'hidden' : ''}`}
+                imageLoading ? "opacity-0" : "opacity-100"
+              }`}
               onLoad={handleImageLoad}
-              onError={handleImageError}
+              onError={handleProductImageError}
             />
-          ) : null}
-          
-          {/* Show placeholder when no image data exists */}
-          {(!imageSrc || imageError) && <PlaceholderImage productTitle={ImageData.title} />}
         </div>
 
         {/* Discount Badge - only show if discountPrice exists in backend data */}
-        {ImageData.discountPrice && ImageData.discountPrice > 0 && (
+        {hasDiscount && (
           <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
             SALE
           </div>
@@ -189,7 +112,7 @@ const CoustomCard = ({ ImageData }) => {
 
       {/* Product Info - all data from backend */}
       <div className="p-4">
-        <h3 className="font-bold text-lg text-gray-900 mb-2 line-clamp-2">
+        <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 line-clamp-2">
           {ImageData.title}
         </h3>
         
@@ -197,7 +120,7 @@ const CoustomCard = ({ ImageData }) => {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center">
             <Star starValue={rating} />
-            <span className="ml-2 text-sm text-gray-600">
+            <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
               <strong>{rating.toFixed(1)}</strong>/5
             </span>
           </div>
@@ -205,12 +128,12 @@ const CoustomCard = ({ ImageData }) => {
 
         {/* Price - from backend data */}
         <div className="flex items-center gap-2">
-          <span className="font-bold text-xl text-gray-900">
-            $ {ImageData.price?.toLocaleString()}
+          <span className="font-bold text-xl text-gray-900 dark:text-gray-100">
+            $ {salePrice.toLocaleString()}
           </span>
-          {ImageData.discountPrice && ImageData.discountPrice > 0 && (
-            <span className="text-sm text-gray-500 line-through">
-              $ {ImageData.discountPrice?.toLocaleString()}
+          {hasDiscount && (
+            <span className="text-sm text-gray-500 dark:text-gray-400 line-through">
+              $ {originalPrice.toLocaleString()}
             </span>
           )}
         </div>
@@ -220,8 +143,8 @@ const CoustomCard = ({ ImageData }) => {
           <div className="mt-2">
             <span className={`text-xs px-2 py-1 rounded ${
               isInStock 
-                ? 'bg-green-100 text-green-800' 
-                : 'bg-red-100 text-red-800'
+                ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300' 
+                : 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300'
             }`}>
               {isInStock ? 'In Stock' : 'Out of Stock'}
             </span>
@@ -231,7 +154,7 @@ const CoustomCard = ({ ImageData }) => {
         {/* Category - from backend data */}
         {ImageData.category && (
           <div className="mt-2">
-            <span className="text-xs px-2 py-1 rounded bg-blue-100 text-blue-800">
+            <span className="text-xs px-2 py-1 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300">
               {ImageData.category}
             </span>
           </div>

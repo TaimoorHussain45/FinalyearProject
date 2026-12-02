@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { paymentService, orderService } from '../services/apiService'; // Import paymentService
-import { IMAGE_BASE_URL } from "../constant/api"; // Import IMAGE_BASE_URL
+import { paymentService, orderService } from '../services/apiService';
+import { withInFlightGuard } from '../utils/inFlightGuard';
+import { resolveProductImage } from "../utils/productImage";
 import { 
   FaCreditCard, 
   FaMoneyBillWave,
@@ -103,26 +104,33 @@ const PaymentManagement = () => {
   };
 
   const handleRefund = async (paymentId, amount, reason) => {
-    try {
-      setRefundingPayment(paymentId);
-      await paymentService.adminProcessRefund(paymentId, { amount, reason }); // Use paymentService (assuming admin refund)
-      setShowRefundModal(false);
-      setRefundingPayment(null);
-      fetchPayments();
-      fetchPaymentStats();
-    } catch (error) {
-      console.error('Error processing refund:', error);
-    }
+    const { skipped } = await withInFlightGuard(`payment-refund:${paymentId}`, async () => {
+      try {
+        setRefundingPayment(paymentId);
+        await paymentService.adminProcessRefund(paymentId, { amount, reason });
+        setShowRefundModal(false);
+        fetchPayments();
+        fetchPaymentStats();
+      } catch (error) {
+        console.error('Error processing refund:', error);
+      } finally {
+        setRefundingPayment(null);
+      }
+    });
+    if (skipped) return;
   };
 
   const handleCancelPayment = async (paymentId, reason) => {
-    try {
-      await paymentService.cancelPayment(paymentId, { reason }); // Use paymentService
-      fetchPayments();
-      fetchPaymentStats();
-    } catch (error) {
-      console.error('Error cancelling payment:', error);
-    }
+    const { skipped } = await withInFlightGuard(`payment-cancel:${paymentId}`, async () => {
+      try {
+        await paymentService.cancelPayment(paymentId, { reason });
+        fetchPayments();
+        fetchPaymentStats();
+      } catch (error) {
+        console.error('Error cancelling payment:', error);
+      }
+    });
+    if (skipped) return;
   };
 
   const getStatusIcon = (status) => {
@@ -319,7 +327,7 @@ const PaymentManagement = () => {
                   {payment.items.map((item, index) => (
                     <div key={index} className="flex items-center space-x-4 p-4 border rounded">
                       <img
-                        src={`${IMAGE_BASE_URL}${item.product?.images?.[0]?.url || 'placeholder.jpg'}`}
+                        src={resolveProductImage(item.product?.images?.[0]) || "/placeholder-image.jpg"}
                         alt={item.product?.title}
                         className="w-16 h-16 object-cover rounded"
                       />

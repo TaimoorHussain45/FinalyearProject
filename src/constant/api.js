@@ -1,5 +1,6 @@
-export const BASE_URL = "http://localhost:5000/api/";
-export const IMAGE_BASE_URL = "http://localhost:5000/";
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/";
+export const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_URL || "http://localhost:5000/";
+export const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
 
 export const Routes = {
   // Auth routes
@@ -59,6 +60,7 @@ export const Routes = {
   ADDTOWISHLIST: "wishlist/add",
   REMOVEFROMWISHLIST: "wishlist/remove",
   CLEARWISHLIST: "wishlist/clear",
+  CHECKWISHLISTITEM: "wishlist/check",
   
   // Review routes
   REVIEWS: "reviews",

@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../Context/CartContext';
+import { useAuth } from '../../Context/AuthContext';
 import { orderService, paymentService } from '../../services/apiService';
+import { withInFlightGuard } from '../../utils/inFlightGuard';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Elements, useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { STRIPE_PUBLISHABLE_KEY } from '../../constant/api';
 
-const stripePromise = loadStripe('pk_test_51RpTdICVVDHDy2JYJ8mxo5w7qBpfKdnnhgwAC038CyiF7zhUf9EkiIXhr7mDamwDavTeiLBnBqGTlw41T3BsThrL00nClU6J3c'); // Replace with your publishable key
+const isTestPublishableKey = STRIPE_PUBLISHABLE_KEY.startsWith('pk_test_');
+const isLivePublishableKey = STRIPE_PUBLISHABLE_KEY.startsWith('pk_live_');
+const hasStripeKey = isTestPublishableKey;
 
-const CheckoutFormContent = ({ 
+const stripePromise = hasStripeKey ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
+
+const labelClass = "block text-sm font-medium mb-1 text-gray-900 dark:text-gray-100";
+const inputClass = "w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500";
+const inputDisabledClass = "w-full border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500";
+
+const CheckoutFormContent = ({
   shippingInfo, 
-  paymentInfo, 
   billingSameAsShipping, 
   billingInfo, 
   cartItems, 
@@ -22,23 +32,25 @@ const CheckoutFormContent = ({
   total, 
   appliedPromo, 
   handleShippingChange, 
-  handlePaymentChange, 
   handleBillingChange, 
   setBillingSameAsShipping, 
-  handleApplyPromoCode, 
-  handleRemovePromoCode, 
   isProcessing,
   setIsProcessing,
   pakistanData,
-  promoCode,
-  isValidatingPromo,
-  setPromoCode,
-  setIsValidatingPromo
 }) => {
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
   const { clearCart } = useCart();
+
+  const cancelPendingOrder = async (orderId, notes = 'Payment was not completed') => {
+    if (!orderId) return;
+    try {
+      await orderService.cancelOrder(orderId, 'payment_failed', notes);
+    } catch (cancelError) {
+      console.error('Failed to cancel pending order after payment failure:', cancelError);
+    }
+  };
 
   const validateForm = () => {
     const errors = [];
@@ -67,6 +79,8 @@ const CheckoutFormContent = ({
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
 
+    if (isProcessing) return;
+
     const errors = validateForm();
     if (errors.length > 0) {
       errors.forEach(error => toast.error(error));
@@ -78,13 +92,27 @@ const CheckoutFormContent = ({
       return;
     }
 
-    if (!stripe || !elements) {
+    const allowDevPaymentBypass =
+      import.meta.env.DEV && import.meta.env.VITE_ALLOW_DEV_PAYMENT === "true";
+
+    if (STRIPE_PUBLISHABLE_KEY && isLivePublishableKey) {
+      toast.error('Live Stripe keys are not allowed in this environment. Use pk_test_ keys.');
+      return;
+    }
+
+    if (!hasStripeKey && !allowDevPaymentBypass) {
+      toast.error('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to your frontend .env file.');
+      return;
+    }
+
+    if (hasStripeKey && (!stripe || !elements)) {
       toast.error('Payment system is not ready. Please try again.');
       return;
     }
 
     setIsProcessing(true);
 
+    const { skipped } = await withInFlightGuard('checkout-submit', async () => {
     try {
       console.log('Starting order submission...');
       console.log('Cart items:', cartItems);
@@ -129,17 +157,21 @@ const CheckoutFormContent = ({
       
       const orderId = orderRes.order._id;
       
-      // For testing: Skip payment and go directly to order confirmation
-      if (process.env.NODE_ENV === 'development') {
-        console.log('Development mode: Skipping payment for testing');
-        toast.success('Order placed successfully! (Payment skipped in development)');
+      if (!hasStripeKey && allowDevPaymentBypass) {
+        console.log('Development mode: Stripe not configured; skipping payment for testing');
+        toast.success('Order placed successfully! (Payment skipped in development mode)');
         clearCart();
         navigate(`/order-confirmation/${orderId}`);
         return;
       }
+
+      if (!hasStripeKey) {
+        toast.error('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to your frontend .env file.');
+        setIsProcessing(false);
+        return;
+      }
       
-      // Add a fallback for production if payment fails
-      console.log('Production mode: Proceeding with payment process');
+      console.log('Proceeding with Stripe payment flow');
 
       // 2. Create payment intent on backend using the new orderId
       const paymentIntentData = {
@@ -164,10 +196,12 @@ const CheckoutFormContent = ({
         console.log('Payment intent created:', paymentIntentRes);
       } catch (paymentError) {
         console.error('Payment intent creation failed:', paymentError);
-        // If payment intent creation fails, still show order confirmation
-        toast.warning('Order was created but payment setup failed. You can view your order details.');
-        clearCart();
-        navigate(`/order-confirmation/${orderId}`);
+        await cancelPendingOrder(orderId, 'Stripe payment setup failed');
+        toast.error(
+          paymentError.response?.data?.message ||
+            paymentError.response?.data?.error ||
+            'Payment setup failed. Your order was cancelled — please try again.'
+        );
         return;
       }
 
@@ -196,6 +230,7 @@ const CheckoutFormContent = ({
 
       if (paymentResult.error) {
         console.error('Payment error:', paymentResult.error);
+        await cancelPendingOrder(orderId, paymentResult.error.message);
         toast.error(paymentResult.error.message);
         setIsProcessing(false);
         return;
@@ -203,6 +238,7 @@ const CheckoutFormContent = ({
 
       if (paymentResult.paymentIntent.status !== 'succeeded') {
         console.error('Payment not successful:', paymentResult.paymentIntent.status);
+        await cancelPendingOrder(orderId, `Payment status: ${paymentResult.paymentIntent.status}`);
         toast.error('Payment not successful');
         setIsProcessing(false);
         return;
@@ -238,10 +274,9 @@ const CheckoutFormContent = ({
       
       // Check if order was created successfully but payment failed
       if (error.response?.data?.orderId || error.response?.data?.order?._id) {
-        const orderId = error.response.data.orderId || error.response.data.order._id;
-        toast.warning('Order was created but payment failed. You can view your order details.');
-        clearCart();
-        navigate(`/order-confirmation/${orderId}`);
+        const failedOrderId = error.response.data.orderId || error.response.data.order._id;
+        await cancelPendingOrder(failedOrderId, 'Checkout failed before payment completed');
+        toast.error('Payment failed. Your order was cancelled — please try again.');
         return;
       }
       
@@ -256,81 +291,86 @@ const CheckoutFormContent = ({
     } finally {
       setIsProcessing(false);
     }
+    });
+
+    if (skipped) {
+      setIsProcessing(false);
+    }
   };
 
   return (
-            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-              <h2 className="text-2xl font-bold mb-6">Checkout - Pakistan</h2>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md dark:shadow-gray-950/40 p-6 mb-6">
+              <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Checkout - Pakistan</h2>
               
               <form onSubmit={handleSubmitOrder} className="space-y-8">
                 {/* Shipping Information */}
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Shipping Information</h3>
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Shipping Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium mb-1">First Name *</label>
+                      <label className={labelClass}>First Name *</label>
                       <input
                         type="text"
                         name="firstName"
                         value={shippingInfo.firstName}
                         onChange={handleShippingChange}
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Last Name *</label>
+                      <label className={labelClass}>Last Name *</label>
                       <input
                         type="text"
                         name="lastName"
                         value={shippingInfo.lastName}
                         onChange={handleShippingChange}
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Email *</label>
+                      <label className={labelClass}>Email *</label>
                       <input
                         type="email"
                         name="email"
                         value={shippingInfo.email}
                         onChange={handleShippingChange}
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Phone *</label>
+                      <label className={labelClass}>Phone *</label>
                       <input
                         type="tel"
                         name="phone"
                         value={shippingInfo.phone}
                         onChange={handleShippingChange}
                         placeholder="+92 XXX XXXXXXX"
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium mb-1">Address *</label>
+                      <label className={labelClass}>Address *</label>
                       <input
                         type="text"
                         name="address"
                         value={shippingInfo.address}
                         onChange={handleShippingChange}
                         placeholder="House/Street Address"
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Province *</label>
+                      <label className={labelClass}>Province *</label>
                       <select
                         name="province"
                         value={shippingInfo.province}
                         onChange={handleShippingChange}
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       >
                         <option value="">Select Province</option>
@@ -340,12 +380,12 @@ const CheckoutFormContent = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">City *</label>
+                      <label className={labelClass}>City *</label>
                       <select
                         name="city"
                         value={shippingInfo.city}
                         onChange={handleShippingChange}
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                         disabled={!shippingInfo.province}
                       >
@@ -356,25 +396,25 @@ const CheckoutFormContent = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Postal Code *</label>
+                      <label className={labelClass}>Postal Code *</label>
                       <input
                         type="text"
                         name="postalCode"
                         value={shippingInfo.postalCode}
                         onChange={handleShippingChange}
                         placeholder="XXXXX"
-                        className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputClass}
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Country</label>
+                      <label className={labelClass}>Country</label>
                       <input
                         type="text"
                         name="country"
                         value="Pakistan"
                         disabled
-                        className="w-full border rounded-lg px-3 py-2 bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={inputDisabledClass}
                       />
                     </div>
                   </div>
@@ -390,33 +430,33 @@ const CheckoutFormContent = ({
                       onChange={(e) => setBillingSameAsShipping(e.target.checked)}
                       className="mr-2"
                     />
-                    <label htmlFor="billingSame" className="text-sm font-medium">
+                    <label htmlFor="billingSame" className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       Billing address same as shipping
                     </label>
                   </div>
 
                   {!billingSameAsShipping && (
                     <div>
-                      <h3 className="text-lg font-semibold mb-4">Billing Information</h3>
+                      <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Billing Information</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium mb-1">Billing Address *</label>
+                          <label className={labelClass}>Billing Address *</label>
                           <input
                             type="text"
                             name="address"
                             value={billingInfo.address}
                             onChange={handleBillingChange}
-                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={inputClass}
                             required
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-1">Province *</label>
+                          <label className={labelClass}>Province *</label>
                           <select
                             name="province"
                             value={billingInfo.province}
                             onChange={handleBillingChange}
-                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={inputClass}
                             required
                           >
                             <option value="">Select Province</option>
@@ -426,12 +466,12 @@ const CheckoutFormContent = ({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-1">City *</label>
+                          <label className={labelClass}>City *</label>
                           <select
                             name="city"
                             value={billingInfo.city}
                             onChange={handleBillingChange}
-                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={inputClass}
                             required
                             disabled={!billingInfo.province}
                           >
@@ -442,24 +482,24 @@ const CheckoutFormContent = ({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-1">Postal Code *</label>
+                          <label className={labelClass}>Postal Code *</label>
                           <input
                             type="text"
                             name="postalCode"
                             value={billingInfo.postalCode}
                             onChange={handleBillingChange}
-                            className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={inputClass}
                             required
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-1">Country</label>
+                          <label className={labelClass}>Country</label>
                           <input
                             type="text"
                             name="country"
                             value="Pakistan"
                             disabled
-                            className="w-full border rounded-lg px-3 py-2 bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={inputDisabledClass}
                           />
                         </div>
                       </div>
@@ -469,11 +509,11 @@ const CheckoutFormContent = ({
 
                 {/* Payment Information */}
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Payment Information</h3>
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Payment Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-1">Card Details *</label>
-              <CardElement className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className={labelClass}>Card Details *</label>
+              <CardElement className={`${inputClass} py-3`} />
                     </div>
                   </div>
                 </div>
@@ -482,7 +522,7 @@ const CheckoutFormContent = ({
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 w-full disabled:opacity-50"
+                  className="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 w-full disabled:opacity-50"
                 >
                   {isProcessing ? 'Processing...' : 'Place Order'}
                 </button>
@@ -493,7 +533,8 @@ const CheckoutFormContent = ({
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems, loading, clearCart, isAuthenticated, userProfile } = useCart();
+  const { cartItems, loading } = useCart();
+  const { isAuthenticated } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoCode, setPromoCode] = useState('');
@@ -506,14 +547,13 @@ const Checkout = () => {
     console.log('Checkout Debug - Token:', !!token);
     console.log('Checkout Debug - User Data:', !!userData);
     console.log('Checkout Debug - isAuthenticated:', isAuthenticated);
-    console.log('Checkout Debug - userProfile:', userProfile);
     
     if (!token || !isAuthenticated) {
       console.log('Checkout Debug - No token or not authenticated, redirecting to login');
       navigate('/SignIn');
       return;
     }
-  }, [isAuthenticated, userProfile, navigate]);
+  }, [isAuthenticated, navigate]);
 
   const pakistanData = {
     provinces: [
@@ -547,14 +587,6 @@ const Checkout = () => {
     province: '',
     postalCode: '',
     country: 'Pakistan'
-  });
-
-  const [paymentInfo, setPaymentInfo] = useState({
-    cardNumber: '',
-    cardHolder: '',
-    expiryMonth: '',
-    expiryYear: '',
-    cvv: ''
   });
 
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
@@ -592,19 +624,21 @@ const Checkout = () => {
 
   // Handle promo code application
   const handleApplyPromoCode = async () => {
-    if (!promoCode.trim()) return;
+    if (!promoCode.trim() || isValidatingPromo) return;
 
     setIsValidatingPromo(true);
-    try {
-      const response = await orderService.validatePromoCode(promoCode, subtotal);
-      setAppliedPromo(response.promoCode);
-      setPromoCode('');
-      toast.success('Promo code applied successfully!');
-    } catch (error) {
-      // Error handled by service
-    } finally {
-      setIsValidatingPromo(false);
-    }
+    const { skipped } = await withInFlightGuard('checkout-promo', async () => {
+      try {
+        const response = await orderService.validatePromoCode(promoCode, subtotal);
+        setAppliedPromo(response.promoCode);
+        setPromoCode('');
+        toast.success('Promo code applied successfully!');
+      } catch {
+        // Error handled by service
+      }
+    });
+    setIsValidatingPromo(false);
+    if (skipped) return;
   };
 
   const handleRemovePromoCode = () => {
@@ -621,11 +655,6 @@ const Checkout = () => {
     if (name === 'province') {
       setShippingInfo(prev => ({ ...prev, city: '' }));
     }
-  };
-
-  const handlePaymentChange = (e) => {
-    const { name, value } = e.target;
-    setPaymentInfo(prev => ({ ...prev, [name]: value }));
   };
 
   const handleBillingChange = (e) => {
@@ -664,11 +693,11 @@ const Checkout = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
-          <p className="text-gray-600 mb-4">Add some items to your cart before checkout</p>
+          <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">Your cart is empty</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">Add some items to your cart before checkout</p>
           <button
             onClick={() => navigate('/Shop')}
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+            className="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700"
           >
             Continue Shopping
           </button>
@@ -679,14 +708,13 @@ const Checkout = () => {
 
   return (
     <Elements stripe={stripePromise}>
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Checkout Form */}
             <div className="lg:w-2/3">
               <CheckoutFormContent 
                 shippingInfo={shippingInfo}
-                paymentInfo={paymentInfo}
                 billingSameAsShipping={billingSameAsShipping}
                 billingInfo={billingInfo}
                 cartItems={cartItems}
@@ -697,45 +725,38 @@ const Checkout = () => {
                 total={total}
                 appliedPromo={appliedPromo}
                 handleShippingChange={handleShippingChange}
-                handlePaymentChange={handlePaymentChange}
                 handleBillingChange={handleBillingChange}
                 setBillingSameAsShipping={setBillingSameAsShipping}
-                handleApplyPromoCode={handleApplyPromoCode}
-                handleRemovePromoCode={handleRemovePromoCode}
                 isProcessing={isProcessing}
                 setIsProcessing={setIsProcessing}
                 pakistanData={pakistanData}
-                promoCode={promoCode}
-                isValidatingPromo={isValidatingPromo}
-                setPromoCode={setPromoCode}
-                setIsValidatingPromo={setIsValidatingPromo}
               />
           </div>
 
           {/* Order Summary */}
           <div className="lg:w-1/3">
-            <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
-              <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md dark:shadow-gray-950/40 p-6 sticky top-8">
+              <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Order Summary</h3>
               
               {/* Cart Items */}
               <div className="space-y-3 mb-4">
                 {cartItems.map((item, index) => (
                   <div key={index} className="flex justify-between items-center">
                     <div className="flex-1">
-                      <p className="font-medium text-sm">{item.product?.title}</p>
-                      <p className="text-gray-500 text-xs">
+                      <p className="font-medium text-sm text-gray-900 dark:text-gray-100">{item.product?.title}</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-xs">
                         Qty: {item.quantity} | {item.selectedColor} | {item.selectedSize}
                       </p>
                     </div>
-                    <p className="font-medium">${(item.product?.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium text-gray-900 dark:text-gray-100">${(item.product?.price * item.quantity).toFixed(2)}</p>
                   </div>
                 ))}
               </div>
 
-              <hr className="my-4" />
+              <hr className="my-4 border-gray-200 dark:border-gray-700" />
 
               {/* Totals */}
-              <div className="space-y-2">
+              <div className="space-y-2 text-gray-900 dark:text-gray-100">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span>${subtotal.toFixed(2)}</span>
@@ -760,7 +781,7 @@ const Checkout = () => {
                   <span>${deliveryFee.toFixed(2)}</span>
                 </div>
 
-                <hr className="my-2" />
+                <hr className="my-2 border-gray-200 dark:border-gray-700" />
 
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
@@ -777,7 +798,7 @@ const Checkout = () => {
                       placeholder="Promo code"
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value)}
-                      className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                      className="flex-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 rounded-lg px-3 py-2 text-sm"
                       disabled={isValidatingPromo}
                     />
                     <button

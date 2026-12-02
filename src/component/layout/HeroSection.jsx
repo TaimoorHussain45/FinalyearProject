@@ -13,7 +13,7 @@ import HeaderBanner from "../Login/HeaderBanner";
 const HeroSection = () => {
   return (
     <>
-      <div className="hero-section-container top-0 bg-white">
+      <div className="hero-section-container top-0 bg-white dark:bg-gray-900">
         {/* Added a descriptive class name */}
 
         <Layout />

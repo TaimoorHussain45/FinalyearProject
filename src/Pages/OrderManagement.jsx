@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { orderService } from '../services/apiService';
-import { IMAGE_BASE_URL } from "../constant/api"; // Import IMAGE_BASE_URL
+import { withInFlightGuard } from '../utils/inFlightGuard';
+import { resolveProductImage } from "../utils/productImage";
 import { ToastContainer } from 'react-toastify'; // Import ToastContainer
 import { 
   FaBox, 
@@ -85,29 +86,34 @@ const OrderManagement = () => {
   };
 
   const handleCancelOrder = async (orderId, reason, notes) => {
-    try {
-      setCancellingOrder(orderId);
-      await orderService.cancelOrder(orderId, reason, notes);
-      setShowCancelModal(false);
-      setCancellingOrder(null);
-      fetchOrders();
-      fetchOrderStats();
-      toast.success('Order cancelled successfully'); // Add toast success
-    } catch (error) {
-      console.error('Error cancelling order:', error);
-      toast.error(`Failed to cancel order: ${error.message}`); // Add toast error
-    }
+    const { skipped } = await withInFlightGuard(`order-cancel:${orderId}`, async () => {
+      try {
+        setCancellingOrder(orderId);
+        await orderService.cancelOrder(orderId, reason, notes);
+        setShowCancelModal(false);
+        fetchOrders();
+        fetchOrderStats();
+      } catch (error) {
+        console.error('Error cancelling order:', error);
+      } finally {
+        setCancellingOrder(null);
+      }
+    });
+    if (skipped) return;
   };
 
   const handleMarkNotificationsRead = async (orderId, notificationIds) => {
-    try {
-      await orderService.markNotificationsRead(orderId, notificationIds);
-      fetchOrders();
-      toast.success('Notifications marked as read'); // Add toast success
-    } catch (error) {
-      console.error('Error marking notifications as read:', error);
-      toast.error(`Failed to mark notifications as read: ${error.message}`); // Add toast error
-    }
+    const { skipped } = await withInFlightGuard(`order-notifications-read:${orderId}`, async () => {
+      try {
+        await orderService.markNotificationsRead(orderId, notificationIds);
+        fetchOrders();
+        toast.success('Notifications marked as read');
+      } catch (error) {
+        console.error('Error marking notifications as read:', error);
+        toast.error(`Failed to mark notifications as read: ${error.message}`);
+      }
+    });
+    if (skipped) return;
   };
 
   const getStatusIcon = (status) => {
@@ -228,7 +234,7 @@ const OrderManagement = () => {
                 {order.items?.map((item, index) => (
                   <div key={index} className="flex items-center space-x-4 p-4 border rounded">
                     <img
-                      src={`${IMAGE_BASE_URL}${item.product?.images?.[0]?.url || 'placeholder.jpg'}`}
+                      src={resolveProductImage(item.product?.images?.[0]) || "/placeholder-image.jpg"}
                       alt={item.product?.title}
                       className="w-16 h-16 object-cover rounded"
                     />

@@ -6,12 +6,13 @@ import multer from "multer";
 import path from "path";
 import Notification from "../models/Notification.js";
 import { sendLoginNotification, sendForgotPasswordEmail } from "../utils/emailService.js";
+import config from "../config/environment.js";
 
 // Multer config for profile image upload
 
 export const jwtConfig = {
-  secret: 'dfa9fbf41c88db2c0ecb538dde023ac694a00d1c313291d44da32f4db280eec9',
-  expiresIn: '30d'
+  secret: config.JWT_SECRET,
+  expiresIn: config.JWT_EXPIRES_IN,
 };
 
 const storage = multer.diskStorage({
@@ -28,7 +29,6 @@ export const upload = multer({ storage });
 // Register a new user with email verification
 export const register = async (req, res) => {
   try {
-    console.log(req.body);
     if (
       !req.body ||
       !req.body.username ||
@@ -41,15 +41,7 @@ export const register = async (req, res) => {
       });
     }
 
-    const { username, email, password, role = 'user' } = req.body;
-    
-    // Validate role
-    if (role && !['user', 'admin'].includes(role)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid role. Must be 'user' or 'admin'",
-      });
-    }
+    const { username, email, password } = req.body;
     
     // Check if user exists with same email
     let user = await User.findOne({ email });
@@ -78,7 +70,7 @@ export const register = async (req, res) => {
       username,
       email,
       password,
-      role,
+      role: 'user',
     });
 
     await user.save();
@@ -113,17 +105,6 @@ export const register = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    // Debug: Log environment variables
-    console.log("Environment variables:", {
-      JWT_SECRET: jwtConfig.secret ? "Exists" : "Missing",
-      JWT_EXPIRE: jwtConfig.expiresIn
-    });
-
-    if (!jwtConfig.secret) {
-      console.error("FATAL: JWT_SECRET is not configured");
-      throw new Error("Server configuration error");
-    }
 
     // Find user
     const user = await User.findOne({ email });

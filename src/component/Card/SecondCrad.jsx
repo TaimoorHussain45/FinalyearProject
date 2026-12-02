@@ -38,7 +38,7 @@ const SecondCard = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-center font-bold text-3xl md:text-4xl lg:text-5xl mb-8">
+      <h1 className="text-center font-bold text-3xl md:text-4xl lg:text-5xl mb-8 text-gray-900 dark:text-gray-100">
         TOP SELLING
       </h1>
 
@@ -64,7 +64,7 @@ const SecondCard = () => {
           <div className="mt-12 flex justify-center">
             <button
               onClick={() => navigate("/products")}
-              className="font-medium text-base w-full sm:w-64 border border-[#0000001A] rounded-[64px] py-4 px-6 sm:px-14 hover:bg-black hover:text-white transition-colors duration-300"
+              className="font-medium text-base w-full sm:w-64 border border-border-subtle rounded-[64px] py-4 px-6 sm:px-14 hover:bg-black hover:text-white transition-colors duration-300"
             >
               View All
             </button>

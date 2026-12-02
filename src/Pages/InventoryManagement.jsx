@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
-import { inventoryService } from '../services/apiService'; // Import inventoryService
+import { inventoryService } from '../services/apiService';
+import { withInFlightGuard } from '../utils/inFlightGuard';
 import { ToastContainer } from 'react-toastify'; // Import ToastContainer
 import { 
   FaBox, 
@@ -75,7 +76,6 @@ const InventoryManagement = () => {
       setOverview(response.overview);
     } catch (error) {
       console.error('Error fetching overview:', error);
-      toast.error('Failed to fetch inventory overview');
     }
   };
 
@@ -85,7 +85,6 @@ const InventoryManagement = () => {
       setAnalytics(response.analytics);
     } catch (error) {
       console.error('Error fetching analytics:', error);
-      toast.error('Failed to fetch inventory analytics');
     } finally {
       setLoading(false);
     }
@@ -103,7 +102,6 @@ const InventoryManagement = () => {
       setPagination(response.pagination);
     } catch (error) {
       console.error('Error fetching low stock products:', error);
-      toast.error('Failed to fetch low stock products');
     }
   };
 
@@ -119,7 +117,6 @@ const InventoryManagement = () => {
       setPagination(response.pagination);
     } catch (error) {
       console.error('Error fetching out of stock products:', error);
-      toast.error('Failed to fetch out of stock products');
     }
   };
 
@@ -135,7 +132,6 @@ const InventoryManagement = () => {
       setPagination(response.pagination);
     } catch (error) {
       console.error('Error fetching alerts:', error);
-      toast.error('Failed to fetch inventory alerts');
     }
   };
 
@@ -145,91 +141,92 @@ const InventoryManagement = () => {
       setStockHistory(response.history);
     } catch (error) {
       console.error('Error fetching stock history:', error);
-      toast.error('Failed to fetch stock history');
     }
   };
 
   const handleUpdateStock = async (stockData) => {
-    try {
-      await inventoryService.updateProductStock(stockData); // Use inventoryService
-      setShowStockModal(false);
-      setSelectedProduct(null);
-      toast.success('Stock updated successfully'); // Add toast success
-      
-      // Refresh data
-      if (activeTab === 'low-stock') {
-        fetchLowStockProducts();
-      } else if (activeTab === 'out-of-stock') {
-        fetchOutOfStockProducts();
+    const productKey = stockData.productId || stockData.product || "unknown";
+    const { skipped } = await withInFlightGuard(`inventory-stock:${productKey}`, async () => {
+      try {
+        await inventoryService.updateProductStock(stockData);
+        setShowStockModal(false);
+        setSelectedProduct(null);
+
+        if (activeTab === 'low-stock') {
+          fetchLowStockProducts();
+        } else if (activeTab === 'out-of-stock') {
+          fetchOutOfStockProducts();
+        }
+        fetchOverview();
+      } catch (error) {
+        console.error('Error updating stock:', error);
       }
-      fetchOverview();
-    } catch (error) {
-      console.error('Error updating stock:', error);
-      toast.error(`Failed to update stock: ${error.message}`); // Add toast error
-    }
+    });
+    if (skipped) return;
   };
 
   const handleBulkUpdate = async (updates) => {
-    try {
-      await inventoryService.bulkUpdateStock(updates); // Use inventoryService
-      setShowBulkModal(false);
-      toast.success('Bulk stock update completed successfully'); // Add toast success
-      
-      // Refresh data
-      if (activeTab === 'low-stock') {
-        fetchLowStockProducts();
-      } else if (activeTab === 'out-of-stock') {
-        fetchOutOfStockProducts();
+    const { skipped } = await withInFlightGuard('inventory-bulk-update', async () => {
+      try {
+        await inventoryService.bulkUpdateStock(updates);
+        setShowBulkModal(false);
+
+        if (activeTab === 'low-stock') {
+          fetchLowStockProducts();
+        } else if (activeTab === 'out-of-stock') {
+          fetchOutOfStockProducts();
+        }
+        fetchOverview();
+      } catch (error) {
+        console.error('Error bulk updating stock:', error);
       }
-      fetchOverview();
-    } catch (error) {
-      console.error('Error bulk updating stock:', error);
-      toast.error(`Failed to perform bulk update: ${error.message}`); // Add toast error
-    }
+    });
+    if (skipped) return;
   };
 
   const handleResolveAlert = async (productId, variantId, alertId) => {
-    try {
-      await inventoryService.resolveInventoryAlert(productId, variantId, alertId); // Use inventoryService
-      fetchAlerts();
-      fetchOverview();
-      toast.success('Alert resolved successfully'); // Add toast success
-    } catch (error) {
-      console.error('Error resolving alert:', error);
-      toast.error(`Failed to resolve alert: ${error.message}`); // Add toast error
-    }
+    const { skipped } = await withInFlightGuard(`inventory-alert:${alertId}`, async () => {
+      try {
+        await inventoryService.resolveInventoryAlert(productId, variantId, alertId);
+        fetchAlerts();
+        fetchOverview();
+      } catch (error) {
+        console.error('Error resolving alert:', error);
+      }
+    });
+    if (skipped) return;
   };
 
   const handleExportReport = async (format = 'json') => {
-    try {
-      const response = await inventoryService.exportInventoryReport(format); // Use inventoryService
-      
-      if (format === 'csv') {
-        // Handle CSV download
-        const blob = new Blob([response], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-      } else {
-        // Handle JSON download
-        const dataStr = JSON.stringify(response, null, 2);
-        const dataBlob = new Blob([dataStr], { type: 'application/json' });
-        const url = window.URL.createObjectURL(dataBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `inventory-report-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        window.URL.revokeObjectURL(url);
+    const { skipped } = await withInFlightGuard(`inventory-export:${format}`, async () => {
+      try {
+        const response = await inventoryService.exportInventoryReport(format);
+
+        if (format === 'csv') {
+          const blob = new Blob([response], { type: 'text/csv' });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+        } else {
+          const dataStr = JSON.stringify(response, null, 2);
+          const dataBlob = new Blob([dataStr], { type: 'application/json' });
+          const url = window.URL.createObjectURL(dataBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `inventory-report-${new Date().toISOString().split('T')[0]}.json`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }
+
+        toast.success('Inventory report exported successfully');
+      } catch (error) {
+        console.error('Error exporting report:', error);
       }
-      
-      toast.success('Inventory report exported successfully');
-    } catch (error) {
-      console.error('Error exporting report:', error);
-      toast.error(`Failed to export report: ${error.message}`);
-    }
+    });
+    if (skipped) return;
   };
 
   const getStatusColor = (status) => {

@@ -4,7 +4,10 @@ import axios from "axios";
 import Products from "./Products";
 import Reviews from "./Reviews";
 import FAQS from "./FAQS";
-import { Routes, BASE_URL, IMAGE_BASE_URL } from "../../constant/api";
+import { Routes, BASE_URL } from "../../constant/api";
+import { resolveProductImageUrl } from "../../utils/productImage";
+import { getProductPricing } from "../../utils/productPricing";
+import { withInFlightGuard } from "../../utils/inFlightGuard";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaHeart, FaPhone, FaEnvelope, FaWhatsapp, FaComments, FaTimes } from "react-icons/fa";
@@ -26,6 +29,7 @@ const ProductDetails = () => {
     message: ""
   });
   const [submittingContact, setSubmittingContact] = useState(false);
+  const [togglingWishlist, setTogglingWishlist] = useState(false);
   const token = localStorage.getItem("token");
 
   const getProductById = useCallback(async () => {
@@ -60,7 +64,11 @@ const ProductDetails = () => {
     if (productId) {
       getProductById();
     }
-  }, [productId]); // Remove getProductById from dependencies to prevent multiple calls
+  }, [productId, getProductById]);
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [productId]);
 
   // Check if product is in wishlist on mount (for logged-in users)
   useEffect(() => {
@@ -102,38 +110,43 @@ const ProductDetails = () => {
       return;
     }
 
-    try {
-      if (inWishlist) {
-        // Remove from wishlist
-        const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productData._id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        
-        if (response.data.success) {
-          setInWishlist(false);
-          toast.success("Removed from wishlist");
+    if (togglingWishlist) return;
+
+    setTogglingWishlist(true);
+    const { skipped } = await withInFlightGuard(`wishlist-toggle:${productData._id}`, async () => {
+      try {
+        if (inWishlist) {
+          const response = await axios.delete(`${BASE_URL}${Routes.REMOVEFROMWISHLIST}/${productData._id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          
+          if (response.data.success) {
+            setInWishlist(false);
+            toast.success("Removed from wishlist");
+          } else {
+            toast.error(response.data.message || "Failed to remove from wishlist");
+          }
         } else {
-          toast.error(response.data.message || "Failed to remove from wishlist");
+          const response = await axios.post(`${BASE_URL}${Routes.ADDTOWISHLIST}`, 
+            { productId: productData._id }, 
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          
+          if (response.data.success) {
+            setInWishlist(true);
+            toast.success("Added to wishlist");
+          } else {
+            toast.error(response.data.message || "Failed to add to wishlist");
+          }
         }
-      } else {
-        // Add to wishlist
-        const response = await axios.post(`${BASE_URL}${Routes.ADDTOWISHLIST}`, 
-          { productId: productData._id }, 
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        
-        if (response.data.success) {
-          setInWishlist(true);
-          toast.success("Added to wishlist");
-        } else {
-          toast.error(response.data.message || "Failed to add to wishlist");
-        }
+      } catch (err) {
+        console.error("Wishlist error:", err);
+        const errorMessage = err.response?.data?.message || "Failed to update wishlist";
+        toast.error(errorMessage);
       }
-    } catch (err) {
-      console.error("Wishlist error:", err);
-      const errorMessage = err.response?.data?.message || "Failed to update wishlist";
-      toast.error(errorMessage);
-    }
+    });
+    setTogglingWishlist(false);
+    if (skipped) return;
   };
 
   // Contact Support Functions
@@ -187,19 +200,24 @@ const ProductDetails = () => {
   // Get all images for the product with proper URL construction
   const getProductImages = () => {
     if (productData?.images && productData.images.length > 0) {
-      return productData.images.map(img => ({
+      const sorted = [...productData.images].sort((a, b) => {
+        if (a.isMain && !b.isMain) return -1;
+        if (!a.isMain && b.isMain) return 1;
+        return (a.order ?? 0) - (b.order ?? 0);
+      });
+      return sorted.map((img) => ({
         ...img,
-        url: img.url.startsWith('http') ? img.url : `${IMAGE_BASE_URL}Images/${img.url}`
+        url: resolveProductImageUrl(img.url),
       }));
     }
-    // Fallback for old data structure
     if (productData?.imagePath) {
-      return [{ url: `${IMAGE_BASE_URL}Images/${productData.imagePath}`, isMain: true }];
+      return [{ url: resolveProductImageUrl(productData.imagePath), isMain: true }];
     }
     return [];
   };
 
   const productImages = getProductImages();
+  const pricing = getProductPricing(productData);
 
   if (loading) {
     return (
@@ -261,7 +279,7 @@ const ProductDetails = () => {
         pauseOnHover
       />
 
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <nav className="flex mb-8" aria-label="Breadcrumb">
@@ -269,7 +287,7 @@ const ProductDetails = () => {
               <li className="inline-flex items-center">
                 <button
                   onClick={() => navigate("/Shop")}
-                  className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600"
+                  className="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
                 >
                   <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -282,7 +300,7 @@ const ProductDetails = () => {
                   <svg className="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                   </svg>
-                  <span className="ml-1 text-sm font-medium text-gray-500 md:ml-2">{productData.category}</span>
+                  <span className="ml-1 text-sm font-medium text-gray-500 dark:text-gray-400 md:ml-2">{productData.category}</span>
                 </div>
               </li>
               <li aria-current="page">
@@ -290,23 +308,23 @@ const ProductDetails = () => {
                   <svg className="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                   </svg>
-                  <span className="ml-1 text-sm font-medium text-gray-500 md:ml-2">{productData.title}</span>
+                  <span className="ml-1 text-sm font-medium text-gray-500 dark:text-gray-400 md:ml-2">{productData.title}</span>
                 </div>
               </li>
             </ol>
           </nav>
 
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-gray-950/40 overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               {/* Image Gallery Section */}
-              <div className="relative bg-gray-100 p-8">
+              <div className="relative bg-gray-100 dark:bg-gray-900 p-8">
                 {/* Wishlist Button */}
                 {productData && (
                   <button
                     className="absolute top-6 right-6 z-20 focus:outline-none group"
                     onClick={handleWishlist}
                     title={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-                    disabled={!token}
+                    disabled={!token || togglingWishlist}
                   >
                     <div className="w-12 h-12 bg-white/90 hover:bg-red-50 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 group-hover:scale-110">
                       <FaHeart
@@ -322,7 +340,7 @@ const ProductDetails = () => {
                 {/* Main Image */}
                 <div className="relative mb-6">
                   {productImages.length > 0 ? (
-                    <div className="aspect-square rounded-xl overflow-hidden bg-white">
+                    <div className="aspect-square rounded-xl overflow-hidden bg-white dark:bg-gray-800">
                       <img
                         src={productImages[selectedImageIndex]?.url}
                         alt={productData.title}
@@ -333,8 +351,8 @@ const ProductDetails = () => {
                       />
                     </div>
                   ) : (
-                    <div className="aspect-square bg-gray-200 rounded-xl flex items-center justify-center">
-                      <p className="text-gray-500">No image available</p>
+                    <div className="aspect-square bg-gray-200 dark:bg-gray-700 rounded-xl flex items-center justify-center">
+                      <p className="text-gray-500 dark:text-gray-400">No image available</p>
                     </div>
                   )}
                 </div>
@@ -348,8 +366,8 @@ const ProductDetails = () => {
                         onClick={() => setSelectedImageIndex(index)}
                         className={`aspect-square rounded-lg overflow-hidden border-2 transition-all duration-200 ${
                           selectedImageIndex === index
-                            ? "border-blue-500 ring-2 ring-blue-200"
-                            : "border-gray-200 hover:border-gray-300"
+                            ? "border-blue-500 ring-2 ring-blue-200 dark:ring-blue-900"
+                            : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
                         }`}
                       >
                         <img
@@ -371,17 +389,17 @@ const ProductDetails = () => {
                 {/* Product Header */}
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+                    <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 text-xs font-medium rounded-full">
                       {productData.category}
                     </span>
                     {productData.tags && productData.tags.length > 0 && (
-                      <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
+                      <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium rounded-full">
                         {productData.tags[0]}
                       </span>
                     )}
                   </div>
                   
-                  <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
+                  <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-3">
                     {productData.title}
                   </h1>
                   
@@ -403,7 +421,7 @@ const ProductDetails = () => {
                           </svg>
                         ))}
                       </div>
-                      <span className="ml-2 text-sm text-gray-600">
+                      <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
                         {productData.rating?.average?.toFixed(1) || "0.0"} ({productData.rating?.count || 0} reviews)
                       </span>
                     </div>
@@ -413,58 +431,58 @@ const ProductDetails = () => {
                 {/* Price Section */}
                 <div className="mb-8">
                   <div className="flex items-baseline gap-4">
-                    <span className="text-4xl font-bold text-gray-900">
-                      $ {productData.price?.toLocaleString()}
+                    <span className="text-4xl font-bold text-gray-900 dark:text-gray-100">
+                      $ {pricing.salePrice.toLocaleString()}
                     </span>
-                    {productData.discountPrice && (
+                    {pricing.hasDiscount && (
                       <>
                         <span className="text-2xl text-gray-400 line-through">
-                          $ {productData.discountPrice?.toLocaleString()}
+                          $ {pricing.originalPrice.toLocaleString()}
                         </span>
                         <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
-                          {Math.round(((productData.price - productData.discountPrice) / productData.price) * 100)}% OFF
+                          {pricing.discountPercent}% OFF
                         </span>
                       </>
                     )}
                   </div>
-                  {productData.discountPrice && (
+                  {pricing.hasDiscount && (
                     <p className="text-sm text-green-600 mt-2">
-                      You save $ {(productData.price - productData.discountPrice)?.toLocaleString()}
+                      You save $ {pricing.savings.toLocaleString()}
                     </p>
                   )}
                 </div>
 
                 {/* Description */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Description</h3>
-                  <p className="text-gray-700 leading-relaxed">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Description</h3>
+                  <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
                     {productData.description}
                   </p>
                 </div>
 
                 {/* Product Features */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Features</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Features</h3>
                   <ul className="space-y-2">
-                    <li className="flex items-center text-gray-700">
+                    <li className="flex items-center text-gray-700 dark:text-gray-300">
                       <svg className="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                       Premium quality fabric
                     </li>
-                    <li className="flex items-center text-gray-700">
+                    <li className="flex items-center text-gray-700 dark:text-gray-300">
                       <svg className="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                       Comfortable fit
                     </li>
-                    <li className="flex items-center text-gray-700">
+                    <li className="flex items-center text-gray-700 dark:text-gray-300">
                       <svg className="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                       Multiple color options
                     </li>
-                    <li className="flex items-center text-gray-700">
+                    <li className="flex items-center text-gray-700 dark:text-gray-300">
                       <svg className="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
@@ -474,7 +492,7 @@ const ProductDetails = () => {
                 </div>
 
                 {/* Add to Cart Component */}
-                <div className="border-t pt-8">
+                <div className="border-t border-gray-200 dark:border-gray-700 pt-8">
                   <Products Data={productData} />
                 </div>
               </div>
@@ -495,10 +513,10 @@ const ProductDetails = () => {
 
       {/* Contact Support Section */}
       <div className="mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-gray-950/40 p-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Need Help?</h2>
-            <p className="text-gray-600">We're here to help you with any questions about this product</p>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">Need Help?</h2>
+            <p className="text-gray-600 dark:text-gray-400">We're here to help you with any questions about this product</p>
           </div>
           
           {/* Quick Contact Options */}
@@ -570,7 +588,7 @@ const ProductDetails = () => {
       {/* Contact Support Modal */}
       {showContactSupport && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center p-6 border-b">
               <h3 className="text-xl font-semibold">Contact Support</h3>
               <button
